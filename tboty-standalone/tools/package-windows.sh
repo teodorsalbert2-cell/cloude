@@ -28,3 +28,9 @@ ls -la TBoty-1.2.6-windows.zip
 gradle --no-daemon -q fatJar
 rm -f TBoty-*.jar && cp build/fat/TBoty-*.jar .
 ls -la TBoty-*.jar
+# Zip z wersją .jar (jar + instrukcja + .bat do uruchomienia z konsolą)
+rm -rf build/jarzip && mkdir -p build/jarzip/TBoty-jar
+cp TBoty-*.jar CZYTAJ.txt build/jarzip/TBoty-jar/
+printf '@echo off\r\nrem Uruchamia TBoty z pliku .jar (wymaga Javy 21+)\r\njava -Xss512k -XX:+UseSerialGC -Xmx1536m -jar "%%~dp0TBoty-1.2.6.jar"\r\nif errorlevel 1 pause\r\n' > build/jarzip/TBoty-jar/Uruchom.bat
+rm -f TBoty-*-jar.zip && (cd build/jarzip && zip -qr9 ../../TBoty-1.2.6-jar.zip TBoty-jar)
+ls -la TBoty-1.2.6-jar.zip
