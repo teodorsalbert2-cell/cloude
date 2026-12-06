@@ -5,8 +5,8 @@ Uruchamianie
 ------------
 1. Rozpakuj cały folder TBoty (nie tylko samego .exe).
 2. Uruchom TBoty.exe. Java jest w środku, nie trzeba jej instalować.
-3. Okno TBoty otworzy się samo (wygląda i działa jak okno bota z moda).
-   Można je też otworzyć w przeglądarce: http://localhost:25599
+3. Otworzy się okno programu TBoty (wygląda i działa jak okno bota z moda).
+   Bez przeglądarki i bez panelu www - to zwykłe okno Windows.
 4. W górnym pasku wpisz:
    - adres serwera,
    - HASŁO do /register i /login (pole "Hasło" - bez hasła boty nie wystartują),
@@ -23,10 +23,17 @@ Okno (tak jak w grze):
 - Ikony przedmiotów to własny pixel-art 32x32 generowany z nazwy przedmiotu (kształt + kolor materiału,
   bloki jako kostki) - pełna nazwa po najechaniu myszką.
 
-Windows może pokazać "System Windows ochronił ten komputer" (program nie jest podpisany):
-kliknij "Więcej informacji" -> "Uruchom mimo to".
+Gdy Windows blokuje program
+---------------------------
+- "System Windows ochronił ten komputer" (SmartScreen): kliknij "Więcej informacji" -> "Uruchom mimo to".
+- "Inteligentna kontrola aplikacji zablokowała aplikację": TBoty.exe jest teraz oryginalnym, podpisanym
+  launcherem Javy (Eclipse Adoptium), więc nie powinno się to już zdarzać. Gdyby jednak blokowało,
+  uruchom TBoty.bat (startuje podpisaną Javę z folderu runtime). Ostatecznie: Zabezpieczenia Windows
+  -> Kontrola aplikacji i przeglądarki -> Inteligentna kontrola aplikacji -> Wyłączone
+  (uwaga: Windows nie pozwala jej potem włączyć z powrotem bez reinstalacji).
 
-Program działa w tle (ikona w zasobniku obok zegarka). Zamknięcie okna NIE rozłącza botów.
+Program działa w tle (ikona w zasobniku obok zegarka). Zamknięcie okna NIE rozłącza botów -
+okno wraca po ponownym uruchomieniu TBoty.exe albo z zasobnika: prawy klik -> "Otworz okno".
 Zamykanie: przycisk × w prawym górnym rogu okna albo prawy klik na ikonę w zasobniku -> "Zakoncz".
 
 Co robią boty (tak jak w modzie)

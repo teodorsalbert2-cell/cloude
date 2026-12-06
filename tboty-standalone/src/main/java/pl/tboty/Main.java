@@ -1,16 +1,21 @@
 package pl.tboty;
 
-import java.awt.Desktop;
-import java.io.File;
-import java.net.URI;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.nio.channels.FileChannel;
+import java.nio.channels.FileLock;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.StandardOpenOption;
 import java.util.List;
 import pl.tboty.bot.McData;
 import pl.tboty.panel.PanelServer;
 import pl.tboty.proxy.Proxies;
+import pl.tboty.ui.BotWindow;
 
-/** TBoty bez Minecrafta: boty + panel www (localhost:25599), otwierany w oknie Edge. */
+/** TBoty bez Minecrafta: boty + własne okno programu (jak okno bota w modzie), bez przeglądarki i serwera www. */
 public final class Main {
-    private static final String URL = "http://localhost:25599/";
+    private static final String SHOW = "TBOTY-SHOW";
 
     private Main() {
     }
@@ -18,32 +23,67 @@ public final class Main {
     public static void main(String[] args) throws Exception {
         boolean noWindow = List.of(args).contains("--no-window") || Boolean.getBoolean("tboty.nowindow");
         System.out.println("TBoty - dane w: " + Paths.data());
-        McData.load();
-        Bots.start();
-        Proxies.start();
-        AfkHook.start();
-        if (!PanelServer.start()) {
-            // port zajęty - pewnie TBoty już działa: tylko otwórz panel
-            System.out.println("Port 25599 zajęty - TBoty już działa? Otwieram panel.");
-            if (!noWindow) {
-                openWindow();
+        if (!singleInstance()) {
+            // TBoty już działa - pokaż jego okno i wyjdź
+            try (Socket s = new Socket(InetAddress.getLoopbackAddress(), PanelServer.PORT)) {
+                s.getOutputStream().write((SHOW + "\n").getBytes(StandardCharsets.US_ASCII));
+            } catch (Exception ignored) {
             }
             System.exit(0);
             return;
         }
-        System.out.println("Panel: " + URL);
-        if (!noWindow) {
-            tray();
-        }
-        if (!noWindow) {
-            Process p = openWindow();
-            if (p != null && Boolean.parseBoolean(System.getProperty("tboty.exitWithWindow", "false"))) {
-                p.waitFor();
-                shutdown();
-            }
-        }
+        McData.load();
+        Bots.start();
+        Proxies.start();
+        AfkHook.start();
         Runtime.getRuntime().addShutdownHook(new Thread(Main::shutdown));
+        if (!noWindow) {
+            showListener();
+            BotWindow.setTray(tray());
+            BotWindow.show();
+        }
         Thread.currentThread().join();
+    }
+
+    /** Blokada pliku w folderze danych: drugie uruchomienie tylko pokazuje okno pierwszego. */
+    private static boolean singleInstance() {
+        try {
+            FileChannel ch = FileChannel.open(Paths.data().resolve("tboty.lock"), StandardOpenOption.CREATE, StandardOpenOption.WRITE);
+            FileLock lock = ch.tryLock();
+            if (lock == null) {
+                ch.close();
+                return false;
+            }
+            LOCK = lock;
+            return true;
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    private static FileLock LOCK;
+
+    /** Tylko lokalnie (127.0.0.1): sygnał "pokaż okno" od drugiego uruchomienia. To nie jest serwer www. */
+    private static void showListener() {
+        try {
+            ServerSocket ss = new ServerSocket(PanelServer.PORT, 5, InetAddress.getLoopbackAddress());
+            Thread t = new Thread(() -> {
+                while (true) {
+                    try (Socket s = ss.accept()) {
+                        s.setSoTimeout(2000);
+                        byte[] buf = new byte[32];
+                        int n = s.getInputStream().read(buf);
+                        if (n > 0 && new String(buf, 0, n, StandardCharsets.US_ASCII).trim().equals(SHOW)) {
+                            BotWindow.show();
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+            }, "TBoty-pokaz-okno");
+            t.setDaemon(true);
+            t.start();
+        } catch (Exception ignored) {
+        }
     }
 
     private static void shutdown() {
@@ -56,58 +96,29 @@ public final class Main {
         }
     }
 
-    /** Ikona w zasobniku: program działa w tle także po zamknięciu okna panelu. */
-    private static void tray() {
+    /** Ikona w zasobniku: program działa w tle także po zamknięciu okna. */
+    private static boolean tray() {
         try {
             if (!java.awt.SystemTray.isSupported()) {
-                return;
+                return false;
             }
             java.awt.Image img = javax.imageio.ImageIO.read(Main.class.getResource("/data/icon.png"));
             java.awt.PopupMenu menu = new java.awt.PopupMenu();
-            java.awt.MenuItem open = new java.awt.MenuItem("Otworz panel");
-            open.addActionListener(e -> openWindow());
+            java.awt.MenuItem open = new java.awt.MenuItem("Otworz okno");
+            open.addActionListener(e -> BotWindow.show());
             java.awt.MenuItem quit = new java.awt.MenuItem("Zakoncz (rozlacza boty)");
             quit.addActionListener(e -> System.exit(0));
             menu.add(open);
             menu.addSeparator();
             menu.add(quit);
-            java.awt.TrayIcon icon = new java.awt.TrayIcon(img, "TBoty - panel: " + URL, menu);
+            java.awt.TrayIcon icon = new java.awt.TrayIcon(img, "TBoty", menu);
             icon.setImageAutoSize(true);
-            icon.addActionListener(e -> openWindow());
+            icon.addActionListener(e -> BotWindow.show());
             java.awt.SystemTray.getSystemTray().add(icon);
+            return true;
         } catch (Throwable t) {
             System.out.println("Brak ikony w zasobniku: " + t);
+            return false;
         }
-    }
-
-    /** Edge w trybie aplikacji (okno bez paska adresu), a jak go nie ma - domyślna przeglądarka. */
-    private static Process openWindow() {
-        String os = System.getProperty("os.name", "").toLowerCase();
-        if (os.contains("win")) {
-            String profile = Paths.data().resolve("edge-profil").toString();
-            for (String exe : new String[]{
-                    System.getenv("ProgramFiles(x86)") + "\\Microsoft\\Edge\\Application\\msedge.exe",
-                    System.getenv("ProgramFiles") + "\\Microsoft\\Edge\\Application\\msedge.exe",
-                    System.getenv("LOCALAPPDATA") + "\\Microsoft\\Edge\\Application\\msedge.exe"}) {
-                if (exe != null && !exe.startsWith("null") && new File(exe).exists()) {
-                    try {
-                        return new ProcessBuilder(exe, "--app=" + URL, "--user-data-dir=" + profile,
-                                "--window-size=1280,860", "--no-first-run", "--no-default-browser-check").start();
-                    } catch (Exception ignored) {
-                    }
-                }
-            }
-            try {
-                return new ProcessBuilder("cmd", "/c", "start", "msedge", "--app=" + URL).start();
-            } catch (Exception ignored) {
-            }
-        }
-        try {
-            if (Desktop.isDesktopSupported()) {
-                Desktop.getDesktop().browse(new URI(URL));
-            }
-        } catch (Exception ignored) {
-        }
-        return null;
     }
 }

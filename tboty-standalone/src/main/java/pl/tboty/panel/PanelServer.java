@@ -266,6 +266,20 @@ public final class PanelServer {
       return var1;
    }
 
+   public static int chatWaiting() {
+      return Screen.ChatQueue.waiting();
+   }
+
+   /** Akcja z okna programu (te same co w panelu, bez HTTP). */
+   public static String act(String name, Map<String, String> p) {
+      try {
+         return action(name, p);
+      } catch (Throwable t) {
+         Proxies.LOG.error("Akcja {}: {}", name, t.toString());
+         return "!Błąd: " + t.getMessage();
+      }
+   }
+
    private static String action(String var0, Map<String, String> var1) throws Exception {
       switch (var0) {
          case "launch":

@@ -155,6 +155,8 @@ def main():
     ap.add_argument('--version', required=True)
     ap.add_argument('--java-option', action='append', default=[])
     ap.add_argument('--console', action='store_true')
+    ap.add_argument('--patch-icon', action='store_true',
+                    help='wklej ikonę do .exe (usuwa podpis Eclipse Adoptium - Smart App Control w Windows 11 wtedy blokuje program)')
     ap.add_argument('--dest', required=True)
     a = ap.parse_args()
 
@@ -168,8 +170,12 @@ def main():
     tmp = os.path.join(a.dest, '.launcher.exe')
     with open(tmp, 'wb') as f:
         f.write(jmod.read('classes/jdk/jpackage/internal/resources/' + launcher))
-    patch_launcher(tmp, os.path.join(root, a.name + '.exe'), a.icon)
-    os.remove(tmp)
+    if a.patch_icon:
+        patch_launcher(tmp, os.path.join(root, a.name + '.exe'), a.icon)
+        os.remove(tmp)
+    else:
+        # launcher zostaje bajt w bajt jak w JDK - z ważnym podpisem Authenticode (Smart App Control go przepuszcza)
+        shutil.move(tmp, os.path.join(root, a.name + '.exe'))
     shutil.copy(a.icon, os.path.join(root, a.name + '.ico'))
 
     jars = sorted(f for f in os.listdir(a.input) if f.endswith('.jar'))
@@ -183,6 +189,12 @@ def main():
         f.write('\n'.join(cfg) + '\n')
 
     shutil.copytree(a.runtime, os.path.join(root, 'runtime'))
+    # zapasowe uruchamianie przez podpisany javaw.exe
+    opts = ' '.join('"' + o.replace('$APPDIR', '%~dp0app') + '"' for o in a.java_option)
+    bat = ['@echo off', 'rem Zapasowe uruchamianie TBoty (gdy Windows blokuje TBoty.exe)',
+           'start "" "%~dp0runtime\\bin\\javaw.exe" ' + opts + ' -cp "%~dp0app\\*" ' + a.main_class]
+    with open(os.path.join(root, a.name + '.bat'), 'w', newline='\r\n') as f:
+        f.write('\n'.join(bat) + '\n')
     print('OK:', root)
 
 
