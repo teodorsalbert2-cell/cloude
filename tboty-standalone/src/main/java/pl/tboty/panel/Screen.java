@@ -8,7 +8,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.TimeUnit;
 import net.kyori.adventure.text.Component;
 import org.geysermc.mcprotocollib.protocol.data.game.item.ItemStack;
@@ -293,6 +292,11 @@ final class Screen {
                 }
                 return "Wszystkie boty wyrzucają ekwipunek";
             }
+            case "chatDelay" -> {
+                Bots.chatDelay = PanelServer.clampInt(p.get("v"), Bots.chatDelay, 0, 600);
+                Bots.save();
+                return "";
+            }
             case "say" -> {
                 String text = p.getOrDefault("text", "");
                 if (text.isBlank()) {
@@ -417,7 +421,7 @@ final class Screen {
                 next = now;
             }
             long delay = next - now;
-            next += ThreadLocalRandom.current().nextLong(10000L, 15001L);
+            next += Bots.chatDelay * 1000L;
             pending.add(EX.schedule(() -> {
                 Bot b = Bots.bots[slot];
                 if (b != null && b.state() == Bot.State.PLAY) {

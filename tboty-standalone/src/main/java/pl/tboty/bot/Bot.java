@@ -239,7 +239,7 @@ public final class Bot {
     private boolean lastHorizontal;
     private int sincePosition;
     private BatchSize batch = new BatchSize();
-    private boolean dead;
+    private volatile boolean dead;
     private String actionBar = "";
     private volatile long connectedAt;
     private volatile boolean registries;
@@ -583,6 +583,25 @@ public final class Bot {
     public void chat(String message) {
         String msg = message.strip();
         if (!msg.isEmpty()) {
+            this.chatWhenAlive(msg, 0);
+        }
+    }
+
+    /** Martwy gracz nie może pisać (serwer odpowiada "czat wyłączony") - czekamy na odrodzenie, max ~20 s. */
+    private void chatWhenAlive(String msg, int tries) {
+        if (this.dead && this.state == State.PLAY && tries < 40) {
+            if (tries == 0) {
+                this.log("Czekam na odrodzenie, potem wyślę: " + msg);
+            }
+            int g = this.gen;
+            this.worker.schedule(() -> {
+                if (g == this.gen) {
+                    this.chatWhenAlive(msg, tries + 1);
+                }
+            }, 500L, TimeUnit.MILLISECONDS);
+            return;
+        }
+        {
             this.worker.execute(() -> {
                 if (this.state != State.PLAY) {
                     this.log("Bot nie jest jeszcze na serwerze.");

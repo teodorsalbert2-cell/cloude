@@ -25,6 +25,8 @@ public final class Bots {
     public static final String[] nicks = new String[MAX_BOTS];
     static final long[] queued = new long[MAX_BOTS];
     public static volatile int count = 1;
+    /** Przerwa (s) między botami przy wysyłaniu "Do wszystkich". */
+    public static volatile int chatDelay = 10;
     public static volatile String address = "localhost";
     /** Hasło do /register i /login - tylko w configu (easybot.txt: password=...). */
     public static volatile String password = "";
@@ -237,6 +239,7 @@ public final class Bots {
                         }
                         case "password" -> password = value;
                         case "view_distance" -> viewDistance = Math.max(2, Math.min(32, Integer.parseInt(value)));
+                        case "chat_delay" -> chatDelay = Math.max(0, Math.min(600, Integer.parseInt(value)));
                         case "language" -> Text.language = value.toLowerCase(Locale.ROOT);
                         default -> {
                         }
@@ -257,11 +260,13 @@ public final class Bots {
         lines.add("# password      - hasło, którym boty robią /register i /login");
         lines.add("# view_distance - zasięg widzenia wysyłany do serwera (mniej = mniej RAM)");
         lines.add("# language      - język tłumaczeń komunikatów serwera (pl_pl / en_us)");
+        lines.add("# chat_delay    - przerwa w sekundach między botami przy \"Do wszystkich\"");
         lines.add("address=" + address);
         lines.add("count=" + count);
         lines.add("password=" + (password == null ? "" : password));
         lines.add("view_distance=" + viewDistance);
         lines.add("language=" + Text.language);
+        lines.add("chat_delay=" + chatDelay);
         for (int i = 0; i < count; i++) {
             lines.add("nick=" + (nicks[i] == null ? "" : nicks[i]));
         }

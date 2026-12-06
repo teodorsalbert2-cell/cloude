@@ -98,7 +98,9 @@ final class View extends JPanel {
     // stan okna (jak pola statyczne BotScreen)
     int tab;
     int sel;
-    private boolean toAll = true;
+    private boolean lastAll = true; // Enter = ostatnio użyty przycisk
+    private boolean pickTarget; // "Do wybranego": czeka na kliknięcie kafelka bota
+    private String pickText;
     private int scroll;
     private int mainScroll;
     private int tileScroll;
@@ -191,6 +193,7 @@ final class View extends JPanel {
     private final PwField fPw;
     private final Field fCount;
     private final Field fInput;
+    private final Field fDelay;
     private final Map<Integer, Field> nickFields = new HashMap<>();
 
     View() {
@@ -214,6 +217,12 @@ final class View extends JPanel {
             }
         }, 400));
         this.fCount.setToolTipText("Ile botów ma wejść (1-500)");
+        this.fDelay = new Field("", 3, Pattern.compile("\\d*"), debounce(v -> {
+            if (!v.isEmpty()) {
+                act("chatDelay", "v", v);
+            }
+        }, 400));
+        this.fDelay.setToolTipText("Przerwa w sekundach między botami przy wysyłaniu \"Do wszystkich\" (0-600)");
         this.fInput = new Field("", 256, null, null);
         this.fInput.addKeyListener(new KeyAdapter() {
             @Override
@@ -236,7 +245,7 @@ final class View extends JPanel {
                 }
             }
         });
-        for (JTextField f : new JTextField[]{this.fAddr, this.fPw, this.fCount, this.fInput}) {
+        for (JTextField f : new JTextField[]{this.fAddr, this.fPw, this.fCount, this.fInput, this.fDelay}) {
             this.add(f);
         }
         MouseAdapter m = new MouseAdapter() {
@@ -478,6 +487,9 @@ final class View extends JPanel {
         if (!this.fAddr.hasFocus()) {
             this.fAddr.set(Bots.address);
         }
+        if (!this.fDelay.hasFocus()) {
+            this.fDelay.set(String.valueOf(Bots.chatDelay));
+        }
         if (!this.fCount.hasFocus()) {
             this.fCount.set(String.valueOf(Bots.count));
         }
@@ -578,22 +590,73 @@ final class View extends JPanel {
         this.fInput.requestFocusInWindow();
     }
 
+    /** Enter w polu czatu: jak ostatnio użyty przycisk. */
     private void sendChat() {
-        String t = this.fInput.getText();
-        if (t.isBlank()) {
-            return;
+        if (count() > 1 && !this.lastAll) {
+            this.sendPick();
+        } else {
+            this.sendAll();
         }
-        boolean all = count() > 1 && this.toAll;
-        if (all ? !anyOnline() : !online(this.sel)) {
-            return;
-        }
-        this.act("say", "text", t, "all", all ? "1" : "0", "slot", String.valueOf(this.sel));
+    }
+
+    private void remember(String t) {
         if (this.history.isEmpty() || !this.history.get(this.history.size() - 1).equals(t)) {
             this.history.add(t);
         }
         this.historyPos = this.history.size();
         this.fInput.setText("");
         this.scroll = 0;
+    }
+
+    /** Do wszystkich: każdy bot online po kolei, co ustaloną przerwę. */
+    private void sendAll() {
+        String t = this.fInput.getText();
+        if (t.isBlank()) {
+            return;
+        }
+        this.pickTarget = false;
+        this.lastAll = true;
+        if (count() == 1) {
+            if (!online(0)) {
+                return;
+            }
+            this.act("say", "text", t, "all", "0", "slot", "0");
+        } else {
+            if (!anyOnline()) {
+                return;
+            }
+            this.act("say", "text", t, "all", "1", "slot", String.valueOf(this.sel));
+        }
+        this.remember(t);
+    }
+
+    /** Do wybranego: po kliknięciu czekamy na kliknięcie kafelka bota. */
+    private void sendPick() {
+        String t = this.fInput.getText();
+        if (t.isBlank()) {
+            return;
+        }
+        this.lastAll = false;
+        this.pickTarget = !this.pickTarget;
+        this.pickText = t;
+        this.repaint();
+    }
+
+    private void sendTo(int i) {
+        String t = this.pickText != null ? this.pickText : this.fInput.getText();
+        this.pickTarget = false;
+        this.pickText = null;
+        if (t == null || t.isBlank()) {
+            return;
+        }
+        if (!online(i)) {
+            this.say("Ten bot nie jest online - nic nie wysłano", ORANGE);
+            return;
+        }
+        this.act("say", "text", t, "all", "0", "slot", String.valueOf(i));
+        if (this.fInput.getText().equals(t)) {
+            this.remember(t);
+        }
     }
 
     void setTab(int i) {
@@ -840,6 +903,8 @@ final class View extends JPanel {
             this.consoleTab(px, py, pw, ph);
         } else {
             this.place(this.fInput, 0, 0, 0, false);
+            this.place(this.fDelay, 0, 0, 0, false);
+            this.pickTarget = false;
             this.tiles = List.of();
             this.main = null;
             for (Field f : this.nickFields.values()) {
@@ -921,7 +986,14 @@ final class View extends JPanel {
         int color = FAINT;
         String problem = Bots.problem();
         boolean typed = Bots.nicks[0] != null && !Bots.nicks[0].isEmpty() || c > 1;
-        if (problem != null && typed && Bots.hasIdle()) {
+        int waiting = pl.tboty.panel.PanelServer.chatWaiting();
+        if (this.pickTarget && this.tab == 0) {
+            right = "Kliknij kafelek bota · Esc - anuluj";
+            color = ORANGE;
+        } else if (waiting > 0 && this.tab == 0) {
+            right = "W kolejce: " + waiting + " (co " + Bots.chatDelay + " s) · !stop anuluje";
+            color = GOLD;
+        } else if (problem != null && typed && Bots.hasIdle()) {
             right = problem;
             color = ORANGE;
         } else if (System.currentTimeMillis() - this.copiedAt < 1500L) {
@@ -1053,7 +1125,8 @@ final class View extends JPanel {
 
     private void consoleTab(int px, int py, int pw, int ph) {
         int n = count();
-        int inputY = py + ph - 8 - 20, toggleW = n > 1 ? 92 : 0, inputW = this.aw - 80 - (toggleW > 0 ? toggleW + 6 : 0);
+        int inputY = py + ph - 8 - 20, allW = 78, pickW = 70, delayW = 76;
+        int inputW = n > 1 ? this.aw - (delayW + allW + pickW + 3 * 6) - 6 : this.aw - 80;
         int area = this.ah - 26;
         this.main = null;
         if (n > 1) {
@@ -1081,18 +1154,27 @@ final class View extends JPanel {
             this.mainWindow();
         }
         this.box(px + 8, inputY, inputW, 20, FIELD, this.fInput.hasFocus() ? ACCENT_DARK : OUTLINE);
-        this.fInput.placeholder = n > 1 && this.toAll ? "Komenda lub wiadomość do wszystkich botów" : "Napisz jako bot albo wpisz /komendę i Enter";
+        this.fInput.placeholder = n > 1 ? "Komenda lub wiadomość" : "Napisz jako bot albo wpisz /komendę i Enter";
         this.place(this.fInput, px + 14, inputY + 6, inputW - 12, true);
-        if (toggleW > 0) {
-            this.button(this.ax + inputW + 6, inputY, toggleW, 20, this.toAll ? "Do wszystkich" : "Do wybranego", GOLD, false, true,
-                    e -> this.toAll = !this.toAll, "Czy wiadomość z pola czatu wysyłają wszystkie boty, czy tylko zaznaczony");
+        boolean typed = !this.fInput.getText().isBlank();
+        if (n > 1) {
+            float x = this.ax + inputW + 6;
+            this.box(x, inputY, delayW, 20, FIELD, this.fDelay.hasFocus() ? ACCENT_DARK : OUTLINE);
+            this.text("Przerwa:", x + 5, inputY + 6, DIM);
+            float dl = this.tw("Przerwa:") + 8;
+            this.place(this.fDelay, x + dl, inputY + 6, delayW - dl - 12, true);
+            this.text("s", x + delayW - 9, inputY + 6, DIM);
+            x += delayW + 6;
+            this.button(x, inputY, allW, 20, "Do wszystkich", GOLD, true, typed && anyOnline(), e -> this.sendAll(),
+                    "Wysyła do wszystkich botów online po kolei,\nco " + Bots.chatDelay + " s (pole Przerwa). Wpisz !stop, żeby anulować.");
+            x += allW + 6;
+            this.button(x, inputY, pickW, 20, this.pickTarget ? "Kliknij bota" : "Do wybranego", ORANGE, this.pickTarget, typed || this.pickTarget, e -> this.sendPick(),
+                    "Kliknij, a potem kliknij kafelek bota,\nktóry ma wysłać tę wiadomość / komendę.");
+        } else {
+            this.place(this.fDelay, 0, 0, 0, false);
+            this.button(px + pw - 8 - 74, inputY, 74, 20, "Wyślij", ACCENT, true, typed && online(0), e -> this.sendAll(), null);
         }
-        boolean canSend = (n > 1 && this.toAll ? anyOnline() : online(this.sel)) && !this.fInput.getText().isBlank();
-        this.button(px + pw - 8 - 74, inputY, 74, 20, "Wyślij", ACCENT, true, canSend, this::sendChat);
-        int waiting = pl.tboty.panel.PanelServer.chatWaiting();
-        if (waiting > 0) {
-            this.text(this.trim("W kolejce czatu: " + waiting + " (wpisz !stop, żeby anulować)", inputW - 20), px + 14, inputY - 11, GOLD);
-        }
+
     }
 
     private void drawTile(int i) {
@@ -1111,7 +1193,7 @@ final class View extends JPanel {
         if (this.tilesActive) {
             this.clip(this.tax, this.tay, this.taw, this.tah);
         }
-        this.box(t.x, t.y, t.w, t.h, FIELD, isSel && count() > 1 ? ACCENT_DARK : field.hasFocus() ? ACCENT_DARK : hover ? OUTLINE_HOVER : OUTLINE);
+        this.box(t.x, t.y, t.w, t.h, FIELD, this.pickTarget && hover ? ORANGE : isSel && count() > 1 ? ACCENT_DARK : field.hasFocus() ? ACCENT_DARK : hover ? OUTLINE_HOVER : OUTLINE);
         this.fill(t.x + 1, t.y + 15, t.x + t.w - 1, t.y + 16, OUTLINE);
         this.rect(t.x + t.w - 12, t.y + 5, 6, 7, stateColor(i));
         field.placeholder = count() > 1 ? "Nick " + (i + 1) : "Nick bota";
@@ -1726,6 +1808,16 @@ final class View extends JPanel {
         if (y < 4) {
             y = 4;
         }
+        // pola tekstowe (Swing) rysują się nad dymkiem - przesuń dymek nad pole, które by zasłaniał
+        for (java.awt.Component c : this.getComponents()) {
+            if (!c.isVisible()) {
+                continue;
+            }
+            float cx = (float) (c.getX() / this.sc), cy = (float) (c.getY() / this.sc), cw = (float) (c.getWidth() / this.sc), ch = (float) (c.getHeight() / this.sc);
+            if (x - 3 < cx + cw && x + w + 3 > cx && y - 4 < cy + ch && y + h + 4 > cy) {
+                y = Math.max(4, cy - h - 10);
+            }
+        }
         int bg = -267386864;
         this.fill(x - 3, y - 4, x + w + 3, y - 3, bg);
         this.fill(x - 3, y + h + 3, x + w + 3, y + h + 4, bg);
@@ -1868,12 +1960,12 @@ final class View extends JPanel {
             return;
         }
         if (this.tab == 0) {
-            if (count() > 1 && btn == 0) {
+            if (this.pickTarget && btn == 0) {
                 int t = this.tileAt(x, y);
                 if (t >= 0) {
-                    this.toAll = false;
-                } else if (this.main != null && this.main.in(x, y)) {
-                    this.toAll = true;
+                    this.selectBot(t);
+                    this.sendTo(t);
+                    return;
                 }
             }
             int t = this.tileAt(x, y);
@@ -2010,6 +2102,12 @@ final class View extends JPanel {
             return false;
         }
         int k = e.getKeyCode();
+        if (k == KeyEvent.VK_ESCAPE && this.pickTarget) {
+            this.pickTarget = false;
+            this.pickText = null;
+            this.repaint();
+            return true;
+        }
         if (this.tab == 0 && !typing && e.isControlDown() && k == KeyEvent.VK_C && this.hasSelection()) {
             this.copySelection();
             return true;

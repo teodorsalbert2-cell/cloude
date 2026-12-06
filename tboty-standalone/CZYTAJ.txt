@@ -1,4 +1,4 @@
-TBoty 1.2.1 - wersja bez Minecrafta
+TBoty 1.2.6 - wersja bez Minecrafta
 =====================================
 
 Uruchamianie
@@ -15,8 +15,12 @@ Uruchamianie
 
 Okno (tak jak w grze):
 - Konsola: kafelek = konsola jednego bota (kliknij, żeby go wybrać; przeciągnij, żeby zaznaczyć tekst,
-  Ctrl+C lub PPM kopiuje). "GŁÓWNE OKNO" pokazuje wszystkie boty naraz. Pole na dole wysyła czat
-  lub /komendę "Do wszystkich" (co 10-15 s po kolei, "!stop" anuluje) albo "Do wybranego".
+  Ctrl+C lub PPM kopiuje). "GŁÓWNE OKNO" pokazuje wszystkie boty naraz.
+  Pole na dole: wpisz wiadomość lub /komendę i kliknij:
+    "Do wszystkich" - wysyłają wszystkie boty online po kolei, co tyle sekund, ile w polu "Przerwa"
+                      (zapamiętywane; "!stop" anuluje kolejkę),
+    "Do wybranego"  - potem kliknij kafelek bota, który ma to wysłać (Esc anuluje).
+  Enter działa jak ostatnio użyty przycisk. Martwy bot wyśle wiadomość zaraz po odrodzeniu.
 - GUI bota: ekwipunek i otwarte GUI wybranego bota. Klik = klik w slot, Shift = szybkie przenoszenie,
   1-9 nad slotem = zamiana, Q = wyrzuć, F = druga ręka. Przyciski LPM / PPM / Trzymaj PPM / Wyrzuć.
 - Proxy: jak zakładka Proxy w modzie (Wklej/Dodaj ze schowka, Ctrl+V, boty na IP, blokowanie bez proxy).
@@ -46,11 +50,16 @@ Brakujące w paczce rzeczy oraz tarcze, głowy, łóżka i banery dalej rysuje w
 Gdy Windows blokuje program
 ---------------------------
 - "System Windows ochronił ten komputer" (SmartScreen): kliknij "Więcej informacji" -> "Uruchom mimo to".
+- Najlepiej PRZED rozpakowaniem: prawy klik na zip -> Właściwości -> zaznacz "Odblokuj" -> OK.
+  Wtedy Windows nie traktuje plików jako "pobranych z Internetu" (mniej blokad, także skrótów).
 - "Inteligentna kontrola aplikacji zablokowała aplikację": TBoty.exe jest teraz oryginalnym, podpisanym
   launcherem Javy (Eclipse Adoptium), więc nie powinno się to już zdarzać. Gdyby jednak blokowało,
   uruchom TBoty.bat (startuje podpisaną Javę z folderu runtime). Ostatecznie: Zabezpieczenia Windows
   -> Kontrola aplikacji i przeglądarki -> Inteligentna kontrola aplikacji -> Wyłączone
   (uwaga: Windows nie pozwala jej potem włączyć z powrotem bez reinstalacji).
+
+Przypinanie do paska zadań: przypinaj TBoty.exe z folderu (prawy klik na plik -> Przypnij do paska zadań),
+a nie ikonę działającego programu (ta przypina "OpenJDK Platform binary" i Windows ją blokuje).
 
 Program działa w tle (ikona w zasobniku obok zegarka). Zamknięcie okna NIE rozłącza botów -
 okno wraca po ponownym uruchomieniu TBoty.exe albo z zasobnika: prawy klik -> "Otworz okno".

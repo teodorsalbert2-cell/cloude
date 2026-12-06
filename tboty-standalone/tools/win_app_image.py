@@ -10,7 +10,7 @@ bez uruchamiania żadnych plików Windows:
 
 Użycie:
   win_app_image.py --jdk WINDOWS_JDK --runtime RUNTIME_DIR --input JARS_DIR --main-jar X.jar
-                   --main-class pl.tboty.Main --name TBoty --icon icon.ico --version 1.2.1
+                   --main-class pl.tboty.Main --name TBoty --icon icon.ico --version 1.2.6
                    --java-option ... --dest dist
 Wymaga: pefile (pip install pefile).
 """

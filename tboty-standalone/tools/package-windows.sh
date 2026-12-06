@@ -17,9 +17,9 @@ jlink --module-path "$WINJDK/jmods" \
   --add-modules java.base,java.desktop,java.naming,jdk.naming.dns,java.net.http,java.sql,jdk.unsupported,jdk.crypto.ec,java.management,jdk.zipfs,jdk.localedata \
   --include-locales en,pl --strip-debug --no-header-files --no-man-pages --compress=zip-6 --output build/runtime
 python3 tools/win_app_image.py --jdk "$WINJDK" --runtime build/runtime --input build/input \
-  --main-jar tboty-1.2.1.jar --main-class pl.tboty.Main --name TBoty --icon assets/icon.ico --version 1.2.1 \
+  --main-jar tboty-1.2.6.jar --main-class pl.tboty.Main --name TBoty --icon assets/icon.ico --version 1.2.6 \
   '--java-option=-Dtboty.home=$APPDIR' --java-option=-Xss512k --java-option=-XX:+UseSerialGC \
   --java-option=-Xmx1536m --java-option=-Dfile.encoding=UTF-8 --dest dist
 cp CZYTAJ.txt dist/TBoty/
-(cd dist && rm -f ../TBoty-1.2.1-windows.zip && zip -qr9 ../TBoty-1.2.1-windows.zip TBoty)
-ls -la TBoty-1.2.1-windows.zip
+(cd dist && rm -f ../TBoty-1.2.6-windows.zip && zip -qr9 ../TBoty-1.2.6-windows.zip TBoty)
+ls -la TBoty-1.2.6-windows.zip
