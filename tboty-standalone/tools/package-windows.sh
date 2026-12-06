@@ -4,6 +4,7 @@
 set -euo pipefail
 WINJDK="$1"
 cd "$(dirname "$0")/.."
+rm -f build/libs/tboty-*.jar
 gradle --no-daemon -q jar copyLibs
 rm -rf build/input build/runtime && mkdir -p build/input
 cp build/libs/tboty-*.jar build/input/
