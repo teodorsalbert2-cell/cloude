@@ -645,6 +645,24 @@ public final class Bot {
 
     /** Klik jak class_1713 w modzie: 0 PICKUP, 1 QUICK_MOVE (Shift), 2 SWAP (1-9 / 40 druga ręka), 3 CLONE, 4 THROW (Q), 6 PICKUP_ALL. */
     public void click(int slot, int button, int mode) {
+        if (slot >= 0) {
+            ItemStack it = null;
+            synchronized (this.invLock) {
+                ItemStack[] slots = this.window != null ? this.window.slots() : this.player;
+                if (slots != null && slot < slots.length) {
+                    it = slots[slot];
+                }
+            }
+            String how = switch (mode) {
+                case 1 -> "Shift+klik";
+                case 2 -> "zamiana " + (button == 40 ? "z drugą ręką" : "z " + (button + 1));
+                case 3 -> "środkowy";
+                case 4 -> "wyrzuć";
+                case 6 -> "dwuklik";
+                default -> button == 1 ? "PPM" : "LPM";
+            };
+            this.log("[GUI] Klik " + how + ": slot " + slot + (empty(it) ? " (pusty)" : " - " + Text.strip(itemName(it, null))));
+        }
         if (mode == 0 || mode == 4) {
             this.click(slot, button, mode == 0);
             return;
