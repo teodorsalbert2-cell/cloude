@@ -98,26 +98,26 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 
 ---
 
-# 🛡 Paczka tekstur „Zużycie zbroi” (Minecraft 1.21.1 i nowsze)
+# 🛡 Paczka tekstur „Zużycie zbroi” (Minecraft 1.21.1 i nowsze, bez modów)
 
 Plik: `zuzycie-zbroi.zip` (generator i podgląd w `zuzycie-zbroi-src/`).
 
-**Ikona zbroi podbarwia się na kolor** (dalej wygląda jak diamentowa/netherytowa), gdy zostaje mało wytrzymałości:
+Diamentowa i netherytowa zbroja (a także hełm żółwia i elytra) **zmienia kolor**, gdy zostaje mało wytrzymałości.
+Tekstura zostaje ta sama (błyski, cieniowanie), zmienia się tylko kolor:
 
-| Zostało wytrzymałości | Kolor zbroi |
+| Zostało wytrzymałości | Kolor |
 |---|---|
-| ≤ 200 | 🟨 żółta |
-| ≤ 150 | 🟧 pomarańczowa |
-| ≤ 100 | 🟥 czerwona |
-
-Działa na: diamentowej i netherytowej zbroi, hełmie żółwia i elytrze. Trymy (zdobienia) widać nadal, dopóki zbroja nie zmieni koloru.
-Nie wymaga OptiFine ani modów.
+| ≤ 200 | 🟨 żółty |
+| ≤ 150 | 🟧 pomarańczowy |
+| ≤ 100 | 🟥 czerwony |
 
 ![podgląd](zuzycie-zbroi-src/podglad.png)
 
 ## Instalacja
 1. Wrzuć `zuzycie-zbroi.zip` do `.minecraft/resourcepacks/`.
-2. W grze: Opcje → Paczki zasobów → włącz „zuzycie-zbroi”.
+2. W grze: Opcje → Paczki zasobów → włącz „zuzycie-zbroi”. Można łączyć z paczkami Vanilla Tweaks – ustaw tę paczkę **wyżej** na liście.
 
-Kolor jest na ikonie przedmiotu (zbroja na postaci wygląda normalnie), więc widać ją w ekwipunku, na pasku szybkiego wyboru i w skrzyniach.
-Zbroję założoną na siebie sprawdzisz po otwarciu ekwipunku (E). Paczka tekstur nie może dodać wskaźnika na stały ekran gry – do tego potrzebny byłby mod.
+## Gdzie to widać
+- **Ikony** (ekwipunek, pasek szybkiego wyboru, skrzynie) – działa w czystej grze, bez modów.
+- **Zbroja założona na postać** – czysta gra tego nie pozwala (nie da się wybrać tekstury noszonej zbroi według zużycia).
+  Paczka zawiera pliki dla OptiFine (CIT): jeśli grasz z OptiFine, zbroja na postaci też zmienia kolor; bez OptiFine nic się nie dzieje.
