@@ -145,6 +145,28 @@ public final class NameGen {
       return false;
    }
 
+   /** Dokłada nicki użyte w modzie (plik moda + podane nicki) do listy użytych. Zwraca ile nowych. */
+   public static synchronized int importUsed(Path modUsed, List<String> extra) {
+      Set<String> u = used();
+      int before = u.size();
+      try {
+         if (Files.exists(modUsed)) {
+            for (String l : Files.readAllLines(modUsed, StandardCharsets.UTF_8)) {
+               l = l.strip().toLowerCase(Locale.ROOT);
+               if (!l.isEmpty()) {
+                  u.add(l);
+               }
+            }
+         }
+      } catch (Exception ignored) {
+      }
+      for (String n : extra) {
+         u.add(n.toLowerCase(Locale.ROOT));
+      }
+      saveUsed();
+      return u.size() - before;
+   }
+
    public static boolean canRoll() {
       return Bots.hasIdle();
    }

@@ -161,6 +161,26 @@ public final class Bots {
         }
     }
 
+    /** Nicki z moda (ModImport): ustawia liczbę botów i nicki; boty na serwerze zostają. Zwraca ile pominięto. */
+    public static synchronized int importNicks(List<String> list) {
+        int n = (int) Math.max(1, Math.min(list.size(), MAX_BOTS)), skipped = 0;
+        if (n > count) {
+            setCount(n);
+        }
+        for (int i = 0; i < n; i++) {
+            if (busy(i) && !list.get(i).equalsIgnoreCase(nicks[i])) {
+                skipped++;
+                continue;
+            }
+            nicks[i] = list.get(i);
+        }
+        if (n < count) {
+            setCount(n);
+        }
+        save();
+        return skipped;
+    }
+
     public static synchronized void setCount(int n) {
         n = (int) Math.max(1, Math.min(n, MAX_BOTS));
         for (int i = n; i < MAX_BOTS; i++) {

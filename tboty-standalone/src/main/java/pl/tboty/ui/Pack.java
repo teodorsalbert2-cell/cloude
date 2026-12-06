@@ -35,53 +35,103 @@ import java.util.zip.ZipFile;
  */
 final class Pack {
     private static final int R = 64; // renderujemy 2x i zmniejszamy do Icons.N
-    private static boolean loaded;
-    private static Src src;
+    private static final List<Src> SRCS = new ArrayList<>();
     private static final Map<String, BufferedImage> TEX = new HashMap<>();
+    private static String sig;
+    private static long checked;
+    private static volatile int version;
 
     private Pack() {
     }
 
     interface Src {
         byte[] read(String path) throws IOException;
+
+        default void close() {
+        }
     }
 
-    static synchronized String name() {
-        load();
-        return src == null ? null : srcName;
+    /** Zmienia się, gdy doszła/zmieniła się paczka (np. bot pobrał paczkę serwera) - Icons czyści wtedy cache. */
+    static int version() {
+        refresh();
+        return version;
     }
 
-    private static String srcName;
+    private static List<Path> list(Path dir) {
+        List<Path> out = new ArrayList<>();
+        try (Stream<Path> s = Files.list(dir)) {
+            s.filter(f -> !f.getFileName().toString().endsWith(".part")).forEach(out::add);
+        } catch (IOException ignored) {
+        }
+        return out;
+    }
 
-    private static synchronized void load() {
-        if (loaded) {
+    /** Kolejność: paczki z serwera (najnowsza pierwsza), potem paczki użytkownika z dane/textury. */
+    private static synchronized void refresh() {
+        long now = System.currentTimeMillis();
+        if (now - checked < 2000 && sig != null) {
             return;
         }
-        loaded = true;
-        Path dir = Paths.file("textury");
+        checked = now;
+        Path user = Paths.file("textury"), server = Paths.data().resolve("downloads");
         try {
-            Files.createDirectories(dir);
+            Files.createDirectories(user);
         } catch (IOException ignored) {
         }
-        List<Path> cands = new ArrayList<>();
-        try (Stream<Path> s = Files.list(dir)) {
-            s.sorted().forEach(cands::add);
-        } catch (IOException ignored) {
+        List<Path> srv = list(server), usr = list(user);
+        srv.removeIf(f -> !f.toString().toLowerCase().endsWith(".zip"));
+        srv.sort((x, y) -> Long.compare(mtime(y), mtime(x)));
+        usr.sort(null);
+        usr.add(0, user);
+        StringBuilder sb = new StringBuilder();
+        for (Path f : srv) {
+            sb.append(f).append(mtime(f)).append('|');
         }
-        cands.add(0, dir);
-        for (Path p : cands) {
+        for (Path f : usr) {
+            sb.append(f).append(mtime(f)).append('|');
+        }
+        if (sb.toString().equals(sig)) {
+            return;
+        }
+        sig = sb.toString();
+        SRCS.forEach(Src::close);
+        SRCS.clear();
+        TEX.clear();
+        List<Path> all = new ArrayList<>(srv);
+        all.addAll(usr);
+        for (Path f : all) {
             try {
-                Src s = open(p);
+                Src s = open(f);
                 if (s != null) {
-                    src = s;
-                    srcName = p.getFileName().toString();
-                    System.out.println("TBoty - tekstury z: " + p);
-                    return;
+                    SRCS.add(s);
+                    System.out.println("TBoty - tekstury z: " + f);
                 }
             } catch (Exception e) {
-                System.out.println("TBoty - nie da się odczytać paczki " + p + ": " + e);
+                System.out.println("TBoty - nie da się odczytać paczki " + f + ": " + e);
             }
         }
+        version++;
+    }
+
+    private static long mtime(Path f) {
+        try {
+            return Files.getLastModifiedTime(f).toMillis();
+        } catch (IOException e) {
+            return 0;
+        }
+    }
+
+    private static byte[] read(String path) {
+        for (Src s : SRCS) {
+            try {
+                byte[] b = s.read(path);
+                if (b != null) {
+                    return b;
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        return null;
     }
 
     private static Src open(Path p) throws IOException {
@@ -126,14 +176,23 @@ final class Pack {
             return null;
         }
         String pre = prefix;
-        return path -> {
-            synchronized (zip) {
-                ZipEntry e = zip.getEntry(pre + path);
-                if (e == null) {
-                    return null;
+        return new Src() {
+            public byte[] read(String path) throws IOException {
+                synchronized (zip) {
+                    ZipEntry e = zip.getEntry(pre + path);
+                    if (e == null) {
+                        return null;
+                    }
+                    try (var in = zip.getInputStream(e)) {
+                        return in.readAllBytes();
+                    }
                 }
-                try (var in = zip.getInputStream(e)) {
-                    return in.readAllBytes();
+            }
+
+            public void close() {
+                try {
+                    zip.close();
+                } catch (IOException ignored) {
                 }
             }
         };
@@ -141,14 +200,28 @@ final class Pack {
 
     // ------------------------------------------------------------------ odczyt
 
+    /** "ns:ścieżka" -> "ns/ścieżka" (bez ns = minecraft). */
     private static String loc(String ref) {
-        String r = ref.startsWith("minecraft:") ? ref.substring(10) : ref;
-        return r.contains(":") ? null : r;
+        if (ref == null) {
+            return null;
+        }
+        int i = ref.indexOf(':');
+        String ns = i < 0 ? "minecraft" : ref.substring(0, i), path = i < 0 ? ref : ref.substring(i + 1);
+        if (!ns.matches("[a-z0-9_.-]+") || !path.matches("[a-z0-9_./-]+") || path.contains("..")) {
+            return null;
+        }
+        return ns + "/" + path;
+    }
+
+    /** assets/ns/<folder>/ścieżka<ext> */
+    private static String asset(String l, String folder, String ext) {
+        int i = l.indexOf('/');
+        return "assets/" + l.substring(0, i) + "/" + folder + "/" + l.substring(i + 1) + ext;
     }
 
     private static JsonObject json(String path) {
         try {
-            byte[] b = src.read(path);
+            byte[] b = read(path);
             return b == null ? null : JsonParser.parseString(new String(b, StandardCharsets.UTF_8)).getAsJsonObject();
         } catch (Exception e) {
             return null;
@@ -162,7 +235,7 @@ final class Pack {
         }
         return TEX.computeIfAbsent(l, k -> {
             try {
-                byte[] b = src.read("assets/minecraft/textures/" + k + ".png");
+                byte[] b = read(asset(k, "textures", ".png"));
                 if (b == null) {
                     return null;
                 }
@@ -199,10 +272,10 @@ final class Pack {
             if (l == null) {
                 break;
             }
-            if (l.equals("builtin/generated") || l.equals("item/generated") || l.equals("item/handheld")) {
+            if (l.equals("minecraft/builtin/generated") || l.equals("minecraft/item/generated")) {
                 m.generated = true;
             }
-            JsonObject o = json("assets/minecraft/models/" + l + ".json");
+            JsonObject o = json(asset(l, "models", ".json"));
             if (o == null) {
                 break;
             }
@@ -227,27 +300,63 @@ final class Pack {
         return t;
     }
 
-    /** Pierwszy zwykły model z definicji items/<id>.json (domyślne gałęzie warunków). */
-    private static JsonObject pick(JsonElement el, int depth) {
-        if (el == null || !el.isJsonObject() || depth > 12) {
+    /** Wygląd przedmiotu: item_model i custom_model_data (pusty = domyślny). */
+    record Look(String model, List<Float> floats, List<Boolean> flags, List<String> strings, List<Integer> colors) {
+        static final Look NONE = new Look(null, List.of(), List.of(), List.of(), List.of());
+
+        String key() {
+            return this == NONE ? "" : model + floats + flags + strings + colors;
+        }
+    }
+
+    private static int index(JsonObject o) {
+        return o.has("index") ? o.get("index").getAsInt() : 0;
+    }
+
+    private static String prop(JsonObject o) {
+        return o.has("property") ? o.get("property").getAsString().replace("minecraft:", "") : "";
+    }
+
+    /** Model z definicji items/<id>.json: custom_model_data jak w grze, reszta warunków - gałąź domyślna. */
+    private static JsonObject pick(JsonElement el, Look lk, int depth) {
+        if (el == null || !el.isJsonObject() || depth > 16) {
             return null;
         }
         JsonObject o = el.getAsJsonObject();
         String type = o.has("type") ? o.get("type").getAsString().replace("minecraft:", "") : "";
+        boolean cmd = prop(o).equals("custom_model_data");
         switch (type) {
             case "model":
-                return o;
             case "special":
                 return o;
             case "condition": {
-                JsonObject r = pick(o.get("on_false"), depth + 1);
-                return r != null ? r : pick(o.get("on_true"), depth + 1);
+                if (cmd) {
+                    int i = index(o);
+                    boolean v = i < lk.flags().size() && Boolean.TRUE.equals(lk.flags().get(i));
+                    return pick(o.get(v ? "on_true" : "on_false"), lk, depth + 1);
+                }
+                JsonObject r = pick(o.get("on_false"), lk, depth + 1);
+                return r != null ? r : pick(o.get("on_true"), lk, depth + 1);
             }
             case "select": {
-                JsonObject r = pick(o.get("fallback"), depth + 1);
+                if (cmd && o.has("cases")) {
+                    int i = index(o);
+                    String v = i < lk.strings().size() ? lk.strings().get(i) : null;
+                    if (v != null) {
+                        for (JsonElement c : o.getAsJsonArray("cases")) {
+                            JsonElement w = c.getAsJsonObject().get("when");
+                            boolean hit = w.isJsonArray() ? w.getAsJsonArray().contains(new com.google.gson.JsonPrimitive(v)) : v.equals(w.getAsString());
+                            if (hit) {
+                                return pick(c.getAsJsonObject().get("model"), lk, depth + 1);
+                            }
+                        }
+                    }
+                    return pick(o.get("fallback"), lk, depth + 1);
+                }
+                JsonObject r = pick(o.get("fallback"), lk, depth + 1);
                 if (r == null && o.has("cases")) {
                     for (JsonElement c : o.getAsJsonArray("cases")) {
-                        if ((r = pick(c.getAsJsonObject().get("model"), depth + 1)) != null) {
+                        if ((r = pick(c.getAsJsonObject().get("model"), lk, depth + 1)) != null) {
                             break;
                         }
                     }
@@ -255,33 +364,46 @@ final class Pack {
                 return r;
             }
             case "range_dispatch": {
-                JsonObject r = null;
-                if (o.has("entries")) {
-                    for (JsonElement c : o.getAsJsonArray("entries")) {
-                        if ((r = pick(c.getAsJsonObject().get("model"), depth + 1)) != null) {
-                            break;
+                JsonArray en = o.has("entries") ? o.getAsJsonArray("entries") : new JsonArray();
+                if (cmd) {
+                    int i = index(o);
+                    double scale = o.has("scale") ? o.get("scale").getAsDouble() : 1;
+                    double v = (i < lk.floats().size() ? lk.floats().get(i) : 0) * scale;
+                    JsonElement best = null;
+                    double bt = Double.NEGATIVE_INFINITY;
+                    for (JsonElement c : en) {
+                        double t = c.getAsJsonObject().get("threshold").getAsDouble();
+                        if (t <= v && t >= bt) {
+                            bt = t;
+                            best = c.getAsJsonObject().get("model");
                         }
                     }
+                    return pick(best != null ? best : o.get("fallback"), lk, depth + 1);
                 }
-                return r != null ? r : pick(o.get("fallback"), depth + 1);
+                JsonObject r = null;
+                for (JsonElement c : en) {
+                    if ((r = pick(c.getAsJsonObject().get("model"), lk, depth + 1)) != null) {
+                        break;
+                    }
+                }
+                return r != null ? r : pick(o.get("fallback"), lk, depth + 1);
             }
             case "composite":
                 if (o.has("models")) {
                     for (JsonElement c : o.getAsJsonArray("models")) {
-                        JsonObject r = pick(c, depth + 1);
+                        JsonObject r = pick(c, lk, depth + 1);
                         if (r != null) {
                             return r;
                         }
                     }
                 }
                 return null;
-            case "bundle/selected_item":
             default:
-                return pick(o.get("fallback"), depth + 1);
+                return pick(o.get("fallback"), lk, depth + 1);
         }
     }
 
-    private static int[] tints(JsonObject node) {
+    private static int[] tints(JsonObject node, Look lk) {
         if (node == null || !node.has("tints")) {
             return new int[0];
         }
@@ -290,7 +412,10 @@ final class Pack {
         for (int i = 0; i < t.length; i++) {
             JsonObject o = a.get(i).getAsJsonObject();
             String type = o.has("type") ? o.get("type").getAsString().replace("minecraft:", "") : "";
-            if (o.has("value")) {
+            int ci = index(o);
+            if (type.equals("custom_model_data") && ci < lk.colors().size()) {
+                t[i] = 0xff000000 | lk.colors().get(ci);
+            } else if (o.has("value")) {
                 t[i] = o.get("value").getAsInt();
             } else if (o.has("default")) {
                 t[i] = o.get("default").getAsInt();
@@ -308,14 +433,15 @@ final class Pack {
     // ------------------------------------------------------------------ rysowanie
 
     /** Ikona N x N z paczki albo null. */
-    static synchronized BufferedImage icon(String id) {
-        load();
-        if (src == null || id == null) {
+    static synchronized BufferedImage icon(String id, Look lk) {
+        refresh();
+        if (SRCS.isEmpty() || id == null) {
             return null;
         }
         try {
-            JsonObject def = json("assets/minecraft/items/" + id + ".json");
-            JsonObject node = def == null ? null : pick(def.get("model"), 0);
+            String l = loc(lk.model() != null ? lk.model() : "minecraft:" + id);
+            JsonObject def = l == null ? null : json(asset(l, "items", ".json"));
+            JsonObject node = def == null ? null : pick(def.get("model"), lk, 0);
             if (node == null) {
                 return null;
             }
@@ -323,7 +449,7 @@ final class Pack {
                 JsonObject sm = node.getAsJsonObject("model");
                 String type = sm == null || !sm.has("type") ? "" : sm.get("type").getAsString().replace("minecraft:", "");
                 if (type.equals("chest") && sm.has("texture")) {
-                    BufferedImage big = chest(loc(sm.get("texture").getAsString()));
+                    BufferedImage big = chest(sm.get("texture").getAsString());
                     return big == null ? null : down(big);
                 }
                 return null; // tarcze, głowy, łóżka, banery... - własny pixel-art
@@ -333,7 +459,7 @@ final class Pack {
             if (!m.any) {
                 return null;
             }
-            int[] tints = tints(node);
+            int[] tints = tints(node, lk);
             BufferedImage big;
             if (m.textures.containsKey("layer0") && (m.generated || m.elements == null)) {
                 big = flat(m, tints);
@@ -395,10 +521,14 @@ final class Pack {
 
     /** Skrzynia z tekstury encji (64x64, odwrócona jak w grze). */
     private static BufferedImage chest(String name) {
-        if (name == null || tex("entity/chest/" + name) == null) {
+        String l = loc(name);
+        if (l == null) {
             return null;
         }
-        String t = "entity/chest/" + name;
+        String t = l.substring(0, l.indexOf('/')) + ":entity/chest/" + l.substring(l.indexOf('/') + 1);
+        if (tex(t) == null) {
+            return null;
+        }
         String js = "[" + box(1, 0, 1, 15, 10, 15, t, null, new int[]{42, 43, 56, 33}, new int[]{28, 43, 42, 33}) + ","
                 + box(1, 9, 1, 15, 14, 15, t, new int[]{28, 14, 42, 0}, new int[]{42, 19, 56, 14}, new int[]{28, 19, 42, 14}) + ","
                 + box(7, 7, 0, 9, 11, 1, t, new int[]{3, 0, 5, 1}, new int[]{4, 5, 6, 1}, new int[]{3, 5, 4, 1}) + "]";

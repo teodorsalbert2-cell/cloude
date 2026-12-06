@@ -22,9 +22,20 @@ final class Icons {
 
     /** [0] zwykła, [1] z połyskiem enchantu. */
     static BufferedImage get(String id, boolean block, boolean glint) {
-        String key = (id == null ? "?" : id) + (block ? "#b" : "");
+        return get(id, block, glint, Pack.Look.NONE);
+    }
+
+    private static int packVersion = -1;
+
+    static BufferedImage get(String id, boolean block, boolean glint, Pack.Look look) {
+        int v = Pack.version();
+        if (v != packVersion) {
+            packVersion = v;
+            CACHE.clear();
+        }
+        String key = (id == null ? "?" : id) + (block ? "#b" : "") + look.key();
         BufferedImage[] ic = CACHE.computeIfAbsent(key, k -> {
-            BufferedImage fromPack = Pack.icon(id);
+            BufferedImage fromPack = Pack.icon(id, look);
             return fromPack != null ? withGlint(fromPack) : make(id == null ? "?" : id, block);
         });
         return ic[glint ? 1 : 0];

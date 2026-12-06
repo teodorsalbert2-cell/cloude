@@ -1470,11 +1470,28 @@ final class View extends JPanel {
         this.hots.add(new Hot(x, y, 18, 18, index, 0));
     }
 
+    private static Pack.Look look(ItemStack st) {
+        var p = st.getDataComponentsPatch();
+        if (p == null) {
+            return Pack.Look.NONE;
+        }
+        var model = p.get(DataComponentTypes.ITEM_MODEL);
+        var cmd = p.get(DataComponentTypes.CUSTOM_MODEL_DATA);
+        if (model == null && cmd == null) {
+            return Pack.Look.NONE;
+        }
+        return new Pack.Look(model == null ? null : model.asString(),
+                cmd == null || cmd.floats() == null ? List.of() : cmd.floats(),
+                cmd == null || cmd.flags() == null ? List.of() : cmd.flags(),
+                cmd == null || cmd.strings() == null ? List.of() : cmd.strings(),
+                cmd == null || cmd.colors() == null ? List.of() : cmd.colors());
+    }
+
     private void item(ItemStack st, float x, float y) {
         String id = Bot.itemId(st);
         boolean block = id != null && !Text.base().containsKey("item.minecraft." + id);
         boolean glint = st.getDataComponentsPatch() != null && st.getDataComponentsPatch().get(DataComponentTypes.ENCHANTMENTS) != null;
-        this.g.drawImage(Icons.get(id, block, glint), new AffineTransform(16.0 / Icons.N, 0, 0, 16.0 / Icons.N, x, y), null);
+        this.g.drawImage(Icons.get(id, block, glint, look(st)), new AffineTransform(16.0 / Icons.N, 0, 0, 16.0 / Icons.N, x, y), null);
         if (st.getAmount() > 1) {
             String s = String.valueOf(st.getAmount());
             float w = this.tw(s);

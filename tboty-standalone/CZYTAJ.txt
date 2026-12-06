@@ -23,11 +23,22 @@ Okno (tak jak w grze):
 - Ikony przedmiotów: z twojej paczki tekstur (patrz niżej), a bez niej własny pixel-art 32x32
   generowany z nazwy przedmiotu - pełna nazwa po najechaniu myszką.
 
+Nicki z moda
+------------
+Kliknij dwa razy "Importuj nicki z moda.bat". Program sam znajdzie config moda (.minecraft\config\easybot.txt,
+także Prism/MultiMC/Modrinth/CurseForge/TLauncher - bierze najnowszy) i przeniesie do TBoty:
+- nicki botów, które były ustawione w modzie (i ich liczbę),
+- listę już użytych nicków (easybot_used_100k.txt), żeby "Losuj" ich nie powtarzał.
+Hasło, adres i proxy w TBoty zostają bez zmian. Działa też, gdy TBoty jest włączone (okno od razu się odświeży).
+Gdy nie znajdzie configu: przeciągnij plik easybot.txt z moda (albo folder .minecraft) na ten .bat.
+
 Tekstury (resource pack)
 ------------------------
 Wrzuć paczkę tekstur 1.21.4 (plik .zip, bez rozpakowywania) do folderu dane\textury obok TBoty.exe
 (folder tworzy się sam przy pierwszym uruchomieniu) i uruchom TBoty ponownie.
 Przedmioty i bloki będą wyglądały jak w grze (bloki jako kostki 3D, skrzynie, kolory mikstur, trawa, liście).
+Paczka tekstur serwera (ta, którą boty pobierają przy wejściu, dane\downloads) jest używana automatycznie
+i ma pierwszeństwo - customowe przedmioty z serwera (item_model / custom_model_data) wyglądają jak w grze.
 Brakujące w paczce rzeczy oraz tarcze, głowy, łóżka i banery dalej rysuje własny pixel-art.
 
 Gdy Windows blokuje program

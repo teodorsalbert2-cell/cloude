@@ -71,10 +71,16 @@ public final class Main {
                 while (true) {
                     try (Socket s = ss.accept()) {
                         s.setSoTimeout(2000);
-                        byte[] buf = new byte[32];
-                        int n = s.getInputStream().read(buf);
-                        if (n > 0 && new String(buf, 0, n, StandardCharsets.US_ASCII).trim().equals(SHOW)) {
+                        String line = new java.io.BufferedReader(new java.io.InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8)).readLine();
+                        if (line == null) {
+                            continue;
+                        }
+                        if (line.trim().equals(SHOW)) {
                             BotWindow.show();
+                        } else if (line.startsWith(ModImport.CMD + "\t")) {
+                            List<String> res = ModImport.run(java.nio.file.Path.of(line.substring(ModImport.CMD.length() + 1)));
+                            s.getOutputStream().write((String.join("\n", res) + "\n").getBytes(StandardCharsets.UTF_8));
+                            s.getOutputStream().flush();
                         }
                     } catch (Exception ignored) {
                     }

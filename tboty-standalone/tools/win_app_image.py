@@ -195,6 +195,13 @@ def main():
            'start "" "%~dp0runtime\\bin\\javaw.exe" ' + opts + ' -cp "%~dp0app\\*" ' + a.main_class]
     with open(os.path.join(root, a.name + '.bat'), 'w', newline='\r\n') as f:
         f.write('\n'.join(bat) + '\n')
+    imp = ['@echo off', 'chcp 65001 >nul',
+           'rem Przenosi nicki z moda (.minecraft\\config\\easybot.txt) do TBoty.',
+           'rem Mozna przeciagnac na ten plik easybot.txt albo folder .minecraft / config.',
+           '"%~dp0runtime\\bin\\java.exe" -Dstdout.encoding=UTF-8 ' + opts + ' -cp "%~dp0app\\*" pl.tboty.ModImport %*',
+           'echo.', 'pause']
+    with open(os.path.join(root, 'Importuj nicki z moda.bat'), 'w', newline='\r\n', encoding='utf-8') as f:
+        f.write('\n'.join(imp) + '\n')
     print('OK:', root)
 
 
