@@ -1,0 +1,40 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'pl.tboty'
+version = '1.2.1'
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+repositories {
+    mavenCentral()
+    maven { url 'https://repo.opencollab.dev/maven-snapshots/' }
+    maven { url 'https://repo.opencollab.dev/maven-releases/' }
+}
+
+dependencies {
+    implementation('org.geysermc.mcprotocollib:protocol:1.21.4-20250612.174129-27') {
+        exclude group: 'net.raphimc', module: 'MinecraftAuth'
+        exclude group: 'io.netty.incubator'
+    }
+    implementation 'org.slf4j:slf4j-simple:2.0.9'
+}
+
+application {
+    mainClass = 'pl.tboty.Main'
+    applicationDefaultJvmArgs = ['-Xss512k', '-XX:+UseSerialGC', '-Xmx768m']
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+tasks.register('copyLibs', Copy) {
+    from configurations.runtimeClasspath
+    into layout.buildDirectory.dir('libs/lib')
+}
+jar {
+    manifest { attributes 'Main-Class': 'pl.tboty.Main' }
+}

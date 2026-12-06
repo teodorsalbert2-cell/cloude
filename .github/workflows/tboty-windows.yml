@@ -1,0 +1,47 @@
+# Buduje TBoty.exe natywnie na Windows (jpackage) - ręcznie: Actions -> "TBoty Windows" -> Run workflow.
+name: TBoty Windows
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: tboty-standalone
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Build jar + libs
+        run: gradle --no-daemon jar copyLibs
+      - name: Prepare input (bez zbędnych modułów Netty)
+        shell: bash
+        run: |
+          mkdir -p build/input
+          cp build/libs/tboty-*.jar build/input/
+          for f in build/libs/lib/*.jar; do
+            case "$(basename "$f")" in
+              *mqtt*|*redis*|*smtp*|*stomp*|*codec-xml*|*memcache*|*http2*|*rxtx*|*sctp*|*udt*|*ssl-ocsp*|*native-epoll*|*native-kqueue*|*native-macos*|*classes-macos*|netty-all*) ;;
+              *) cp "$f" build/input/ ;;
+            esac
+          done
+      - name: jpackage
+        shell: bash
+        run: |
+          jpackage --type app-image --name TBoty --app-version 1.2.1 --vendor TBoty \
+            --input build/input --main-jar tboty-1.2.1.jar --main-class pl.tboty.Main \
+            --icon assets/icon.ico --dest dist \
+            --add-modules java.base,java.desktop,java.naming,jdk.naming.dns,java.net.http,java.sql,jdk.unsupported,jdk.crypto.ec,java.management,jdk.zipfs,jdk.localedata \
+            --jlink-options "--include-locales=en,pl --strip-debug --no-header-files --no-man-pages --compress=zip-6" \
+            --java-options '-Dtboty.home=$APPDIR' --java-options -Xss512k --java-options -XX:+UseSerialGC \
+            --java-options -Xmx1536m --java-options -Dfile.encoding=UTF-8
+          cp CZYTAJ.txt dist/TBoty/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TBoty-windows
+          path: tboty-standalone/dist/TBoty

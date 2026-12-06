@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><title>TBoty</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#0f1115;--card:#171a21;--line:#262a33;--txt:#e6e8ec;--dim:#8b92a0;--ok:#3ccf7a;--warn:#f0b43c;--bad:#ef5a5a;--acc:#5aa2ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.4 system-ui,Segoe UI,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}
+h1{font-size:18px;margin:0 8px 0 0}.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--dim)}
+.pill b{color:var(--txt)}.pill.ok b{color:var(--ok)}.pill.warn b{color:var(--warn)}.pill.bad b{color:var(--bad)}
+nav{display:flex;gap:4px;margin-left:auto}nav button{border-radius:8px}nav button.on{background:#1f2a3d;border-color:var(--acc)}
+main{padding:14px 18px}.bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+button,input,select,textarea{font:inherit;color:var(--txt);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 12px}
+button{cursor:pointer}button:hover{border-color:var(--acc)}button.go{background:#1d3a26;border-color:#2c6b40}button.stop{background:#3a1d1d;border-color:#6b2c2c}
+button.afk-on{background:#1d3a26;border-color:var(--ok)}
+input[type=number]{width:72px}input.chat{flex:1;min-width:200px}.dim{color:var(--dim)}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{color:var(--dim);font-weight:500;font-size:12px;text-transform:uppercase}
+td.last{white-space:normal;color:var(--dim);max-width:420px;font-size:13px}tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}tbody tr.click:hover{background:#1c2029}
+.st{display:inline-flex;align-items:center;gap:6px}.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}
+.ONLINE .dot{background:var(--ok)}.OFFLINE .dot{background:var(--bad)}.CONN .dot{background:var(--warn)}
+.sbad{color:var(--bad)}td button{padding:3px 9px;font-size:12px}#msg{color:var(--acc);min-height:20px;margin-bottom:6px}
+#err{display:none;background:#3a1d1d;border:1px solid #6b2c2c;padding:10px;border-radius:8px;margin-bottom:12px}
+#bc{display:none;background:#1f2a3d;border:1px solid #2c4a7a;padding:8px 12px;border-radius:8px;margin-bottom:10px;align-items:center;gap:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h3{margin:0 0 10px;font-size:14px}.grid{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+textarea{width:100%;min-height:110px;font-family:Consolas,monospace;font-size:13px}
+label{display:inline-flex;gap:6px;align-items:center}
+#modal{display:none;position:fixed;inset:0;background:#000a;z-index:9;align-items:center;justify-content:center}
+#modal .win{width:min(1000px,94vw);height:min(720px,90vh);background:var(--card);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column}
+#modal .top{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+#con{flex:1;overflow:auto;padding:10px 14px;font-family:Consolas,monospace;font-size:13px;background:#0b0d11;white-space:pre-wrap;word-break:break-word}
+#con .t{color:#5d6472;margin-right:8px}#modal .bot{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line)}
+.tab{display:none}.tab.on{display:block}
+#prob{color:var(--warn);margin-bottom:8px}#gui{display:none;border-top:1px solid var(--line);padding:8px 14px;max-height:190px;overflow:auto}
+#gui .slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}#gui .slot{background:#0b0d11;border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer}
+#gui .slot:hover{border-color:var(--acc)}#gui .slot i{color:var(--dim);font-style:normal;margin-right:4px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px;border-top:1px solid var(--line)}.acts button{padding:4px 10px;font-size:12px}
+</style></head><body>
+<header><h1>TBoty</h1>
+<span class="pill ok">online <b id="on">–</b></span><span class="pill warn">łączy <b id="cn">–</b></span>
+<span class="pill bad">offline <b id="off">–</b></span><span class="pill">proxy <b id="px">–</b></span>
+<span class="pill bad">złe proxy <b id="bd">–</b></span><span class="pill">serwer <b id="addr">–</b></span>
+<nav><button id="t-bots" class="on" onclick="tab('bots')">Boty</button><button id="t-proxy" onclick="tab('proxy')">Proxy</button><button class="stop" title="Zamyka program i rozłącza boty" onclick="if(confirm('Zamknąć TBoty? Wszystkie boty zostaną rozłączone.'))act('quit')">⏻</button></nav></header>
+<main><div id="err">Brak połączenia z programem TBoty – uruchom TBoty.exe.</div>
+<div id="msg"></div>
+
+<section id="bots" class="tab on">
+<div class="card"><h3>Ustawienia botów</h3><div class="grid">
+<label>Serwer <input id="sAddr" placeholder="adres:port" style="width:220px"></label>
+<label>Hasło /register i /login <input id="sPass" type="password" style="width:180px"><button type="button" onclick="sPass.type=sPass.type==='password'?'text':'password'">👁</button></label>
+<label>Zasięg widzenia <input type="number" id="sView" min="2" max="32"></label>
+<button onclick="saveBots()">Zapisz</button><button onclick="act('rollNicks').then(()=>{setTouched=false;load()})">🎲 Losuj nicki</button></div>
+<textarea id="sNicks" style="margin-top:10px;min-height:70px" placeholder="nicki – jeden na linię (bot 1, bot 2, ...)"></textarea>
+<p class="dim" style="margin:6px 0 0">Ustawienia są w pliku <span id="sPath"></span>. Nicki działających botów nie zmienią się do ich rozłączenia.</p></div>
+<div id="prob"></div>
+<div class="bar"><button class="go" onclick="act('launch')">▶ Uruchom wszystkie</button>
+<button class="stop" onclick="if(confirm('Rozłączyć wszystkie boty?'))act('stopAll')">■ Rozłącz wszystkie</button>
+<button onclick="act('restartOffline')">↻ Połącz rozłączone</button>
+<button id="afk" onclick="act('afk')">AFK: –</button>
+<span class="dim" style="margin-left:6px">Liczba botów</span><input type="number" id="cnt" min="1">
+<button onclick="act('count',{n:cnt.value})">Ustaw</button>
+<select id="flt" onchange="draw()"><option value="">wszystkie</option><option value="ONLINE">online</option><option value="OFFLINE">offline</option><option value="CONN">łączą się</option></select></div>
+<div class="bar"><select id="to"><option value="all">wszystkie boty</option></select>
+<input class="chat" id="txt" placeholder="Wiadomość / komenda na czat, np. /spawn" onkeydown="if(event.key==='Enter')sendChat()">
+<span class="dim">odstęp</span><input type="number" id="gmin" value="10" min="0"><span class="dim">–</span><input type="number" id="gmax" value="15" min="0"><span class="dim">s</span>
+<button onclick="sendChat()">Wyślij</button></div>
+<div id="bc"><span id="bcTxt"></span><button class="stop" onclick="act('cancelBroadcast')">Zatrzymaj</button></div>
+<table><thead><tr><th>#</th><th>Nick</th><th>Stan</th><th>Online</th><th>Proxy</th><th>Status proxy</th><th>Ostatnia linia</th><th></th></tr></thead><tbody id="tb"></tbody></table>
+<p class="dim">Kliknij bota, żeby otworzyć jego konsolę.</p>
+</section>
+
+<section id="proxy" class="tab">
+<div class="card"><h3>Ustawienia</h3><div class="grid">
+<label>Botów na 1 proxy <input type="number" id="pPer" min="1" max="50"></label>
+<label>Typ <select id="pType"><option>SOCKS5</option><option>SOCKS4</option><option>HTTP</option></select></label>
+<label><input type="checkbox" id="pReq"> Bez proxy bot nie wchodzi</label>
+<label><input type="checkbox" id="pAuto"> Zastępuj złe proxy</label>
+<label><input type="checkbox" id="pReset"> Łącz znowu po „Connection reset”</label>
+<button onclick="saveSettings()">Zapisz</button></div>
+<p class="dim" id="pPath" style="margin:10px 0 0"></p></div>
+<div class="card"><h3>Dodaj proxy</h3>
+<textarea id="pText" placeholder="ip:port:user:hasło – jedno na linię (np. lista z Webshare)"></textarea>
+<div class="bar" style="margin:8px 0 0"><button class="go" onclick="imp(false)">Dodaj do listy</button>
+<button onclick="if(confirm('Zastąpić całą listę proxy?'))imp(true)">Zastąp całą listę</button>
+<span style="flex:1"></span>
+<button onclick="if(confirm('Wyczyścić listę złych proxy?'))act('clearBad').then(loadP)">Wyczyść złe proxy</button>
+<button class="stop" onclick="if(confirm('Usunąć WSZYSTKIE proxy?'))act('proxyClear').then(loadP)">Usuń wszystkie proxy</button></div></div>
+<div class="bar"><select id="pf" onchange="drawP()"><option value="">wszystkie</option><option value="good">dobre</option><option value="bad">złe</option><option value="free">wolne</option></select>
+<span class="dim" id="pSum"></span></div>
+<table><thead><tr><th>#</th><th>Proxy</th><th>Typ</th><th>Login</th><th>Stan</th><th>Używają</th><th></th></tr></thead><tbody id="ptb"></tbody></table>
+</section></main>
+
+<div id="modal" onclick="if(event.target===this)closeCon()"><div class="win">
+<div class="top"><b id="cNick"></b><span class="dim" id="cInfo"></span><span style="flex:1"></span>
+<label class="dim"><input type="checkbox" id="cFollow" checked> przewijaj</label>
+<button id="cBtn"></button><button onclick="closeCon()">✕</button></div>
+<div id="con"></div>
+<div class="acts"><button onclick="bAct('use')">PPM (użyj)</button><button onclick="bAct('swing')">LPM</button>
+<button onclick="bAct('closeGui')">Zamknij GUI</button><button onclick="bAct('drop')">Wyrzuć z ręki</button>
+<button onclick="if(confirm('Wyrzucić cały ekwipunek?'))bAct('throwAll')">Wyrzuć ekwipunek</button>
+<span class="dim">pasek:</span><span id="hot"></span></div>
+<div id="gui"><b id="gTitle"></b> <span class="dim">– kliknij slot, żeby go kliknąć</span><div class="slots" id="gSlots"></div></div>
+<div class="bot"><input class="chat" id="cTxt" placeholder="Napisz jako ten bot, np. /spawn" onkeydown="if(event.key==='Enter')conSend()"><button onclick="conSend()">Wyślij</button></div>
+</div></div>
+
+<script>
+let setTouched=false,S=null,P=null,cntTouched=false,perTouched=false,cur='bots',conSlot=-1,conLast='';
+const $=id=>document.getElementById(id);
+cnt.addEventListener('input',()=>cntTouched=true);
+const NAMES={PLAY:'online',CONNECTING:'łączy',LOGIN:'logowanie',CONFIG:'konfiguracja',OFFLINE:'offline',NONE:'nie uruchomiony'};
+function esc(s){return s==null?'':String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function dur(s){if(!s)return'';const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'m':m+'m '+(s%60)+'s'}
+function cls(st){return st==='PLAY'?'ONLINE':(st==='OFFLINE'||st==='NONE')?'OFFLINE':'CONN'}
+function tab(t){cur=t;for(const x of['bots','proxy']){$(x).classList.toggle('on',x===t);$('t-'+x).classList.toggle('on',x===t)}if(t==='proxy')loadP()}
+async function load(){try{const r=await fetch('/api/state');S=await r.json();err.style.display='none';draw()}catch(e){err.style.display='block'}}
+function draw(){if(!S)return;on.textContent=S.online;cn.textContent=S.connecting;off.textContent=S.offline;
+px.textContent=S.proxies+' ('+S.perProxy+'/IP)';bd.textContent=S.bad;addr.textContent=S.address||'–';
+afk.textContent='AFK: '+(S.afk?'włączone':'wyłączone');afk.className=S.afk?'afk-on':'';
+if(!cntTouched)cnt.value=S.count;cnt.max=S.max;
+prob.textContent=S.problem?'⚠ '+S.problem:'';const st=S.settings;if(st&&!setTouched){sAddr.value=st.address;sPass.value=st.password;sView.value=st.view;sNicks.value=st.nicks.join('\n');sPath.textContent=st.path}
+const b=S.broadcast;if(b){bc.style.display='flex';bcTxt.textContent='Wysyłam „'+b.text+'”: '+b.sent+'/'+b.total+' – następny za '+b.next+' s'+(b.queue?' (w kolejce: '+b.queue+')':'')}else bc.style.display='none';
+const f=flt.value,sel=to.value;let rows='',opts='<option value="all">wszystkie boty</option>';
+for(const x of S.bots){const c=cls(x.state);opts+='<option value="'+x.slot+'"'+(sel==x.slot?' selected':'')+'>'+(x.slot+1)+'. '+esc(x.nick)+'</option>';
+if(f&&c!==f)continue;const stTxt=x.queued&&c!=='ONLINE'?'w kolejce':(NAMES[x.state]||x.state);
+rows+='<tr class="click" onclick="openCon('+x.slot+')"><td>'+(x.slot+1)+'</td><td>'+esc(x.nick)+'</td><td><span class="st '+c+'"><span class="dot"></span>'+esc(stTxt)+'</span></td><td>'+dur(x.online)+'</td><td>'+esc(x.proxy||'')+'</td><td class="'+(x.ok?'':'sbad')+'">'+esc(x.status||'')+'</td><td class="last">'+esc(x.last||'')+'</td><td>'+
+(c==='OFFLINE'?'<button onclick="event.stopPropagation();act(\'start\',{slot:'+x.slot+'})">Połącz</button>':'<button onclick="event.stopPropagation();act(\'stop\',{slot:'+x.slot+'})">Rozłącz</button>')+'</td></tr>'}
+tb.innerHTML=rows||'<tr><td colspan="8" class="dim">Brak botów</td></tr>';to.innerHTML=opts}
+async function act(a,p={}){try{const r=await fetch('/api/'+a,{method:'POST',headers:{'X-TBoty':'1','Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(p)});
+const j=await r.json();msg.textContent=j.msg;if(a==='count')cntTouched=false;setTimeout(load,300);return j}catch(e){msg.textContent='Błąd: '+e}}
+function sendChat(){const t=txt.value.trim();if(!t)return;
+if(to.value==='all'&&!confirm('Wysłać „'+t+'” do wszystkich botów online, co '+gmin.value+'–'+gmax.value+' s?'))return;
+act('chat',{slot:to.value,text:t,min:gmin.value,max:gmax.value});txt.value=''}
+// ===== proxy =====
+async function loadP(){try{const r=await fetch('/api/proxies');P=await r.json();drawP()}catch(e){}}
+function drawP(){if(!P)return;if(!perTouched){pPer.value=P.perProxy;pType.value=P.type;pReq.checked=P.require;pAuto.checked=P.auto;pReset.checked=P.reset}
+pPath.textContent='Plik: '+P.path+(P.badLines?' – złych linii w pliku: '+P.badLines:'');
+const f=pf.value;let rows='',good=0,badN=0,free=0,i=0;
+for(const p of P.list){i++;const isBad=p.bad!==null;if(isBad)badN++;else{good++;if(!p.used)free++}
+if(f==='good'&&isBad||f==='bad'&&!isBad||f==='free'&&(isBad||p.used))continue;
+rows+='<tr><td>'+i+'</td><td>'+esc(p.key)+'</td><td>'+esc(p.type)+'</td><td>'+esc(p.user||'')+'</td><td class="'+(isBad?'sbad':'')+'">'+(isBad?'złe '+esc(p.bad):'<span style="color:var(--ok)">dobre</span>')+'</td><td class="last">'+esc(p.used||(isBad?'':'wolne'))+'</td><td>'+
+(isBad?'<button onclick="pAct(\'proxyUnbad\',\''+esc(p.key)+'\')">Przywróć</button> ':'')+'<button onclick="if(confirm(\'Usunąć '+esc(p.key)+'?\'))pAct(\'proxyRemove\',\''+esc(p.key)+'\')">Usuń</button></td></tr>'}
+for(const p of P.badOnly){if(f==='good'||f==='free')continue;rows+='<tr><td>–</td><td>'+esc(p.key)+'</td><td></td><td></td><td class="sbad">złe (nie ma na liście) '+esc(p.bad)+'</td><td></td><td><button onclick="pAct(\'proxyUnbad\',\''+esc(p.key)+'\')">Usuń ze złych</button></td></tr>'}
+ptb.innerHTML=rows||'<tr><td colspan="7" class="dim">Brak proxy – wklej listę wyżej</td></tr>';
+pSum.textContent=P.list.length+' proxy: '+good+' dobrych ('+free+' wolnych), '+badN+' złych'}
+async function pAct(a,key){await act(a,{key});loadP()}
+for(const el of[pPer,pType,pReq,pAuto,pReset])el.addEventListener('input',()=>perTouched=true);
+async function saveSettings(){await act('proxySettings',{perProxy:pPer.value,type:pType.value,require:pReq.checked?1:0,auto:pAuto.checked?1:0,reset:pReset.checked?1:0});perTouched=false;loadP()}
+async function imp(replace){const t=pText.value.trim();if(!t)return;await act('proxyImport',{text:t,replace:replace?1:0});pText.value='';loadP()}
+for(const el of[sAddr,sPass,sView,sNicks])el.addEventListener('input',()=>setTouched=true);
+async function saveBots(){await act('settings',{address:sAddr.value,password:sPass.value,view:sView.value,nicks:sNicks.value});setTouched=false;load()}
+function bAct(a,p={}){if(conSlot<0)return;p.slot=conSlot;act(a,p);setTimeout(loadCon,400)}
+function drawInv(v){if(!v){gui.style.display='none';hot.innerHTML='';return}
+hot.innerHTML=v.hotbar.map((h,i)=>'<button style="'+(i===v.sel?'border-color:var(--acc)':'')+'" title="'+esc(h)+'" onclick="bAct(\'select\',{n:'+i+'})">'+(i+1)+(h?'·'+esc(h.length>10?h.slice(0,10)+'…':h):'')+'</button>').join(' ');
+if(!v.window){gui.style.display='none';return}gui.style.display='block';gTitle.textContent=v.window.title+' ('+v.window.size+' slotów)';
+gSlots.innerHTML=v.window.slots.map(x=>'<span class="slot" title="'+esc(x.id)+'" onclick="bAct(\'click\',{n:'+x.i+'})"><i>'+(x.i+1)+'</i>'+esc(x.n)+(x.c>1?' x'+x.c:'')+'</span>').join('')||'<span class="dim">puste</span>'}
+// ===== konsola =====
+function openCon(s){conSlot=s;conLast=null;con.innerHTML='';modal.style.display='flex';loadCon();cTxt.focus()}
+function closeCon(){conSlot=-1;modal.style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCon()});
+async function loadCon(){if(conSlot<0)return;try{const r=await fetch('/api/console?slot='+conSlot);const c=await r.json();
+cNick.textContent=(c.slot+1)+'. '+c.nick;cInfo.textContent=(NAMES[c.state]||c.state)+(c.online?' · '+dur(c.online):'')+(c.proxy?' · '+c.proxy:'')+(c.pos?' · '+c.pos:'');
+drawInv(c.inv);const off=cls(c.state)==='OFFLINE';cBtn.textContent=off?'Połącz':'Rozłącz';cBtn.className=off?'go':'stop';cBtn.onclick=()=>act(off?'start':'stop',{slot:c.slot});
+const html=c.lines.map(l=>'<div><span class="t">'+(l.t?new Date(l.t).toLocaleTimeString():'')+'</span>'+esc(l.x)+'</div>').join('');
+if(html!==conLast){conLast=html;con.innerHTML=html||'<span class="dim">Konsola jest pusta</span>';if(cFollow.checked)con.scrollTop=con.scrollHeight}}catch(e){}}
+function conSend(){const t=cTxt.value.trim();if(!t||conSlot<0)return;act('chat',{slot:conSlot,text:t});cTxt.value='';setTimeout(loadCon,500)}
+load();setInterval(load,2000);setInterval(()=>{if(cur==='proxy')loadP()},4000);setInterval(loadCon,1000);
+</script></body></html>

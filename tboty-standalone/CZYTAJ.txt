@@ -1,0 +1,57 @@
+TBoty 1.2.1 - wersja bez Minecrafta
+=====================================
+
+Uruchamianie
+------------
+1. Rozpakuj cały folder TBoty (nie tylko samego .exe).
+2. Uruchom TBoty.exe. Java jest w środku, nie trzeba jej instalować.
+3. Panel otworzy się sam w oknie (Microsoft Edge w trybie aplikacji).
+   Można go też otworzyć w przeglądarce: http://localhost:25599
+4. W panelu w "Ustawienia botów" wpisz:
+   - adres serwera,
+   - HASŁO do /register i /login (bez hasła boty nie wystartują),
+   - nicki (jeden na linię) albo kliknij "Losuj nicki".
+5. Ustaw liczbę botów i kliknij "Uruchom wszystkie".
+   Boty wchodzą co 40 s, a po każdym 3. bocie jest 2-3 min przerwy (tak jak w modzie).
+
+Windows może pokazać "System Windows ochronił ten komputer" (program nie jest podpisany):
+kliknij "Więcej informacji" -> "Uruchom mimo to".
+
+Program działa w tle (ikona w zasobniku obok zegarka). Zamknięcie okna panelu NIE rozłącza botów.
+Zamykanie: przycisk ⏻ w panelu albo prawy klik na ikonę w zasobniku -> "Zakoncz".
+
+Co robią boty (tak jak w modzie)
+--------------------------------
+- logowanie offline (nick), /register lub /login hasłem z configu (kod z czatu/tytułu, jeśli serwer go wymaga),
+- akceptacja regulaminu w GUI (przycisk "akceptuj" / zielony beton),
+- po "zweryfikowano czynnik zaufania" klikanie PPM aż otworzy się GUI i klik czerwonego barwnika,
+- paczki zasobów, przenoszenie między serwerami (transfer), rekonfiguracja,
+- AFK: przycisk "AFK" w panelu - każdy bot po wejściu wpisze /afk i kliknie gwiazdę Netheru,
+- odradzanie po śmierci, chodzenie i rozglądanie się, keep-alive,
+- konsola każdego bota (kliknij bota w tabeli): czat, PPM/LPM, zamykanie GUI, klikanie slotów,
+  wyrzucanie przedmiotów.
+
+Pliki (folder "dane" obok TBoty.exe)
+------------------------------------
+easybot.txt          - adres, liczba botów, hasło (password=), nicki, view_distance, język
+easybot_afk.txt      - 1 = auto AFK włączone
+easybot_used_100k.txt- wylosowane już nicki
+tboty-proxy.txt      - proxy (ten sam format co w modzie)
+tboty-proxy-bad.txt  - złe proxy (usuń linię, żeby znów używać)
+logs/easybot.log     - log wszystkich botów
+downloads/           - pobrane paczki zasobów serwera
+
+Proxy
+-----
+Zakładka "Proxy" w panelu albo plik tboty-proxy.txt:
+  per_proxy=2            ile botów na jedno proxy
+  type=socks5            socks5 / socks4 / http (dla linii bez "socks5://")
+  require_proxy=true     bez wolnego proxy bot NIE wejdzie (nie wyda twojego IP)
+  Nick = proxy           konkretny nick na stałe przez konkretne proxy
+Formaty: ip:port | ip:port:user:pass | user:pass@ip:port | socks5://user:pass@ip:port | http://ip:port
+Złe proxy są wykrywane i zastępowane zapasowymi z końca listy; po "Connection reset" bot wchodzi ponownie po 10 s.
+
+RAM
+---
+Bot trzyma tylko kawałek świata wokół siebie. Orientacyjnie: 100 botów ~ 350-400 MB RAM.
+Limit pamięci programu to 1,5 GB - powinien wystarczyć na ~500 botów (testowane do 95 botów naraz).
