@@ -20,7 +20,8 @@ Okno (tak jak w grze):
 - GUI bota: ekwipunek i otwarte GUI wybranego bota. Klik = klik w slot, Shift = szybkie przenoszenie,
   1-9 nad slotem = zamiana, Q = wyrzuć, F = druga ręka. Przyciski LPM / PPM / Trzymaj PPM / Wyrzuć.
 - Proxy: jak zakładka Proxy w modzie (Wklej/Dodaj ze schowka, Ctrl+V, boty na IP, blokowanie bez proxy).
-- Ikony przedmiotów to kolorowe skróty (bez tekstur Minecrafta) - pełna nazwa po najechaniu myszką.
+- Ikony przedmiotów to własny pixel-art 16x16 generowany z nazwy przedmiotu (kształt + kolor materiału,
+  bloki jako kostki) - pełna nazwa po najechaniu myszką.
 
 Windows może pokazać "System Windows ochronił ten komputer" (program nie jest podpisany):
 kliknij "Więcej informacji" -> "Uruchom mimo to".

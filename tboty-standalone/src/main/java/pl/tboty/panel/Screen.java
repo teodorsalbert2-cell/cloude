@@ -184,7 +184,8 @@ final class Screen {
         boolean glint = s.getDataComponentsPatch() != null
                 && s.getDataComponentsPatch().get(org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponentTypes.ENCHANTMENTS) != null;
         sb.append('[').append(PanelServer.js(Bot.itemId(s))).append(',').append(PanelServer.js(Text.strip(Bot.itemName(s, null))))
-                .append(',').append(s.getAmount()).append(',').append(glint ? 1 : 0).append(']');
+                .append(',').append(s.getAmount()).append(',').append(glint ? 1 : 0)
+                .append(',').append(Text.base().containsKey("item.minecraft." + Bot.itemId(s)) ? 0 : 1).append(']');
     }
 
     private static void items(StringBuilder sb, ItemStack[] arr) {

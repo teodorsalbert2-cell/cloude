@@ -381,16 +381,103 @@ const ICOL=[['netherite',0x4a3f45],['diamond',0x4ee4d8],['emerald',0x2ecc71],['g
  ['magenta',0xc44fc4],['pink',0xf09ac0],['white',0xeeeeee],['light_gray',0xaaaaaa],['gray',0x666666],['black',0x2a2a2a],['brown',0x7a4f2a],
  ['oak',0xb08850],['spruce',0x7a5a35],['birch',0xd8c88a],['jungle',0xb07a50],['acacia',0xc06a3a],['dark_oak',0x5a3a1e],['mangrove',0x7a3030],['cherry',0xe8b0b0],['bamboo',0xc8c050],['crimson',0x8a3050],['warped',0x2a8a7a],
  ['planks',0xb08850],['log',0x8a6a3a],['wood',0x8a6a3a],['stick',0x9a7040],['stone',0x8a8a8a],['cobble',0x777777],['dirt',0x8a5a3a],['grass',0x5a9a3a],['sand',0xe0d090],['glass',0xbfe3ef],
- ['bread',0xc89040],['apple',0xd23b3b],['beef',0xb04a3a],['pork',0xe89a8a],['chicken',0xe8c8a0],['carrot',0xef8a2a],['potato',0xd0b060],['book',0x8a5a30],['paper',0xf0f0e0],['compass',0xb0b0b0],['clock',0xf2c230],['bow',0x9a7040],['arrow',0xcfcfcf],['shield',0x9a7040],['torch',0xf2c230],['coal',0x2a2a2a],['redstone',0xc81e1e],['lapis',0x2a4ad0],['quartz',0xeee8de],['ender',0x1f6e5f],['slime',0x7ad05a],['bone',0xe8e4d0],['string',0xeeeeee],['leather',0x9a5a30],['chest',0xa87a3a],['barrel',0x8a6a3a],['bed',0xd23b3b],['tnt',0xd23b3b],['concrete',0x999999],['wool',0xeeeeee],['dye',0x999999]];
+ ['bread',0xc89040],['netherrack',0x8a3030],['crafting',0xa0703a],['furnace',0x777777],['obsidian',0x2a1a40],['ice',0x9ac8f0],['snow',0xf4f8ff],['water',0x3d6bd6],['lava',0xef6a1a],['wheat',0xd8c050],['seeds',0x6a9a3a],['pearl',0x1f6e5f],['apple',0xd23b3b],['beef',0xb04a3a],['pork',0xe89a8a],['chicken',0xe8c8a0],['carrot',0xef8a2a],['potato',0xd0b060],['book',0x8a5a30],['paper',0xf0f0e0],['compass',0xb0b0b0],['clock',0xf2c230],['bow',0x9a7040],['arrow',0xcfcfcf],['shield',0x9a7040],['torch',0xf2c230],['coal',0x2a2a2a],['redstone',0xc81e1e],['lapis',0x2a4ad0],['quartz',0xeee8de],['ender',0x1f6e5f],['slime',0x7ad05a],['bone',0xe8e4d0],['string',0xeeeeee],['leather',0x9a5a30],['chest',0xa87a3a],['barrel',0x8a6a3a],['bed',0xd23b3b],['tnt',0xd23b3b],['concrete',0x999999],['wool',0xeeeeee],['dye',0x999999]];
 function itemColor(id){for(const [k,c] of ICOL)if(id.includes(k))return c;let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))|0;return 0x505050+((h&0x7f)<<16)+(((h>>7)&0x7f)<<8)+((h>>14)&0x7f)}
-function abbr(id){const p=id.replace(/^(minecraft:)/,'').split('_').filter(w=>!['block','item','of','the','on','a'].includes(w));if(!p.length)return'?';
-  return p.length===1?p[0].slice(0,2).toUpperCase():(p[p.length-2][0]+p[p.length-1][0]).toUpperCase()}
+// ===== ikony przedmiotów: własny pixel-art 16x16 generowany z id (bez plików z gry) =====
+const T=rows=>{const r=rows.map(x=>x.padEnd(16,'.'));while(r.length<16)r.push('.'.repeat(16));return r};
+const ART={
+ ingot:T(['','','','','','......11111111','.....1111111113','....22222222233','...222222222233','...22222222233','...3333333333']),
+ gem:T(['','','.....111122','....11w111222','...1111111222','...2222222233','....22222233','.....222233','......2233','.......33']),
+ dust:T(['','','','','......1112','.....1w11122','....111111222','....111112222','....222222233','.....2222333','......3333']),
+ apple:T(['','........h','.......h.11','.....1h11','....1w11112','...111111122','...111111122','...111112222','...222222223','....22222233','.....222333','......3..3']),
+ bread:T(['','','','','','.....111111','...1111w11111','..111111111122','..222222222223','...2222222233','....33333333']),
+ meat:T(['','','','','.....1111','...1111w111','..11111111122ww','..2222222222www','...22222223.ww','....333333']),
+ star:T(['','.......1','.......1','......121','......121','.1111w12221111','...1222222221','.....122221','.....12..21','....12....21','....1......1']),
+ helmet:T(['','','','.....111111','....11w111112','...11111111122','...1112222222','...22......22','...22......23','...33......33']),
+ chestplate:T(['','','...111....111','..11w11..11112','..11111111112','...1111111112','...1111111112','....11111112','....22222222','....22222222','....22222223','....33333333']),
+ leggings:T(['','','....11111111','....11w11112','....11111112','....111..112','....111..112','....111..112','....222..222','....222..222','....222..223','....333..333']),
+ boots:T(['','','','','','','...111....111','...1w1....111','...111....111','...1122...1122','..22223..22223','..33333..33333']),
+ book:T(['','','...3111111112','...31w1111112','...3111111112','...3111111112','...3111111112','...3111111112','...3111111112','...3111111112','...3wwwwwwww2','...3333333333']),
+ paper:T(['','','....11111111','....1w111111','....12222221','....11111111','....12222221','....11111111','....12222221','....11111111','....11111111','....22222222']),
+ bucket:T(['','','','...1111111111','...1333333331','...1w11111112','....11111112','....11111112','....12222222','.....222222','.....222223','.....333333']),
+ potion:T(['','......hh','.......w','.......w','......1w2','.....11122','....1w11222','....11112222','....22222233','.....222233','......3333']),
+ orb:T(['','','','.....1112','....1w11122','...111111222','...111112222','...112222222','...222222223','....2222233','.....33333']),
+};
+function toolArt(kind){const g2=Array.from({length:16},()=>Array(16).fill('.'));const put=(x,y,c)=>{if(x>=0&&x<16&&y>=0&&y<16)g2[y][x]=c};
+  const line=(x0,y0,x1,y1,c)=>{const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0));for(let i=0;i<=n;i++)put(Math.round(x0+(x1-x0)*i/n),Math.round(y0+(y1-y0)*i/n),c)};
+  const cells=(list,c)=>list.forEach(([x,y])=>put(x,y,c));
+  if(kind==='sword'){line(2,13,4,11,'h');put(1,14,'3');line(3,9,7,13,'3');line(5,10,13,2,'1');line(6,10,14,2,'2');line(5,9,13,1,'1');put(14,1,'1');put(13,1,'w')}
+  else if(kind==='pickaxe'){line(2,13,10,5,'h');cells([[3,4],[4,3],[5,2],[6,1],[7,1],[8,1],[9,1],[10,2],[11,3],[12,4],[13,5],[14,6],[14,7]],'1');cells([[4,4],[5,3],[6,2],[7,2],[8,2],[9,2],[10,3],[11,4],[12,5],[13,6],[13,7]],'2');put(14,8,'3');put(3,5,'3')}
+  else if(kind==='axe'){line(2,13,11,4,'h');cells([[8,0],[9,0],[7,1],[8,1],[9,1],[10,1],[6,2],[7,2],[8,2],[9,2],[10,2],[11,2],[6,3],[7,3],[8,3],[9,3],[10,3]],'1');cells([[6,4],[7,4],[8,4],[9,4],[7,5],[8,5],[12,3],[12,4],[13,4],[12,5],[13,5],[13,6]],'2');cells([[7,6],[8,6],[14,6],[14,7]],'3');put(8,1,'w')}
+  else if(kind==='shovel'){line(2,13,8,7,'h');cells([[11,0],[12,0],[13,0],[10,1],[11,1],[12,1],[13,1],[14,1],[9,2],[10,2],[11,2],[12,2],[13,2],[14,2],[9,3],[10,3],[11,3],[12,3],[13,3]],'1');cells([[9,4],[10,4],[11,4],[12,4],[9,5],[10,5],[11,5],[14,3],[13,4]],'2');cells([[9,6],[10,6]],'3');put(11,1,'w')}
+  else if(kind==='hoe'){line(2,13,11,4,'h');cells([[7,1],[8,1],[9,1],[10,1],[11,1],[7,2],[8,2],[9,2],[10,2],[11,2],[12,2]],'1');cells([[11,3],[12,3],[13,3],[12,4]],'2');put(13,4,'3')}
+  else if(kind==='stick'){line(3,13,12,4,'h');line(4,13,13,4,'H')}
+  else if(kind==='bone'){line(3,12,12,3,'1');line(4,12,13,3,'2');cells([[2,12],[3,13],[12,2],[13,3]],'1')}
+  else if(kind==='arrow'){line(3,12,11,4,'h');cells([[12,3],[13,2],[12,2],[11,2],[13,3],[13,4]],'2');put(13,2,'1');cells([[2,11],[2,12],[3,13],[4,13],[1,12],[3,14]],'w')}
+  else if(kind==='bow'){cells([[4,2],[5,2],[6,2],[7,3],[8,4],[9,5],[10,6],[11,7],[12,8],[13,9],[13,10],[13,11],[13,12]],'h');line(4,3,12,11,'w');cells([[3,2],[13,13]],'H')}
+  return g2.map(r=>r.join(''))}
+function itemKind(id,block){
+  const e=s=>id.endsWith(s),h=s=>id.includes(s);
+  for(const k of ['sword','pickaxe','shovel','hoe','helmet','chestplate','leggings','boots'])if(e('_'+k))return k;
+  if(e('_axe'))return'axe';
+  if(e('_ingot')||e('_nugget')||id==='brick'||id==='nether_brick'||h('scrap'))return'ingot';
+  if(['diamond','emerald','lapis_lazuli','quartz','amethyst_shard','prismarine_crystals','prismarine_shard','echo_shard'].includes(id))return'gem';
+  if(e('_dye')||['ink_sac','glow_ink_sac','glowstone_dust','redstone','gunpowder','sugar','bone_meal','blaze_powder'].includes(id))return'dust';
+  if(e('apple'))return'apple';
+  if(['bread','cookie','pumpkin_pie','baked_potato','potato','carrot','golden_carrot','cake'].includes(id))return'bread';
+  if(/beef|porkchop|chicken|mutton|rabbit$|cod$|salmon$|steak/.test(id))return'meat';
+  if(['stick','blaze_rod','breeze_rod'].includes(id))return'stick';
+  if(id==='bone')return'bone';if(id==='nether_star')return'star';if(e('arrow'))return'arrow';if(id==='bow'||id==='crossbow')return'bow';
+  if(h('book'))return'book';if(id==='paper'||h('map'))return'paper';if(e('bucket'))return'bucket';if(h('potion')||e('bottle'))return'potion';
+  if(block)return'cube';
+  return'orb'}
+const ICON=new Map();
+function hashi(s){let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0}
+function rnd(seed){let x=seed||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return((x>>>0)%1000)/1000}}
+function shade(c,t){return t>=0?mix(0xff000000|c,-1,t):mix(0xff000000|c,0xff000000,-t)}
+const MATS=[['wooden',0xb08850],['stone_',0x8a8a8a],['chainmail',0xa8a8a8],['golden',0xf2c230],['leather',0x9a5a30],['turtle',0x4f9a2f]];
+function baseColor(id,kind){
+  if(['sword','pickaxe','axe','shovel','hoe','helmet','chestplate','leggings','boots','ingot'].includes(kind))for(const [k,c] of MATS)if(id.startsWith(k))return c;
+  if(id==='bread')return 0xc89040;if(kind==='book')return 0x8a3a2a;if(kind==='bucket'&&id==='bucket')return 0xc8c8c8;if(id==='water_bucket')return 0x3d6bd6;if(id==='lava_bucket')return 0xef6a1a;if(kind==='bucket')return 0xc8c8c8;
+  if(kind==='potion')return id==='glass_bottle'?0xbfe3ef:0xc44fc4;if(id==='paper'||kind==='paper')return 0xeeeee0;if(id==='nether_star')return 0xf4f4ff;
+  return itemColor(id)}
+function makeIcon(id,block){
+  const kind=itemKind(id,block),base=baseColor(id,kind),r=rnd(hashi(id));
+  const px=Array.from({length:16},()=>Array(16).fill(0));
+  if(kind==='cube'){
+    const ore=id.endsWith('_ore'),glass=id.includes('glass'),noisy=/stone|cobble|dirt|gravel|sand|ore|netherrack|deepslate|andesite|diorite|granite|wool|leaves|grass|moss|tuff|basalt/.test(id);
+    const body=ore?(id.startsWith('deepslate')?0x4a4a50:0x8a8a8a):id==='grass_block'?0x8a5a3a:base,
+      top=id==='grass_block'?0x5a9a3a:/_log$|_wood$|_stem$/.test(id)?mix(0xff000000|base,-1,.25)&0xffffff:body;
+    const inPoly=(x,y,P)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[a,b]=P[i],[e,f]=P[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c};
+    const TOP=[[8,0.5],[15.5,4.25],[8,8],[0.5,4.25]],LEFT=[[0.5,4.25],[8,8],[8,15.5],[0.5,11.75]],RIGHT=[[8,8],[15.5,4.25],[15.5,11.75],[8,15.5]];
+    const face=Array.from({length:16},()=>Array(16).fill(0));
+    for(let y=0;y<16;y++)for(let x=0;x<16;x++){const cx=x+.5,cy=y+.5;let c=0,t=0;
+      if(inPoly(cx,cy,TOP)){c=top;t=.18}else if(inPoly(cx,cy,LEFT)){c=body;t=-.08}else if(inPoly(cx,cy,RIGHT)){c=body;t=-.32}else continue;
+      let v=t+(noisy?(r()-.5)*.22:(r()-.5)*.06);
+      if(/planks/.test(id)&&(y%3===0))v-=.12;
+      if(/_log$|_wood$/.test(id)&&!inPoly(cx,cy,TOP)&&x%3===1)v-=.15;
+      let col=shade(c,v);
+      if(ore&&r()<.16)col=shade(base,t+(r()-.5)*.2);
+      px[y][x]=col;face[y][x]=c===top&&t>0?1:t<-.2?3:2}
+    if(glass)for(let y=0;y<16;y++)for(let x=0;x<16;x++){const f=face[y][x];if(!f)continue;
+      const edge=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>{const yy=y+b,xx=x+a;return yy<0||yy>15||xx<0||xx>15||face[yy][xx]!==f});
+      px[y][x]=edge?shade(0xe6f7fb,f===1?.2:f===3?-.25:0):(f===1?0x70d8f0f8:0x58b8dce8)|0;if(!edge&&(x+y)%7===0)px[y][x]=0xa0ffffff|0}
+  }else{
+    const art=ART[kind]||toolArt(kind);const pal={'1':shade(base,.22),'2':shade(base,-.05),'3':shade(base,-.35),w:shade(base,.6),h:0xff8a5a2b|0,H:0xff5a3a1a|0};
+    if(kind==='paper'||kind==='book')pal.w=0xfff4f0e0|0;
+    for(let y=0;y<16;y++)for(let x=0;x<16;x++){const ch=art[y][x];if(ch!=='.'&&pal[ch]!==undefined)px[y][x]=pal[ch]}
+    const out=shade(base,-.7),hout=0xff3a2612|0;const fillc=(x,y)=>x>=0&&x<16&&y>=0&&y<16&&art[y][x]!=='.';
+    for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(!fillc(x,y)){const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([a,b])=>fillc(x+a,y+b)?art[y+b][x+a]:null).filter(Boolean);
+      if(nb.length)px[y][x]=nb.every(c=>c==='h'||c==='H')?hout:out}
+  }
+  const cnv=document.createElement('canvas');cnv.width=cnv.height=16;const c2=cnv.getContext('2d');const im=c2.createImageData(16,16);
+  for(let y=0;y<16;y++)for(let x=0;x<16;x++){const v=px[y][x],i=(y*16+x)*4;if(!v)continue;im.data[i]=(v>>16)&255;im.data[i+1]=(v>>8)&255;im.data[i+2]=v&255;im.data[i+3]=(v>>>24)&255}
+  c2.putImageData(im,0,0);
+  const glint=document.createElement('canvas');glint.width=glint.height=16;const c3=glint.getContext('2d');c3.drawImage(cnv,0,0);c3.globalCompositeOperation='source-atop';c3.fillStyle='rgba(170,90,255,.38)';c3.fillRect(0,0,16,16);
+  return{plain:cnv,glint}}
 function item(st,x,y){
-  const [id,,n,gl]=st;const c=itemColor(id||'');const C=0xff000000|c;
-  box(x+1,y+1,14,14,C,mix(C,0xff000000,.45));fill(x+2,y+2,x+14,y+4,mix(C,-1,.25));
-  if(gl){fill(x+2,y+2,x+14,y+14,0x55b060ff)}
-  g.font='600 4.6px Poppins';const a=abbr(id||'');const aw=g.measureText(a).width;const lum=((c>>16)&255)*.3+((c>>8)&255)*.59+(c&255)*.11;
-  g.fillStyle=lum>150?'rgba(20,20,20,.85)':'rgba(255,255,255,.9)';g.textBaseline='alphabetic';g.fillText(a,x+8-aw/2,y+10);
+  const [id,,n,gl,block]=st;const key=(id||'?')+(block?'#b':'');let ic=ICON.get(key);if(!ic){ic=makeIcon(id||'?',!!block);ICON.set(key,ic)}
+  g.imageSmoothingEnabled=false;g.drawImage(gl?ic.glint:ic.plain,x,y,16,16);
   if(n>1){const s=String(n);g.font=FONT;const w=g.measureText(s).width;g.fillStyle='#3f3f3f';g.fillText(s,x+18-w,y+16.5);g.fillStyle='#fff';g.fillText(s,x+17-w,y+15.5)}
 }
 
