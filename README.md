@@ -102,7 +102,7 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 
 Plik: `zuzycie-zbroi.zip` (generator i podgląd w `zuzycie-zbroi-src/`).
 
-**Cała ikona zbroi zmienia kolor**, gdy zostaje mało wytrzymałości:
+**Ikona zbroi podbarwia się na kolor** (dalej wygląda jak diamentowa/netherytowa), gdy zostaje mało wytrzymałości:
 
 | Zostało wytrzymałości | Kolor zbroi |
 |---|---|

@@ -4,7 +4,7 @@
 Użycie: python3 generuj.py <vanilla-1.21.1> <vanilla-nowa> <katalog_wyjściowy>
 gdzie <vanilla-*> to rozpakowane pliki assets/ z client.jar (1.21.1 i 1.21.4+).
 """
-import json, os, sys
+import colorsys, json, os, sys
 from PIL import Image
 
 OLD, NEW, OUT = sys.argv[1:4]
@@ -29,12 +29,13 @@ def wjson(path, data):
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
 
+MIN_NASYCENIE = 0.55  # szare przedmioty (netheryt, elytra) też dostają wyraźny kolor
+
 def przekoloruj(item, name, color):
-    """Kopia oryginalnej tekstury przedmiotu w całości w danym kolorze (zachowuje cieniowanie)."""
+    """Oryginalna tekstura z podmienionym odcieniem: jasność, błyski i cieniowanie zostają."""
     src = Image.open(os.path.join(NEW, f"assets/minecraft/textures/item/{item}.png")).convert("RGBA")
     px = src.load()
-    lums = [0.299 * r + 0.587 * g + 0.114 * b for r, g, b, a in (px[x, y] for y in range(src.height) for x in range(src.width)) if a]
-    lo, hi = min(lums), max(lums)
+    hue = colorsys.rgb_to_hsv(*[c / 255 for c in color])[0]
     out = Image.new("RGBA", src.size)
     o = out.load()
     for y in range(src.height):
@@ -42,9 +43,10 @@ def przekoloruj(item, name, color):
             r, g, b, a = px[x, y]
             if not a:
                 continue
-            l = (0.299 * r + 0.587 * g + 0.114 * b - lo) / ((hi - lo) or 1)
-            k = 0.35 + 0.85 * l  # ciemne krawędzie zostają ciemne, środek jasny
-            o[x, y] = tuple(min(255, int(c * k)) for c in color) + (a,)
+            _, sat, val = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+            if sat > 0.15 or val < 0.85:  # białe błyski zostawiamy białe
+                sat = max(sat, MIN_NASYCENIE)
+            o[x, y] = tuple(int(c * 255) for c in colorsys.hsv_to_rgb(hue, sat, val)) + (a,)
     path = os.path.join(OUT, f"assets/{NS}/textures/item/{item}_{name}.png")
     os.makedirs(os.path.dirname(path), exist_ok=True)
     out.save(path)
