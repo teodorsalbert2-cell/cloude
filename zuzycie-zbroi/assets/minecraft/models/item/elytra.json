@@ -1,0 +1,32 @@
+{
+  "parent": "item/generated",
+  "textures": {
+    "layer0": "item/elytra"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "broken": 1
+      },
+      "model": "item/broken_elytra"
+    },
+    {
+      "predicate": {
+        "damage": 0.53588
+      },
+      "model": "zuzycie:item/elytra_zolty"
+    },
+    {
+      "predicate": {
+        "damage": 0.65162
+      },
+      "model": "zuzycie:item/elytra_pomaranczowy"
+    },
+    {
+      "predicate": {
+        "damage": 0.767361
+      },
+      "model": "zuzycie:item/elytra_czerwony"
+    }
+  ]
+}

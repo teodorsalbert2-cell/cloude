@@ -1,0 +1,42 @@
+{
+  "model": {
+    "type": "minecraft:range_dispatch",
+    "property": "minecraft:damage",
+    "normalize": false,
+    "entries": [
+      {
+        "threshold": 232,
+        "model": {
+          "type": "minecraft:model",
+          "model": "zuzycie:item/elytra_zolty"
+        }
+      },
+      {
+        "threshold": 282,
+        "model": {
+          "type": "minecraft:model",
+          "model": "zuzycie:item/elytra_pomaranczowy"
+        }
+      },
+      {
+        "threshold": 332,
+        "model": {
+          "type": "minecraft:model",
+          "model": "zuzycie:item/elytra_czerwony"
+        }
+      }
+    ],
+    "fallback": {
+      "type": "minecraft:condition",
+      "on_false": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/elytra"
+      },
+      "on_true": {
+        "type": "minecraft:model",
+        "model": "minecraft:item/elytra_broken"
+      },
+      "property": "minecraft:broken"
+    }
+  }
+}

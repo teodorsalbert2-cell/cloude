@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "\u00a7eZu\u017cycie zbroi\u00a7r: \u00a7e\u2264200 \u00a76\u2264150 \u00a7c\u2264100",
+    "pack_format": 34,
+    "supported_formats": {
+      "min_inclusive": 34,
+      "max_inclusive": 200
+    },
+    "min_format": 34,
+    "max_format": 200
+  }
+}

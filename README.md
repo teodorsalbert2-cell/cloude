@@ -95,3 +95,29 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 | `powodzBloto` | 0 | brązowa rzeka: 0 = przy burzy, 1 = zawsze, 2 = nigdy |
 
 ⚠ Uwaga: z włączoną fizyką woda z wiadra rozlewa się w cienką kałużę (nie ma nieskończonych źródeł).
+
+---
+
+# 🛡 Paczka tekstur „Zużycie zbroi” (Minecraft 1.21.1 i nowsze)
+
+Plik: `zuzycie-zbroi.zip` (generator i podgląd w `zuzycie-zbroi-src/`).
+
+Ikona zbroi dostaje **dużą kolorową ramkę**, gdy zostaje mało wytrzymałości:
+
+| Zostało wytrzymałości | Ramka |
+|---|---|
+| ≤ 200 | 🟨 żółta |
+| ≤ 150 | 🟧 pomarańczowa |
+| ≤ 100 | 🟥 czerwona |
+
+Działa na: diamentowej i netherytowej zbroi, hełmie żółwia i elytrze. Trymy (zdobienia) widać nadal, dopóki zbroja nie jest zużyta.
+Nie wymaga OptiFine ani modów.
+
+![podgląd](zuzycie-zbroi-src/podglad.png)
+
+## Instalacja
+1. Wrzuć `zuzycie-zbroi.zip` do `.minecraft/resourcepacks/`.
+2. W grze: Opcje → Paczki zasobów → włącz „zuzycie-zbroi”.
+
+Ramka jest na ikonie przedmiotu, więc widać ją w ekwipunku, na pasku szybkiego wyboru i w skrzyniach.
+Zbroję założoną na siebie sprawdzisz po otwarciu ekwipunku (E). Paczka tekstur nie może dodać wskaźnika na stały ekran gry – do tego potrzebny byłby mod.
