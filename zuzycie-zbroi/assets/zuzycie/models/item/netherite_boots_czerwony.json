@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/netherite_boots",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer1": "zuzycie:item/czerwony"
+    "layer0": "zuzycie:item/netherite_boots_czerwony"
   }
 }

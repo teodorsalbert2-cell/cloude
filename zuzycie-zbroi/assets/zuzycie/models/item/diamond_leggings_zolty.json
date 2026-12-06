@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/diamond_leggings",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer1": "zuzycie:item/zolty"
+    "layer0": "zuzycie:item/diamond_leggings_zolty"
   }
 }

@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/netherite_leggings",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer1": "zuzycie:item/zolty"
+    "layer0": "zuzycie:item/netherite_leggings_zolty"
   }
 }

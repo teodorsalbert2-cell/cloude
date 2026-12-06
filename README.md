@@ -102,15 +102,15 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 
 Plik: `zuzycie-zbroi.zip` (generator i podgląd w `zuzycie-zbroi-src/`).
 
-Ikona zbroi dostaje **dużą kolorową ramkę**, gdy zostaje mało wytrzymałości:
+**Cała ikona zbroi zmienia kolor**, gdy zostaje mało wytrzymałości:
 
-| Zostało wytrzymałości | Ramka |
+| Zostało wytrzymałości | Kolor zbroi |
 |---|---|
 | ≤ 200 | 🟨 żółta |
 | ≤ 150 | 🟧 pomarańczowa |
 | ≤ 100 | 🟥 czerwona |
 
-Działa na: diamentowej i netherytowej zbroi, hełmie żółwia i elytrze. Trymy (zdobienia) widać nadal, dopóki zbroja nie jest zużyta.
+Działa na: diamentowej i netherytowej zbroi, hełmie żółwia i elytrze. Trymy (zdobienia) widać nadal, dopóki zbroja nie zmieni koloru.
 Nie wymaga OptiFine ani modów.
 
 ![podgląd](zuzycie-zbroi-src/podglad.png)
@@ -119,5 +119,5 @@ Nie wymaga OptiFine ani modów.
 1. Wrzuć `zuzycie-zbroi.zip` do `.minecraft/resourcepacks/`.
 2. W grze: Opcje → Paczki zasobów → włącz „zuzycie-zbroi”.
 
-Ramka jest na ikonie przedmiotu, więc widać ją w ekwipunku, na pasku szybkiego wyboru i w skrzyniach.
+Kolor jest na ikonie przedmiotu (zbroja na postaci wygląda normalnie), więc widać ją w ekwipunku, na pasku szybkiego wyboru i w skrzyniach.
 Zbroję założoną na siebie sprawdzisz po otwarciu ekwipunku (E). Paczka tekstur nie może dodać wskaźnika na stały ekran gry – do tego potrzebny byłby mod.

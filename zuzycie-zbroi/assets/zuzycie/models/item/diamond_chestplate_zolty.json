@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/diamond_chestplate",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer1": "zuzycie:item/zolty"
+    "layer0": "zuzycie:item/diamond_chestplate_zolty"
   }
 }

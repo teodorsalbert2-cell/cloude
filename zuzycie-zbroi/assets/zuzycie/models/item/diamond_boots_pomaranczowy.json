@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/diamond_boots",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer1": "zuzycie:item/pomaranczowy"
+    "layer0": "zuzycie:item/diamond_boots_pomaranczowy"
   }
 }

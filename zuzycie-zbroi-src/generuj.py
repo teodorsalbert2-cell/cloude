@@ -29,26 +29,33 @@ def wjson(path, data):
     with open(path, "w") as f:
         json.dump(data, f, indent=2)
 
-# ---- tekstury nakładek: gruba ramka 2 px + lekkie zabarwienie ----
-for name, _, (r, g, b) in LEVELS:
-    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            if x < 2 or y < 2 or x > 13 or y > 13:
-                px[x, y] = (r, g, b, 255)
-            else:
-                px[x, y] = (r, g, b, 60)
-    path = os.path.join(OUT, f"assets/{NS}/textures/item/{name}.png")
+def przekoloruj(item, name, color):
+    """Kopia oryginalnej tekstury przedmiotu w całości w danym kolorze (zachowuje cieniowanie)."""
+    src = Image.open(os.path.join(NEW, f"assets/minecraft/textures/item/{item}.png")).convert("RGBA")
+    px = src.load()
+    lums = [0.299 * r + 0.587 * g + 0.114 * b for r, g, b, a in (px[x, y] for y in range(src.height) for x in range(src.width)) if a]
+    lo, hi = min(lums), max(lums)
+    out = Image.new("RGBA", src.size)
+    o = out.load()
+    for y in range(src.height):
+        for x in range(src.width):
+            r, g, b, a = px[x, y]
+            if not a:
+                continue
+            l = (0.299 * r + 0.587 * g + 0.114 * b - lo) / ((hi - lo) or 1)
+            k = 0.35 + 0.85 * l  # ciemne krawędzie zostają ciemne, środek jasny
+            o[x, y] = tuple(min(255, int(c * k)) for c in color) + (a,)
+    path = os.path.join(OUT, f"assets/{NS}/textures/item/{item}_{name}.png")
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    img.save(path)
+    out.save(path)
 
 for item, maxd in ITEMS.items():
-    # modele ostrzegawcze: oryginalny przedmiot + nakładka
-    for name, _, _ in LEVELS:
+    # modele ostrzegawcze: cały przedmiot w kolorze
+    for name, _, color in LEVELS:
+        przekoloruj(item, name, color)
         wjson(f"assets/{NS}/models/item/{item}_{name}.json", {
-            "parent": f"minecraft:item/{item}",
-            "textures": {"layer1": f"{NS}:item/{name}"},
+            "parent": "minecraft:item/generated",
+            "textures": {"layer0": f"{NS}:item/{item}_{name}"},
         })
 
     # --- 1.21.1–1.21.3: overrides z predykatem "damage" (ułamek damage/max) ---

@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/elytra",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "layer1": "zuzycie:item/pomaranczowy"
+    "layer0": "zuzycie:item/elytra_pomaranczowy"
   }
 }
