@@ -23,8 +23,10 @@ public final class Paths {
             } else {
                 String home = System.getProperty("tboty.home");
                 String exe = System.getProperty("jpackage.app-path");
+                Path jar = fatJar();
                 Path base = home != null ? Path.of(home).toAbsolutePath().getParent()
-                        : exe != null ? Path.of(exe).toAbsolutePath().getParent() : Path.of("").toAbsolutePath();
+                        : exe != null ? Path.of(exe).toAbsolutePath().getParent()
+                        : jar != null ? jar.getParent() : Path.of("").toAbsolutePath();
                 p = base.resolve("dane");
                 if (!writable(p)) {
                     String appdata = System.getenv("APPDATA");
@@ -38,6 +40,17 @@ public final class Paths {
             data = p;
         }
         return data;
+    }
+
+    /** Plik TBoty-<wersja>.jar, z którego działa program (dane obok niego, nie w folderze startowym). */
+    private static Path fatJar() {
+        try {
+            Path p = Path.of(Paths.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toAbsolutePath();
+            String n = p.getFileName().toString();
+            return n.startsWith("TBoty-") && n.endsWith(".jar") && java.nio.file.Files.isRegularFile(p) ? p : null;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static boolean writable(Path p) {

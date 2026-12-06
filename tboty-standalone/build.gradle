@@ -31,6 +31,25 @@ application {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
+// Mały starter dla .jar (Java 8), który przy za starej Javie pokazuje komunikat zamiast błędu
+sourceSets { start }
+tasks.named('compileStartJava') { options.release = 8 }
+
+// Jeden plik TBoty-<wersja>.jar ze wszystkimi bibliotekami (java -jar, wymaga Javy 21+)
+def unusedLibs = /.*(mqtt|redis|smtp|stomp|codec-xml|memcache|http2|rxtx|sctp|udt|ssl-ocsp|native-epoll|native-kqueue|native-macos|classes-macos|netty-all).*/
+tasks.register('fatJar', Jar) {
+    group = 'build'
+    archiveFileName = "TBoty-${version}.jar"
+    destinationDirectory = layout.buildDirectory.dir('fat')
+    manifest { attributes 'Main-Class': 'pl.tboty.JarStart', 'Multi-Release': 'true', 'Implementation-Version': version }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from sourceSets.start.output
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    from { configurations.runtimeClasspath.filter { !(it.name ==~ unusedLibs) }.collect { zipTree(it) } }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC', 'module-info.class', 'META-INF/versions/*/module-info.class', 'META-INF/INDEX.LIST'
+}
+
 tasks.register('copyLibs', Copy) {
     from configurations.runtimeClasspath
     into layout.buildDirectory.dir('libs/lib')

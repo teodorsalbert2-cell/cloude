@@ -24,3 +24,7 @@ python3 tools/win_app_image.py --jdk "$WINJDK" --runtime build/runtime --input b
 cp CZYTAJ.txt dist/TBoty/
 (cd dist && rm -f ../TBoty-1.2.6-windows.zip && zip -qr9 ../TBoty-1.2.6-windows.zip TBoty)
 ls -la TBoty-1.2.6-windows.zip
+# Wersja .jar (jeden plik, wymaga zainstalowanej Javy 21+)
+gradle --no-daemon -q fatJar
+rm -f TBoty-*.jar && cp build/fat/TBoty-*.jar .
+ls -la TBoty-*.jar

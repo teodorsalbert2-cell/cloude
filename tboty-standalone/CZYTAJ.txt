@@ -13,6 +13,13 @@ Uruchamianie
    - liczbę botów ("Boty:"), nicki wpisz w kafelkach albo kliknij "Losuj nazwy".
 5. Kliknij "Wyślij". Boty wchodzą co 40 s, a po każdym 3. bocie jest 2-3 min przerwy (tak jak w modzie).
 
+Wersja .jar (zamiast TBoty.exe)
+-------------------------------
+TBoty-1.2.6.jar to cały program w jednym pliku, ale wymaga zainstalowanej Javy 21 lub nowszej
+(np. Eclipse Temurin 21 z adoptium.net). Uruchamianie: dwuklik albo w konsoli: java -jar TBoty-1.2.6.jar
+Folder "dane" (ustawienia, nicki, proxy, tekstury) tworzy się obok pliku .jar.
+Przy za starej Javie program pokaże komunikat, jaką wersję zainstalować.
+
 Okno (tak jak w grze):
 - Konsola: kafelek = konsola jednego bota (kliknij, żeby go wybrać; przeciągnij, żeby zaznaczyć tekst,
   Ctrl+C lub PPM kopiuje). "GŁÓWNE OKNO" pokazuje wszystkie boty naraz.
