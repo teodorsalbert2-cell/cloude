@@ -934,10 +934,57 @@ final class View extends JPanel {
         } else if (this.tab == 0 && c > 1) {
             right = "Kliknij konsolę, żeby wybrać bota";
         }
-        if (right != null) {
-            right = this.trim(right, this.ax + this.aw - leftEnd);
-            this.text(right, this.ax + this.aw - this.tw(right), this.tabsY + 3, color);
+        float rightEnd = this.ax + this.aw;
+        if (this.tab == 0) {
+            float iw = this.tw("Nicki z moda") + 14;
+            rightEnd -= iw + 8;
+            this.button(this.ax + this.aw - iw, this.tabsY, iw, 12, "Nicki z moda", ROLL, false, true, e -> this.modImport(),
+                    "Przenieś nicki z moda (.minecraft\\config\\easybot.txt) do TBoty.\nHasło, adres i proxy zostają bez zmian.");
         }
+        if (right != null) {
+            right = this.trim(right, rightEnd - leftEnd);
+            this.text(right, rightEnd - this.tw(right), this.tabsY + 3, color);
+        }
+    }
+
+    /** Import nicków z moda: sam szuka configu, a jak nie znajdzie - okno wyboru pliku. */
+    private void modImport() {
+        EXEC.execute(() -> {
+            java.nio.file.Path cfg = pl.tboty.ModImport.findAuto();
+            SwingUtilities.invokeLater(() -> {
+                java.nio.file.Path f = cfg;
+                if (f == null) {
+                    javax.swing.JFileChooser ch = new javax.swing.JFileChooser();
+                    String appdata = System.getenv("APPDATA");
+                    java.io.File start = new java.io.File(appdata == null ? System.getProperty("user.home") : appdata + "\\.minecraft\\config");
+                    if (start.isDirectory()) {
+                        ch.setCurrentDirectory(start);
+                    }
+                    ch.setDialogTitle("Nie znalazłem configu moda - wskaż plik easybot.txt (folder .minecraft\\config)");
+                    if (ch.showOpenDialog(this) != javax.swing.JFileChooser.APPROVE_OPTION) {
+                        return;
+                    }
+                    f = ch.getSelectedFile().toPath();
+                    if (java.nio.file.Files.isDirectory(f)) {
+                        f = f.resolve("easybot.txt");
+                    }
+                }
+                java.nio.file.Path use = f;
+                EXEC.execute(() -> {
+                    String msg;
+                    try {
+                        msg = "Plik moda: " + use + "\n\n" + String.join("\n", pl.tboty.ModImport.run(use));
+                    } catch (Throwable t) {
+                        msg = "Błąd importu: " + t;
+                    }
+                    String m = msg;
+                    SwingUtilities.invokeLater(() -> {
+                        JOptionPane.showMessageDialog(this, m, "TBoty - nicki z moda", JOptionPane.INFORMATION_MESSAGE);
+                        this.repaint();
+                    });
+                });
+            });
+        });
     }
 
     // ----------------------------------------------------------------- Konsola

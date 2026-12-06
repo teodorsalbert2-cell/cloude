@@ -28,6 +28,15 @@ public final class ModImport {
     }
 
     public static void main(String[] args) {
+        try {
+            main0(args);
+        } catch (Throwable t) {
+            System.out.println("Błąd: " + t);
+            t.printStackTrace(System.out);
+        }
+    }
+
+    private static void main0(String[] args) {
         System.out.println("TBoty - import nicków z moda");
         System.out.println();
         Path cfg = find(args.length > 0 ? String.join(" ", args).replace("\"", "").strip() : null);
@@ -106,6 +115,11 @@ public final class ModImport {
         out.add("Lista użytych nicków (Losuj nie da ich drugi raz): +" + used);
         out.add("Gotowe - nicki są w dane\\easybot.txt.");
         return out;
+    }
+
+    /** Najnowszy easybot.txt moda z typowych launcherów albo null. */
+    public static Path findAuto() {
+        return find(null);
     }
 
     /** easybot.txt moda: podana ścieżka, albo najnowszy z typowych launcherów. */

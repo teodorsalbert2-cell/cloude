@@ -197,8 +197,14 @@ def main():
         f.write('\n'.join(bat) + '\n')
     imp = ['@echo off', 'chcp 65001 >nul',
            'rem Przenosi nicki z moda (.minecraft\\config\\easybot.txt) do TBoty.',
-           'rem Mozna przeciagnac na ten plik easybot.txt albo folder .minecraft / config.',
+           'rem To samo robi przycisk "Nicki z moda" w oknie TBoty (zakladka Konsola).',
+           'if not exist "%~dp0runtime\\bin\\java.exe" (',
+           '  echo Nie ma "%~dp0runtime\\bin\\java.exe".',
+           '  echo Rozpakuj CALY folder TBoty z zipa i uruchom ten plik z rozpakowanego folderu.',
+           '  echo Albo uzyj przycisku "Nicki z moda" w oknie TBoty.',
+           '  pause', '  exit /b 1', ')',
            '"%~dp0runtime\\bin\\java.exe" -Dstdout.encoding=UTF-8 ' + opts + ' -cp "%~dp0app\\*" pl.tboty.ModImport %*',
+           'if errorlevel 1 echo Blad uruchamiania Javy (kod %errorlevel%). Uzyj przycisku "Nicki z moda" w oknie TBoty.',
            'echo.', 'pause']
     with open(os.path.join(root, 'Importuj nicki z moda.bat'), 'w', newline='\r\n', encoding='utf-8') as f:
         f.write('\n'.join(imp) + '\n')

@@ -25,12 +25,14 @@ Okno (tak jak w grze):
 
 Nicki z moda
 ------------
-Kliknij dwa razy "Importuj nicki z moda.bat". Program sam znajdzie config moda (.minecraft\config\easybot.txt,
+W oknie TBoty (zakładka Konsola) kliknij przycisk "Nicki z moda" po prawej
+(albo kliknij dwa razy "Importuj nicki z moda.bat"). Program sam znajdzie config moda (.minecraft\config\easybot.txt,
 także Prism/MultiMC/Modrinth/CurseForge/TLauncher - bierze najnowszy) i przeniesie do TBoty:
 - nicki botów, które były ustawione w modzie (i ich liczbę),
 - listę już użytych nicków (easybot_used_100k.txt), żeby "Losuj" ich nie powtarzał.
 Hasło, adres i proxy w TBoty zostają bez zmian. Działa też, gdy TBoty jest włączone (okno od razu się odświeży).
-Gdy nie znajdzie configu: przeciągnij plik easybot.txt z moda (albo folder .minecraft) na ten .bat.
+Gdy nie znajdzie configu, przycisk otworzy okno wyboru pliku - wskaż easybot.txt z folderu .minecraft\config
+(przy .bat: przeciągnij ten plik na .bat).
 
 Tekstury (resource pack)
 ------------------------
