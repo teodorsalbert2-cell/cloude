@@ -20,8 +20,15 @@ Okno (tak jak w grze):
 - GUI bota: ekwipunek i otwarte GUI wybranego bota. Klik = klik w slot, Shift = szybkie przenoszenie,
   1-9 nad slotem = zamiana, Q = wyrzuć, F = druga ręka. Przyciski LPM / PPM / Trzymaj PPM / Wyrzuć.
 - Proxy: jak zakładka Proxy w modzie (Wklej/Dodaj ze schowka, Ctrl+V, boty na IP, blokowanie bez proxy).
-- Ikony przedmiotów to własny pixel-art 32x32 generowany z nazwy przedmiotu (kształt + kolor materiału,
-  bloki jako kostki) - pełna nazwa po najechaniu myszką.
+- Ikony przedmiotów: z twojej paczki tekstur (patrz niżej), a bez niej własny pixel-art 32x32
+  generowany z nazwy przedmiotu - pełna nazwa po najechaniu myszką.
+
+Tekstury (resource pack)
+------------------------
+Wrzuć paczkę tekstur 1.21.4 (plik .zip, bez rozpakowywania) do folderu dane\textury obok TBoty.exe
+(folder tworzy się sam przy pierwszym uruchomieniu) i uruchom TBoty ponownie.
+Przedmioty i bloki będą wyglądały jak w grze (bloki jako kostki 3D, skrzynie, kolory mikstur, trawa, liście).
+Brakujące w paczce rzeczy oraz tarcze, głowy, łóżka i banery dalej rysuje własny pixel-art.
 
 Gdy Windows blokuje program
 ---------------------------

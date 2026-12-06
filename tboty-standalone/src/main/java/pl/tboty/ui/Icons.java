@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Ikony przedmiotów: własny pixel-art 32x32 generowany z id przedmiotu (bez plików z gry). */
+/** Ikony przedmiotów: z paczki tekstur w dane/textury (Pack), a bez niej własny pixel-art 32x32 generowany z id. */
 final class Icons {
     static final int N = 32;
     private static final Map<String, BufferedImage[]> CACHE = new ConcurrentHashMap<>();
@@ -23,7 +23,10 @@ final class Icons {
     /** [0] zwykła, [1] z połyskiem enchantu. */
     static BufferedImage get(String id, boolean block, boolean glint) {
         String key = (id == null ? "?" : id) + (block ? "#b" : "");
-        BufferedImage[] ic = CACHE.computeIfAbsent(key, k -> make(id == null ? "?" : id, block));
+        BufferedImage[] ic = CACHE.computeIfAbsent(key, k -> {
+            BufferedImage fromPack = Pack.icon(id);
+            return fromPack != null ? withGlint(fromPack) : make(id == null ? "?" : id, block);
+        });
         return ic[glint ? 1 : 0];
     }
 
@@ -521,6 +524,10 @@ final class Icons {
                 img.setRGB(x, y, px[y][x]);
             }
         }
+        return withGlint(img);
+    }
+
+    private static BufferedImage[] withGlint(BufferedImage img) {
         BufferedImage gl = new BufferedImage(N, N, BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = gl.createGraphics();
         g.drawImage(img, 0, 0, null);
