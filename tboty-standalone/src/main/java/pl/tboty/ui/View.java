@@ -835,11 +835,11 @@ final class View extends JPanel {
             this.selA = this.selB = null;
         });
         this.tabs();
-        this.place(this.fInput, 0, 0, 0, false);
         this.con = null;
         if (this.tab == 0) {
             this.consoleTab(px, py, pw, ph);
         } else {
+            this.place(this.fInput, 0, 0, 0, false);
             this.tiles = List.of();
             this.main = null;
             for (Field f : this.nickFields.values()) {
