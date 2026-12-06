@@ -17,7 +17,8 @@ Okno (tak jak w grze):
 - Konsola: kafelek = konsola jednego bota (kliknij, żeby go wybrać; przeciągnij, żeby zaznaczyć tekst,
   Ctrl+C lub PPM kopiuje). "GŁÓWNE OKNO" pokazuje wszystkie boty naraz.
   Pole na dole: wpisz wiadomość lub /komendę i kliknij:
-    "Do wszystkich" - wysyłają wszystkie boty online po kolei, co tyle sekund, ile w polu "Przerwa"
+    "Do wszystkich" - wysyłają wszystkie boty online po kolei, zaczynając od zaznaczonego (zielonego) bota
+                      (np. zaznaczony 20 -> 20, 21, 22... do końca, potem 1, 2...), co tyle sekund, ile w polu "Przerwa"
                       (zapamiętywane; "!stop" anuluje kolejkę),
     "Do wybranego"  - potem kliknij kafelek bota, który ma to wysłać (Esc anuluje).
   Enter działa jak ostatnio użyty przycisk. Martwy bot wyśle wiadomość zaraz po odrodzeniu.

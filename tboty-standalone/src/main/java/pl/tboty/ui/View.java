@@ -625,7 +625,7 @@ final class View extends JPanel {
             if (!anyOnline()) {
                 return;
             }
-            this.act("say", "text", t, "all", "1", "slot", String.valueOf(this.sel));
+            this.act("say", "text", t, "all", "1", "slot", String.valueOf(this.sel), "from", String.valueOf(this.sel));
         }
         this.remember(t);
     }
@@ -1166,7 +1166,7 @@ final class View extends JPanel {
             this.text("s", x + delayW - 9, inputY + 6, DIM);
             x += delayW + 6;
             this.button(x, inputY, allW, 20, "Do wszystkich", GOLD, true, typed && anyOnline(), e -> this.sendAll(),
-                    "Wysyła do wszystkich botów online po kolei,\nco " + Bots.chatDelay + " s (pole Przerwa). Wpisz !stop, żeby anulować.");
+                    "Wysyła do wszystkich botów online po kolei, zaczynając od zaznaczonego\n(zielonego) bota " + (this.sel + 1) + ", co " + Bots.chatDelay + " s (pole Przerwa). !stop anuluje.");
             x += allW + 6;
             this.button(x, inputY, pickW, 20, this.pickTarget ? "Kliknij bota" : "Do wybranego", ORANGE, this.pickTarget, typed || this.pickTarget, e -> this.sendPick(),
                     "Kliknij, a potem kliknij kafelek bota,\nktóry ma wysłać tę wiadomość / komendę.");

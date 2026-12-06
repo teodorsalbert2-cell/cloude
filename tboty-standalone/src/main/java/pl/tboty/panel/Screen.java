@@ -304,7 +304,9 @@ final class Screen {
                 }
                 if ("1".equals(p.get("all"))) {
                     boolean sent = false;
-                    for (int i = 0; i < Bots.count; i++) {
+                    int n = Bots.count, from = Math.floorMod(PanelServer.clampInt(p.get("from"), 0, 0, Bots.MAX_BOTS), Math.max(1, n));
+                    for (int k = 0; k < n; k++) {
+                        int i = (from + k) % n; // od zaznaczonego (zielonego) bota, po kolei, potem od początku
                         Bot b = Bots.bots[i];
                         if (b != null && b.state() == Bot.State.PLAY) {
                             ChatQueue.queue(i, text);
