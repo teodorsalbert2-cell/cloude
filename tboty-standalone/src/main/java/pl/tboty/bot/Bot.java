@@ -75,6 +75,11 @@ import org.geysermc.mcprotocollib.protocol.data.game.inventory.ClickItemAction;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerActionType;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerType;
 import org.geysermc.mcprotocollib.protocol.data.game.inventory.DropItemAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.ContainerAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.CreativeGrabAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.FillStackAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.MoveToHotbarAction;
+import org.geysermc.mcprotocollib.protocol.data.game.inventory.ShiftClickItemAction;
 import org.geysermc.mcprotocollib.protocol.data.game.item.ItemStack;
 import org.geysermc.mcprotocollib.protocol.data.game.item.component.DataComponentTypes;
 import org.geysermc.mcprotocollib.protocol.data.game.level.block.BlockChangeEntry;
@@ -599,7 +604,7 @@ public final class Bot {
     // ekwipunek / GUI
     // =====================================================================
 
-    static boolean empty(ItemStack s) {
+    public static boolean empty(ItemStack s) {
         return s == null || s.getAmount() <= 0;
     }
 
@@ -635,6 +640,49 @@ public final class Bot {
                     pickup ? (button == 0 ? ClickItemAction.LEFT_CLICK : ClickItemAction.RIGHT_CLICK)
                             : (button == 0 ? DropItemAction.DROP_FROM_SELECTED : DropItemAction.DROP_SELECTED_STACK),
                     carried, changed));
+        });
+    }
+
+    /** Klik jak class_1713 w modzie: 0 PICKUP, 1 QUICK_MOVE (Shift), 2 SWAP (1-9 / 40 druga ręka), 3 CLONE, 4 THROW (Q), 6 PICKUP_ALL. */
+    public void click(int slot, int button, int mode) {
+        if (mode == 0 || mode == 4) {
+            this.click(slot, button, mode == 0);
+            return;
+        }
+        ContainerActionType type;
+        ContainerAction param;
+        switch (mode) {
+            case 1 -> {
+                type = ContainerActionType.SHIFT_CLICK_ITEM;
+                param = button == 0 ? ShiftClickItemAction.LEFT_CLICK : ShiftClickItemAction.RIGHT_CLICK;
+            }
+            case 2 -> {
+                type = ContainerActionType.MOVE_TO_HOTBAR_SLOT;
+                param = button == 40 ? MoveToHotbarAction.OFF_HAND : MoveToHotbarAction.from(Math.max(0, Math.min(8, button)));
+            }
+            case 3 -> {
+                type = ContainerActionType.CREATIVE_GRAB_MAX_STACK;
+                param = CreativeGrabAction.GRAB;
+            }
+            case 6 -> {
+                type = ContainerActionType.FILL_STACK;
+                param = FillStackAction.FILL;
+            }
+            default -> {
+                return;
+            }
+        }
+        this.action(() -> {
+            int syncId;
+            int rev;
+            ItemStack carried;
+            synchronized (this.invLock) {
+                syncId = this.window != null ? this.window.id() : 0;
+                rev = this.revision;
+                carried = this.cursor;
+            }
+            this.version++;
+            this.send(new ServerboundContainerClickPacket(syncId, rev, slot, type, param, carried, new HashMap<>()));
         });
     }
 

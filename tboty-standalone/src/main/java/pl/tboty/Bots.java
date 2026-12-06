@@ -103,7 +103,7 @@ public final class Bots {
         } else if (blocked()) {
             return "Na ten serwer tylko 1 bot";
         } else if (password == null || password.isBlank()) {
-            return "Wpisz hasło do /register i /login (Ustawienia)";
+            return "Wpisz hasło do /register i /login (pole Hasło)";
         }
         for (int i = 0; i < count; i++) {
             if (!busy(i)) {

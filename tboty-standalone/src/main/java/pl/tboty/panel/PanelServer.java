@@ -200,6 +200,11 @@ public final class PanelServer {
             return;
          }
 
+         if (var4.equals("GET") && var3.equals("/api/screen")) {
+            var1.send(200, "application/json; charset=utf-8", Screen.state(var0.query()));
+            return;
+         }
+
          if (var4.equals("GET") && var3.equals("/api/proxies")) {
             var1.send(200, "application/json; charset=utf-8", proxyState());
             return;
@@ -233,6 +238,11 @@ public final class PanelServer {
       if (page == null) {
          try (InputStream in = PanelServer.class.getResourceAsStream("/panel/index.html")) {
             page = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+            try (InputStream f = PanelServer.class.getResourceAsStream("/panel/poppins.ttf")) {
+               if (f != null) {
+                  page = page.replace("%FONT%", java.util.Base64.getEncoder().encodeToString(f.readAllBytes()));
+               }
+            }
          } catch (Exception e) {
             page = "brak panelu: " + e;
          }
@@ -381,7 +391,8 @@ public final class PanelServer {
             }).start();
             return "Zamykam TBoty (boty zostaną rozłączone)";
          default:
-            return Extra.action(var0, var1);
+            String screen = Screen.action(var0, var1);
+            return screen != null ? screen : Extra.action(var0, var1);
       }
    }
 
