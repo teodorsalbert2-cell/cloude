@@ -48,6 +48,7 @@ public class BotScreen extends class_437 {
    private static boolean pickTarget;
    private static String pickText;
    private class_342 delayField;
+   private static final int PANEL_W = 40;
    private static final int ALL_W = 80, PICK_W = 78, DELAY_W = 74;
 
    private static int bottomInputW(int aw) {
@@ -194,6 +195,9 @@ public class BotScreen extends class_437 {
       this.ay = this.tabsY + 16;
       this.aw = this.pw - 16;
       this.ah = this.py + this.ph - 8 - this.ay;
+      PillButton panel = new PillButton(this.ax + this.aw - PANEL_W, this.tabsY, PANEL_W, 12, "Panel", -7709450, false, () -> true, pl.easybot.PanelOpen::open);
+      panel.method_47400(class_7919.method_47407(class_2561.method_43470("Otwiera panel botów w osobnym oknie (Edge / Chrome).\nW grze też klawisz K.")));
+      this.method_37063(panel);
       this.pickerX = -1;
       if (count() > 1) {
          this.pickerX = this.tabX(2) + FontHook.width(this.field_22793, this.tabLabel(2)) + 24;
@@ -1035,8 +1039,9 @@ public class BotScreen extends class_437 {
       }
 
       if (right != null) {
-         right = Draw.trim(this.field_22793, right, this.ax + this.aw - leftEnd);
-         FontHook.draw(c, this.field_22793, right, this.ax + this.aw - FontHook.width(this.field_22793, right), this.tabsY + 3, color, false);
+         int rightEnd = this.ax + this.aw - PANEL_W - 8;
+         right = Draw.trim(this.field_22793, right, rightEnd - leftEnd);
+         FontHook.draw(c, this.field_22793, right, rightEnd - FontHook.width(this.field_22793, right), this.tabsY + 3, color, false);
       }
    }
 
