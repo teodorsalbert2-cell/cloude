@@ -52,12 +52,16 @@ public final class BotWindow {
         } else if (b != null && b.length == 1) {
             frame.setExtendedState(Frame.MAXIMIZED_BOTH);
         }
-        frame.setDefaultCloseOperation(tray ? WindowConstants.HIDE_ON_CLOSE : WindowConstants.EXIT_ON_CLOSE);
+        boolean mod = pl.tboty.Main.MOD;
+        frame.setDefaultCloseOperation(tray ? WindowConstants.HIDE_ON_CLOSE : mod ? WindowConstants.DO_NOTHING_ON_CLOSE : WindowConstants.EXIT_ON_CLOSE);
         // X w rogu okna: najpierw zapisz wszystko (ostatnio wpisane zmiany, stan okna)
         frame.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
                 view.flushAndSave();
+                if (mod && !tray) {
+                    frame.setExtendedState(Frame.ICONIFIED); // mod bez zasobnika: tylko minimalizuj (gra działa)
+                }
             }
         });
     }
@@ -73,6 +77,18 @@ public final class BotWindow {
             }
         }
         return false;
+    }
+
+    public static void hide() {
+        SwingUtilities.invokeLater(() -> {
+            if (frame != null) {
+                if (tray) {
+                    frame.setVisible(false);
+                } else {
+                    frame.setExtendedState(Frame.ICONIFIED);
+                }
+            }
+        });
     }
 
     /** Zapis przy zamykaniu programu (np. z menu w zasobniku). */

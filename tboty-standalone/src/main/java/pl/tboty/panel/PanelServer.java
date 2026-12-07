@@ -401,7 +401,7 @@ public final class PanelServer {
                   Thread.sleep(500L);
                } catch (InterruptedException ignored) {
                }
-               System.exit(0);
+               pl.tboty.Main.exit();
             }).start();
             return "Zamykam TBoty (boty zostaną rozłączone)";
          default:

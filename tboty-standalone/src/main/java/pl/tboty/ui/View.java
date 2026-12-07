@@ -2232,7 +2232,8 @@ final class View extends JPanel {
     }
 
     private void quit() {
-        int r = JOptionPane.showConfirmDialog(this, "Zamknąć TBoty? Wszystkie boty zostaną rozłączone.", "TBoty", JOptionPane.YES_NO_OPTION);
+        int r = JOptionPane.showConfirmDialog(this, pl.tboty.Main.MOD ? "Rozłączyć wszystkie boty i schować okno TBoty?\n(Minecraft działa dalej.)"
+                : "Zamknąć TBoty? Wszystkie boty zostaną rozłączone.", "TBoty", JOptionPane.YES_NO_OPTION);
         if (r == JOptionPane.YES_OPTION) {
             this.flushAndSave();
             this.act("quit");

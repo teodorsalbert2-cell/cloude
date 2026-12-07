@@ -44,13 +44,8 @@ public final class Paths {
 
     /** Plik TBoty-<wersja>.jar, z którego działa program (dane obok niego, nie w folderze startowym). */
     private static Path fatJar() {
-        try {
-            Path p = Path.of(Paths.class.getProtectionDomain().getCodeSource().getLocation().toURI()).toAbsolutePath();
-            String n = p.getFileName().toString();
-            return n.startsWith("TBoty-") && n.endsWith(".jar") && java.nio.file.Files.isRegularFile(p) ? p : null;
-        } catch (Exception e) {
-            return null;
-        }
+        String home = System.getProperty("tboty.jarHome"); // ustawia JarStart
+        return home == null ? null : Path.of(home).toAbsolutePath().resolve("TBoty.jar");
     }
 
     private static boolean writable(Path p) {

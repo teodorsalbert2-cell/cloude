@@ -31,23 +31,41 @@ application {
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 
-// Mały starter dla .jar (Java 8), który przy za starej Javie pokazuje komunikat zamiast błędu
-sourceSets { start }
+// Mały starter dla .jar (Java 8) + wejście moda Fabric; interfejs Fabrica tylko do kompilacji (stub)
+sourceSets {
+    stub
+    start {
+        compileClasspath += stub.output
+    }
+}
 tasks.named('compileStartJava') { options.release = 8 }
+tasks.named('compileStubJava') { options.release = 8 }
+tasks.named('processStartResources') {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand version: version }
+}
 
-// Jeden plik TBoty-<wersja>.jar ze wszystkimi bibliotekami (java -jar, wymaga Javy 21+)
+// Właściwy program ze wszystkimi bibliotekami (ładowany w osobnym class loaderze)
 def unusedLibs = /.*(mqtt|redis|smtp|stomp|codec-xml|memcache|http2|rxtx|sctp|udt|ssl-ocsp|native-epoll|native-kqueue|native-macos|classes-macos|netty-all).*/
-tasks.register('fatJar', Jar) {
-    group = 'build'
-    archiveFileName = "TBoty-${version}.jar"
-    destinationDirectory = layout.buildDirectory.dir('fat')
-    manifest { attributes 'Main-Class': 'pl.tboty.JarStart', 'Multi-Release': 'true', 'Implementation-Version': version }
+tasks.register('engineJar', Jar) {
+    archiveFileName = 'engine.jar'
+    destinationDirectory = layout.buildDirectory.dir('engine')
+    manifest { attributes 'Multi-Release': 'true' }
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-    from sourceSets.start.output
     from sourceSets.main.output
     dependsOn configurations.runtimeClasspath
     from { configurations.runtimeClasspath.filter { !(it.name ==~ unusedLibs) }.collect { zipTree(it) } }
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC', 'module-info.class', 'META-INF/versions/*/module-info.class', 'META-INF/INDEX.LIST'
+}
+
+// TBoty-<wersja>.jar: dwuklik / java -jar (Java 21+) ORAZ mod Fabric (wrzuć do .minecraft/mods)
+tasks.register('fatJar', Jar) {
+    group = 'build'
+    archiveFileName = "TBoty-${version}.jar"
+    destinationDirectory = layout.buildDirectory.dir('fat')
+    manifest { attributes 'Main-Class': 'pl.tboty.JarStart', 'Implementation-Version': version }
+    from sourceSets.start.output
+    from(tasks.named('engineJar')) { into 'META-INF/tboty' }
 }
 
 tasks.register('copyLibs', Copy) {

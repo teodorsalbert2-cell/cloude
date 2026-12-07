@@ -13,12 +13,23 @@ Uruchamianie
    - liczbę botów ("Boty:"), nicki wpisz w kafelkach albo kliknij "Losuj nazwy".
 5. Kliknij "Wyślij". Boty wchodzą co 40 s, a po każdym 3. bocie jest 2-3 min przerwy (tak jak w modzie).
 
-Wersja .jar (zamiast TBoty.exe)
--------------------------------
-TBoty-1.2.6.jar to cały program w jednym pliku, ale wymaga zainstalowanej Javy 21 lub nowszej
-(np. Eclipse Temurin 21 z adoptium.net). Uruchamianie: dwuklik albo w konsoli: java -jar TBoty-1.2.6.jar
-Folder "dane" (ustawienia, nicki, proxy, tekstury) tworzy się obok pliku .jar.
-Przy za starej Javie program pokaże komunikat, jaką wersję zainstalować.
+Wersja .jar (zamiast TBoty.exe) - działa SAMA albo JAKO MOD
+-----------------------------------------------------------
+TBoty-1.2.6.jar to cały program w jednym pliku. Można go użyć na dwa sposoby:
+
+1) Jako mod Minecrafta (Fabric, np. 1.21.4) - bez blokad Windowsa i bez administratora:
+   wrzuć TBoty-1.2.6.jar do folderu .minecraft\mods (tam gdzie inne mody Fabric) i uruchom grę.
+   Okno TBoty otworzy się samo obok gry (ikona w zasobniku obok zegarka = "Otworz okno").
+   - Ustawienia, nicki, proxy, tekstury: folder .minecraft\config\TBoty
+   - Przycisk "Nicki z moda" od razu bierze nicki z config\easybot.txt tego Minecrafta.
+   - Nic w TBoty nie zamyka gry: "×" w oknie TBoty tylko rozłącza boty i chowa okno.
+   - Boty działają w pamięci Minecrafta - TBoty pilnuje limitu botów (więcej RAM dla gry
+     w launcherze = więcej botów), żeby gra się nie wysypała z braku pamięci.
+   - Program ma własne biblioteki w osobnej "przegródce", więc nie gryzie się z innymi modami.
+
+2) Sam (bez Minecrafta): dwuklik albo Uruchom.bat / java -jar TBoty-1.2.6.jar
+   Wymaga zainstalowanej Javy 21+ (np. Eclipse Temurin 21 z adoptium.net).
+   Folder "dane" tworzy się obok pliku .jar. Przy za starej Javie pokaże komunikat.
 
 Okno (tak jak w grze):
 - Konsola: kafelek = konsola jednego bota (kliknij, żeby go wybrać; przeciągnij, żeby zaznaczyć tekst,

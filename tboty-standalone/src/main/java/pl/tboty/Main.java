@@ -17,13 +17,34 @@ import pl.tboty.ui.BotWindow;
 public final class Main {
     private static final String SHOW = "TBOTY-SHOW";
 
+    /** true = działa jako mod w Minecrafcie: nigdy System.exit (to zamknęłoby grę), bez nasłuchu portu. */
+    public static final boolean MOD = Boolean.getBoolean("tboty.mod");
+
     private Main() {
+    }
+
+    /** "Zakończ": osobny program - wyjście; mod - tylko rozłącz boty i schowaj okno (gra działa dalej). */
+    public static void exit() {
+        if (MOD) {
+            try {
+                Bots.disconnectAll();
+                Bots.save();
+            } catch (Throwable ignored) {
+            }
+            BotWindow.hide();
+            return;
+        }
+        System.exit(0);
     }
 
     public static void main(String[] args) throws Exception {
         boolean noWindow = List.of(args).contains("--no-window") || Boolean.getBoolean("tboty.nowindow");
         System.out.println("TBoty - dane w: " + Paths.data());
         if (!singleInstance()) {
+            if (MOD) {
+                System.out.println("TBoty - już działa w innym Minecrafcie z tym samym folderem config/TBoty, nie startuję drugi raz.");
+                return;
+            }
             // TBoty już działa - pokaż jego okno i wyjdź
             try (Socket s = new Socket(InetAddress.getLoopbackAddress(), PanelServer.PORT)) {
                 s.getOutputStream().write((SHOW + "\n").getBytes(StandardCharsets.US_ASCII));
@@ -37,8 +58,19 @@ public final class Main {
         Proxies.start();
         AfkHook.start();
         Runtime.getRuntime().addShutdownHook(new Thread(Main::shutdown));
+        if (MOD) {
+            // limit botów wg pamięci Minecrafta (za dużo botów = brak pamięci = crash gry)
+            long free = Runtime.getRuntime().maxMemory() - 1_400L * 1024 * 1024;
+            Bots.limit = (int) Math.max(5, Math.min(Bots.MAX_BOTS, free / (5L * 1024 * 1024)));
+            if (Bots.count > Bots.limit) {
+                Bots.setCount(Bots.limit);
+            }
+            System.out.println("TBoty - tryb moda, maks. botów: " + Bots.limit + " (więcej RAM dla Minecrafta = więcej botów)");
+        }
         if (!noWindow) {
-            showListener();
+            if (!MOD) {
+                showListener();
+            }
             BotWindow.setTray(tray());
             BotWindow.show();
         }
@@ -112,10 +144,10 @@ public final class Main {
             java.awt.PopupMenu menu = new java.awt.PopupMenu();
             java.awt.MenuItem open = new java.awt.MenuItem("Otworz okno");
             open.addActionListener(e -> BotWindow.show());
-            java.awt.MenuItem quit = new java.awt.MenuItem("Zakoncz (rozlacza boty)");
+            java.awt.MenuItem quit = new java.awt.MenuItem(MOD ? "Rozlacz wszystkie boty" : "Zakoncz (rozlacza boty)");
             quit.addActionListener(e -> {
                 BotWindow.saveNow();
-                System.exit(0);
+                exit();
             });
             menu.add(open);
             menu.addSeparator();

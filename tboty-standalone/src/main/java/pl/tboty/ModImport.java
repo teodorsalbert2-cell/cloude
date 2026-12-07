@@ -137,6 +137,12 @@ public final class ModImport {
             return Files.isRegularFile(p) ? p : null;
         }
         List<Path> found = new ArrayList<>();
+        if (Main.MOD) { // TBoty jako mod: config moda leży w tym samym Minecrafcie
+            Path own = Path.of("config", "easybot.txt").toAbsolutePath();
+            if (Files.isRegularFile(own)) {
+                return own;
+            }
+        }
         String appdata = System.getenv("APPDATA"), home = System.getProperty("user.home");
         List<Path> roots = new ArrayList<>();
         if (appdata != null) {

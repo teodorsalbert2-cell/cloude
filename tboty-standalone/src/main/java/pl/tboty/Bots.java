@@ -25,6 +25,8 @@ public final class Bots {
     public static final String[] nicks = new String[MAX_BOTS];
     static final long[] queued = new long[MAX_BOTS];
     public static volatile int count = 1;
+    /** Maks. liczba botów (w trybie moda mniejsza - wg pamięci Minecrafta). */
+    public static volatile int limit = MAX_BOTS;
     /** Przerwa (s) między botami przy wysyłaniu "Do wszystkich". */
     public static volatile int chatDelay = 10;
     public static volatile String address = "localhost";
@@ -165,7 +167,7 @@ public final class Bots {
 
     /** Nicki z moda (ModImport): ustawia liczbę botów i nicki; boty na serwerze zostają. Zwraca ile pominięto. */
     public static synchronized int importNicks(List<String> list) {
-        int n = (int) Math.max(1, Math.min(list.size(), MAX_BOTS)), skipped = 0;
+        int n = (int) Math.max(1, Math.min(list.size(), limit)), skipped = 0;
         if (n > count) {
             setCount(n);
         }
@@ -184,7 +186,7 @@ public final class Bots {
     }
 
     public static synchronized void setCount(int n) {
-        n = (int) Math.max(1, Math.min(n, MAX_BOTS));
+        n = (int) Math.max(1, Math.min(n, limit));
         for (int i = n; i < MAX_BOTS; i++) {
             queued[i] = 0L;
             if (bots[i] != null && bots[i].active()) {
