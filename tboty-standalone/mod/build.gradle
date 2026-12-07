@@ -1,0 +1,51 @@
+plugins {
+    id 'fabric-loom' version '1.11.8'
+}
+
+version = '1.2.6'
+group = 'pl.tboty'
+
+repositories {
+    maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
+    mavenCentral()
+}
+
+dependencies {
+    minecraft 'com.mojang:minecraft:1.21.4'
+    mappings 'net.fabricmc:yarn:1.21.4+build.8:v2'
+    modImplementation 'net.fabricmc:fabric-loader:0.16.14'
+    modImplementation 'net.fabricmc.fabric-api:fabric-api:0.119.4+1.21.4'
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8'; options.release = 21 }
+
+// starter (JarStart, skompilowany w ../ dla Javy 8) wspólny z wersją "sam .jar"
+dependencies {
+    compileOnly files('../build/classes/java/start')
+    runtimeOnly files('../build/classes/java/start') // tylko do testowego uruchomienia gry
+}
+
+processResources {
+    inputs.property 'version', version
+    filesMatching('fabric.mod.json') { expand version: version }
+    // właściwy program (zbudowany w ../ zadaniem engineJar)
+    from('../build/engine/engine.jar') { into 'META-INF/tboty' }
+}
+
+jar {
+    from('../build/classes/java/start')
+    manifest { attributes 'Main-Class': 'pl.tboty.JarStart', 'Implementation-Version': version }
+}
+base { archivesName = 'TBoty' }
+
+loom {
+    runs {
+        client {
+            programArgs '--width', '1280', '--height', '760'
+            property 'tboty.devMultiplayer', 'true'
+        }
+    }
+}

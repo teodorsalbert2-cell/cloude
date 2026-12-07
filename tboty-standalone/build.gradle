@@ -58,16 +58,6 @@ tasks.register('engineJar', Jar) {
     exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'META-INF/*.EC', 'module-info.class', 'META-INF/versions/*/module-info.class', 'META-INF/INDEX.LIST'
 }
 
-// TBoty-<wersja>.jar: dwuklik / java -jar (Java 21+) ORAZ mod Fabric (wrzuć do .minecraft/mods)
-tasks.register('fatJar', Jar) {
-    group = 'build'
-    archiveFileName = "TBoty-${version}.jar"
-    destinationDirectory = layout.buildDirectory.dir('fat')
-    manifest { attributes 'Main-Class': 'pl.tboty.JarStart', 'Implementation-Version': version }
-    from sourceSets.start.output
-    from(tasks.named('engineJar')) { into 'META-INF/tboty' }
-}
-
 tasks.register('copyLibs', Copy) {
     from configurations.runtimeClasspath
     into layout.buildDirectory.dir('libs/lib')

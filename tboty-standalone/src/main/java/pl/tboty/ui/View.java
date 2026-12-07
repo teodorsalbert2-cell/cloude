@@ -292,6 +292,14 @@ final class View extends JPanel {
 
     // ================================================================= pola tekstowe
 
+    /** Fokus pola: w oknie Swing zwykły, w Minecrafcie (Embed) wirtualny. */
+    void focusTo(Component c) {
+        c.requestFocusInWindow();
+        if (Embed.on) {
+            Embed.focus(c);
+        }
+    }
+
     /** Zmiany czekające na zapis (debounce) - przy zamykaniu okna zapisujemy je od razu. */
     private final List<Runnable> pendingFlush = new ArrayList<>();
 
@@ -677,7 +685,7 @@ final class View extends JPanel {
         this.act("launch");
         this.scroll = 0;
         this.selA = this.selB = null;
-        this.fInput.requestFocusInWindow();
+        this.focusTo(this.fInput);
     }
 
     /** Enter w polu czatu: jak ostatnio użyty przycisk. */
@@ -2018,7 +2026,7 @@ final class View extends JPanel {
         this.my = y;
         Component focus = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner();
         if (focus instanceof JTextComponent) {
-            this.requestFocusInWindow();
+            this.focusTo(this);
         }
         this.repaint();
         if (btn == 0) {
@@ -2084,7 +2092,7 @@ final class View extends JPanel {
                 } else {
                     Field f = this.nickFields.get(t);
                     if (f != null) {
-                        f.requestFocusInWindow();
+                        this.focusTo(f);
                     }
                 }
             }
@@ -2174,15 +2182,15 @@ final class View extends JPanel {
         }
     }
 
-    private boolean key(KeyEvent e) {
-        if (!this.isShowing() || e.getComponent() == null || SwingUtilities.getWindowAncestor(e.getComponent()) != SwingUtilities.getWindowAncestor(this)) {
+    boolean key(KeyEvent e) {
+        if (!Embed.on && !this.isShowing() || e.getComponent() == null || SwingUtilities.getWindowAncestor(e.getComponent()) != SwingUtilities.getWindowAncestor(this)) {
             return false;
         }
         boolean typing = KeyboardFocusManager.getCurrentKeyboardFocusManager().getFocusOwner() instanceof JTextComponent;
         if (e.getID() == KeyEvent.KEY_TYPED) {
             char ch = e.getKeyChar();
             if (this.tab == 0 && !typing && !e.isControlDown() && !e.isAltDown() && ch >= 32 && ch != 127 && online(this.sel)) {
-                this.fInput.requestFocusInWindow();
+                this.focusTo(this.fInput);
                 this.fInput.setText(this.fInput.getText() + ch);
                 return true;
             }
@@ -2232,6 +2240,11 @@ final class View extends JPanel {
     }
 
     private void quit() {
+        if (Embed.on) { // w Minecrafcie "×" zamyka menu botów (boty działają dalej, jak w modzie)
+            this.flushAndSave();
+            Embed.requestClose();
+            return;
+        }
         int r = JOptionPane.showConfirmDialog(this, pl.tboty.Main.MOD ? "Rozłączyć wszystkie boty i schować okno TBoty?\n(Minecraft działa dalej.)"
                 : "Zamknąć TBoty? Wszystkie boty zostaną rozłączone.", "TBoty", JOptionPane.YES_NO_OPTION);
         if (r == JOptionPane.YES_OPTION) {

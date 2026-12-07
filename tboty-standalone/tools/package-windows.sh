@@ -24,9 +24,10 @@ python3 tools/win_app_image.py --jdk "$WINJDK" --runtime build/runtime --input b
 cp CZYTAJ.txt dist/TBoty/
 (cd dist && rm -f ../TBoty-1.2.6-windows.zip && zip -qr9 ../TBoty-1.2.6-windows.zip TBoty)
 ls -la TBoty-1.2.6-windows.zip
-# Wersja .jar (jeden plik, wymaga zainstalowanej Javy 21+)
-gradle --no-daemon -q fatJar
-rm -f TBoty-*.jar && cp build/fat/TBoty-*.jar .
+# Wersja .jar = mod Fabric 1.21.4 (menu botów pod "Tryb wieloosobowy") + sam program (dwuklik, Java 21+)
+gradle --no-daemon -q compileStartJava engineJar
+(cd mod && gradle --no-daemon -q remapJar)
+rm -f TBoty-*.jar && cp mod/build/libs/TBoty-*.jar .
 ls -la TBoty-*.jar
 # Zip z wersją .jar (jar + instrukcja + .bat do uruchomienia z konsolą)
 rm -rf build/jarzip && mkdir -p build/jarzip/TBoty-jar

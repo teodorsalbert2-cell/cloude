@@ -61,9 +61,13 @@ public final class JarStart {
         }
     }
 
+    /** Class loader programu (mod sięga przez niego do pl.tboty.ui.Embed). */
+    public static volatile ClassLoader loader;
+
     /** Uruchamia pl.tboty.Main z engine.jar w osobnym class loaderze (w bieżącym wątku). */
     public static void start(String[] args) throws Throwable {
         ClassLoader cl = engine();
+        loader = cl;
         Thread.currentThread().setContextClassLoader(cl);
         try {
             Class.forName("pl.tboty.Main", true, cl).getMethod("main", String[].class).invoke(null, (Object) args);

@@ -67,7 +67,10 @@ public final class Main {
             }
             System.out.println("TBoty - tryb moda, maks. botów: " + Bots.limit + " (więcej RAM dla Minecrafta = więcej botów)");
         }
-        if (!noWindow) {
+        if (Boolean.getBoolean("tboty.embed")) {
+            // mod: menu botów rysowane w oknie Minecrafta (ekran "Tryb wieloosobowy"), bez osobnego okna
+            pl.tboty.ui.Embed.start();
+        } else if (!noWindow) {
             if (!MOD) {
                 showListener();
             }

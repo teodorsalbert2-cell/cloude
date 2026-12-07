@@ -17,15 +17,20 @@ Wersja .jar (zamiast TBoty.exe) - działa SAMA albo JAKO MOD
 -----------------------------------------------------------
 TBoty-1.2.6.jar to cały program w jednym pliku. Można go użyć na dwa sposoby:
 
-1) Jako mod Minecrafta (Fabric, np. 1.21.4) - bez blokad Windowsa i bez administratora:
-   wrzuć TBoty-1.2.6.jar do folderu .minecraft\mods (tam gdzie inne mody Fabric) i uruchom grę.
-   Okno TBoty otworzy się samo obok gry (ikona w zasobniku obok zegarka = "Otworz okno").
+1) Jako mod Minecrafta 1.21.4 (Fabric + Fabric API) - jak stary mod, bez blokad Windowsa:
+   wrzuć TBoty-1.2.6.jar do folderu .minecraft\mods i uruchom grę.
+   - "Tryb wieloosobowy" (Multiplayer) otwiera menu botów w oknie gry - to samo menu co w TBoty.exe
+     (Konsola, GUI bota, Proxy, Do wszystkich / Do wybranego, Przerwa, Nicki z moda...).
+   - Shift + "Tryb wieloosobowy" = zwykła lista serwerów (żeby samemu wejść na serwer).
+   - W grze menu botów otwiera klawisz X (do zmiany w Opcje -> Sterowanie -> TBoty).
+   - Esc albo "×" zamyka menu - boty działają dalej w tle.
    - Ustawienia, nicki, proxy, tekstury: folder .minecraft\config\TBoty
-   - Przycisk "Nicki z moda" od razu bierze nicki z config\easybot.txt tego Minecrafta.
-   - Nic w TBoty nie zamyka gry: "×" w oknie TBoty tylko rozłącza boty i chowa okno.
-   - Boty działają w pamięci Minecrafta - TBoty pilnuje limitu botów (więcej RAM dla gry
-     w launcherze = więcej botów), żeby gra się nie wysypała z braku pamięci.
-   - Program ma własne biblioteki w osobnej "przegródce", więc nie gryzie się z innymi modami.
+   - "Nicki z moda" od razu bierze nicki z config\easybot.txt tego Minecrafta.
+   - Gra się nie wysypie przez TBoty: każdy błąd TBoty pokazuje się tylko jako komunikat w menu
+     (Esc wraca), program ma własne biblioteki w osobnej "przegródce", a liczba botów jest
+     ograniczona wg pamięci gry (więcej RAM dla Minecrafta w launcherze = więcej botów).
+   - Starego moda (easybot) nie trzeba mieć - najlepiej go wyjąć z mods, bo oba podmieniają
+     ekran "Tryb wieloosobowy".
 
 2) Sam (bez Minecrafta): dwuklik albo Uruchom.bat / java -jar TBoty-1.2.6.jar
    Wymaga zainstalowanej Javy 21+ (np. Eclipse Temurin 21 z adoptium.net).
