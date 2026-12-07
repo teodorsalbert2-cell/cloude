@@ -113,7 +113,10 @@ public final class Main {
             java.awt.MenuItem open = new java.awt.MenuItem("Otworz okno");
             open.addActionListener(e -> BotWindow.show());
             java.awt.MenuItem quit = new java.awt.MenuItem("Zakoncz (rozlacza boty)");
-            quit.addActionListener(e -> System.exit(0));
+            quit.addActionListener(e -> {
+                BotWindow.saveNow();
+                System.exit(0);
+            });
             menu.add(open);
             menu.addSeparator();
             menu.add(quit);

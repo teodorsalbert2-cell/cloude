@@ -46,7 +46,48 @@ public final class BotWindow {
         Rectangle scr = GraphicsEnvironment.getLocalGraphicsEnvironment().getMaximumWindowBounds();
         frame.setSize(Math.min(1280, scr.width), Math.min(820, scr.height));
         frame.setLocationRelativeTo(null);
+        int[] b = view.loadUi();
+        if (b != null && b.length == 4 && b[2] >= 760 && b[3] >= 480 && onScreen(b)) {
+            frame.setBounds(b[0], b[1], b[2], b[3]);
+        } else if (b != null && b.length == 1) {
+            frame.setExtendedState(Frame.MAXIMIZED_BOTH);
+        }
         frame.setDefaultCloseOperation(tray ? WindowConstants.HIDE_ON_CLOSE : WindowConstants.EXIT_ON_CLOSE);
+        // X w rogu okna: najpierw zapisz wszystko (ostatnio wpisane zmiany, stan okna)
+        frame.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                view.flushAndSave();
+            }
+        });
+    }
+
+    /** Czy zapisane okno jest widoczne na którymś monitorze (np. po odłączeniu drugiego ekranu). */
+    private static boolean onScreen(int[] b) {
+        Rectangle r = new Rectangle(b[0], b[1], b[2], b[3]);
+        for (var d : GraphicsEnvironment.getLocalGraphicsEnvironment().getScreenDevices()) {
+            Rectangle s = d.getDefaultConfiguration().getBounds();
+            Rectangle i = s.intersection(r);
+            if (!i.isEmpty() && i.width >= 200 && i.height >= 100) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Zapis przy zamykaniu programu (np. z menu w zasobniku). */
+    public static void saveNow() {
+        if (view == null) {
+            return;
+        }
+        try {
+            if (SwingUtilities.isEventDispatchThread()) {
+                view.flushAndSave();
+            } else {
+                SwingUtilities.invokeAndWait(view::flushAndSave);
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     // --- do testów (zrzuty ekranu)

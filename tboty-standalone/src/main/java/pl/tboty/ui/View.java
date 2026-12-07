@@ -292,14 +292,104 @@ final class View extends JPanel {
 
     // ================================================================= pola tekstowe
 
+    /** Zmiany czekające na zapis (debounce) - przy zamykaniu okna zapisujemy je od razu. */
+    private final List<Runnable> pendingFlush = new ArrayList<>();
+
     private Consumer<String> debounce(Consumer<String> f, int ms) {
         String[] last = {null};
         Timer t = new Timer(ms, e -> f.accept(last[0]));
         t.setRepeats(false);
+        this.pendingFlush.add(() -> {
+            if (t.isRunning()) {
+                t.stop();
+                f.accept(last[0]);
+            }
+        });
         return v -> {
             last[0] = v;
             t.restart();
         };
+    }
+
+    /** Zapisz wszystko teraz (zamykanie okna / programu): wpisane zmiany + stan okna. */
+    void flushAndSave() {
+        for (Runnable r : this.pendingFlush) {
+            r.run();
+        }
+        try {
+            EXEC.submit(() -> {
+            }).get(3, java.util.concurrent.TimeUnit.SECONDS); // poczekaj aż zmiany trafią do configu
+        } catch (Exception ignored) {
+        }
+        Bots.save();
+        this.saveUi();
+    }
+
+    private static java.nio.file.Path uiFile() {
+        return pl.tboty.Paths.file("okno.txt");
+    }
+
+    /** Stan okna: zakładka, wybrany bot, historia komend (strzałki góra/dół), niewysłany tekst. */
+    private void saveUi() {
+        List<String> l = new ArrayList<>();
+        l.add("tab=" + this.tab);
+        l.add("sel=" + this.sel);
+        l.add("all=" + (this.lastAll ? 1 : 0));
+        l.add("input=" + this.fInput.getText().replace('\n', ' '));
+        java.awt.Window w = SwingUtilities.getWindowAncestor(this);
+        if (w instanceof java.awt.Frame f && (f.getExtendedState() & java.awt.Frame.MAXIMIZED_BOTH) == 0) {
+            l.add("bounds=" + w.getX() + "," + w.getY() + "," + w.getWidth() + "," + w.getHeight());
+        } else if (w instanceof java.awt.Frame) {
+            l.add("maximized=1");
+        }
+        for (String h : this.history.subList(Math.max(0, this.history.size() - 100), this.history.size())) {
+            l.add("h=" + h.replace('\n', ' '));
+        }
+        try {
+            java.nio.file.Files.write(uiFile(), l, java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Wczytuje okno.txt; zwraca zapisane położenie okna (x,y,w,h) albo null, -1 = zmaksymalizowane. */
+    int[] loadUi() {
+        int[] bounds = null;
+        try {
+            java.nio.file.Path f = uiFile();
+            if (!java.nio.file.Files.exists(f)) {
+                return null;
+            }
+            for (String line : java.nio.file.Files.readAllLines(f, java.nio.charset.StandardCharsets.UTF_8)) {
+                int eq = line.indexOf('=');
+                if (eq < 0) {
+                    continue;
+                }
+                String k = line.substring(0, eq), v = line.substring(eq + 1);
+                try {
+                    switch (k) {
+                        case "tab" -> this.tab = Math.max(0, Math.min(2, Integer.parseInt(v)));
+                        case "sel" -> this.sel = Math.max(0, Integer.parseInt(v));
+                        case "all" -> this.lastAll = !v.equals("0");
+                        case "input" -> this.fInput.setText(v);
+                        case "h" -> this.history.add(v);
+                        case "maximized" -> bounds = new int[]{-1};
+                        case "bounds" -> {
+                            String[] b = v.split(",");
+                            bounds = new int[]{Integer.parseInt(b[0]), Integer.parseInt(b[1]), Integer.parseInt(b[2]), Integer.parseInt(b[3])};
+                        }
+                        default -> {
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        this.historyPos = this.history.size();
+        if (this.sel >= Math.max(1, Bots.count)) {
+            this.sel = 0;
+        }
+        return bounds;
     }
 
     private final class Field extends JTextField {
@@ -2144,6 +2234,7 @@ final class View extends JPanel {
     private void quit() {
         int r = JOptionPane.showConfirmDialog(this, "Zamknąć TBoty? Wszystkie boty zostaną rozłączone.", "TBoty", JOptionPane.YES_NO_OPTION);
         if (r == JOptionPane.YES_OPTION) {
+            this.flushAndSave();
             this.act("quit");
         }
     }

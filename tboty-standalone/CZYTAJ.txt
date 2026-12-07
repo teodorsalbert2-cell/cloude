@@ -69,6 +69,11 @@ Gdy Windows blokuje program
 Przypinanie do paska zadań: przypinaj TBoty.exe z folderu (prawy klik na plik -> Przypnij do paska zadań),
 a nie ikonę działającego programu (ta przypina "OpenJDK Platform binary" i Windows ją blokuje).
 
+Zapisywanie: wszystko zapisuje się samo (adres, hasło, nicki, liczba botów, przerwa) - także zmiany
+wpisane tuż przed zamknięciem okna (X), "×" albo "Zakoncz" w zasobniku. Program pamięta też rozmiar
+i położenie okna, ostatnią zakładkę, wybranego bota i historię komend (strzałki góra/dół w polu komendy)
+- plik dane\okno.txt.
+
 Program działa w tle (ikona w zasobniku obok zegarka). Zamknięcie okna NIE rozłącza botów -
 okno wraca po ponownym uruchomieniu TBoty.exe albo z zasobnika: prawy klik -> "Otworz okno".
 Zamykanie: przycisk × w prawym górnym rogu okna albo prawy klik na ikonę w zasobniku -> "Zakoncz".
@@ -87,6 +92,7 @@ Pliki (folder "dane" obok TBoty.exe)
 ------------------------------------
 easybot.txt          - adres, liczba botów, hasło (password=), nicki, view_distance, język
 easybot_afk.txt      - 1 = auto AFK włączone
+okno.txt             - położenie okna, zakładka, historia komend
 easybot_used_100k.txt- wylosowane już nicki
 tboty-proxy.txt      - proxy (ten sam format co w modzie)
 tboty-proxy-bad.txt  - złe proxy (usuń linię, żeby znów używać)
