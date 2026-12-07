@@ -7,8 +7,8 @@ ORIG="$1"; cd "$(dirname "$0")"
 MCI=$(find ~/.gradle/caches/fabric-loom/minecraftMaven -name 'minecraft-merged-intermediary-*.jar' | grep -v sources | head -1)
 CP="$MCI:$ORIG:$(find ~/.gradle/caches/modules-2/files-2.1 -name '*.jar' ! -name '*sources*' | grep -v 'yarn\|/net.fabricmc/intermediary/' | tr '\n' ':')"
 rm -rf out jar && mkdir out jar
-javac -nowarn -encoding UTF-8 --release 21 -cp "$CP" -d out src/pl/easybot/gui/BotScreen.java src/pl/tbotyproxy/ChatQueue.java src/pl/easybot/PanelOpen.java
-(cd jar && unzip -q "$ORIG" && rm -f pl/easybot/gui/BotScreen*.class pl/tbotyproxy/ChatQueue.class && cp -r ../out/pl . \
+javac -nowarn -encoding UTF-8 --release 21 -cp "$CP" -d out src/pl/easybot/gui/BotScreen.java src/pl/tbotyproxy/ChatQueue.java src/pl/easybot/PanelOpen.java src/pl/tbotyproxy/PanelServer.java
+(cd jar && unzip -q "$ORIG" && rm -f pl/easybot/gui/BotScreen*.class pl/tbotyproxy/ChatQueue.class pl/tbotyproxy/PanelServer*.class && cp -r ../out/pl . \
   && sed -i 's/"version": "1.2.1"/"version": "1.2.6"/' fabric.mod.json \
   && python3 -c "import json;p='fabric.mod.json';d=json.load(open(p));e=d['entrypoints']['client'];e.count('pl.easybot.PanelOpen') or e.append('pl.easybot.PanelOpen');open(p,'w').write(json.dumps(d,indent=2,ensure_ascii=False))" \
   && python3 -c "import json
