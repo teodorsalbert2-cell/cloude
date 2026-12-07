@@ -6,3 +6,5 @@ mod/run/
 mod/build/
 mod/.gradle/
 mod/run.log
+easybot-patch/out/
+easybot-patch/jar/
