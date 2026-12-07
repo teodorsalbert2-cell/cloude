@@ -8,3 +8,4 @@ mod/.gradle/
 mod/run.log
 easybot-patch/out/
 easybot-patch/jar/
+easybot-patch/panel-exe/dist/
