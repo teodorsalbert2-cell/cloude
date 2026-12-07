@@ -5,3 +5,4 @@ dist/
 mod/run/
 mod/build/
 mod/.gradle/
+mod/run.log
