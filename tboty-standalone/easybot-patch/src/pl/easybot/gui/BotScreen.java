@@ -49,6 +49,33 @@ public class BotScreen extends class_437 {
    private static String pickText;
    private class_342 delayField;
    private static final int PANEL_W = 40;
+   private static final int UNDO_W = 40;
+   /** Nicki sprzed kolejnych losowań ("Cofnij" = o 1 wstecz), max 30 kroków. */
+   private static final java.util.ArrayDeque<String[]> rollHistory = new java.util.ArrayDeque<>();
+
+   private static void rememberNicks() {
+      String[] snap = new String[EasyBotClient.count];
+      for (int i = 0; i < snap.length; i++) {
+         snap[i] = EasyBotClient.nicks[i];
+      }
+      rollHistory.push(snap);
+      while (rollHistory.size() > 30) {
+         rollHistory.removeLast();
+      }
+   }
+
+   private static void undoRoll() {
+      String[] snap = rollHistory.poll();
+      if (snap == null) {
+         return;
+      }
+      for (int i = 0; i < Math.min(snap.length, EasyBotClient.count); i++) {
+         if (!EasyBotClient.busy(i)) { // bot na serwerze zostaje ze swoim nickiem
+            EasyBotClient.nicks[i] = snap[i];
+         }
+      }
+      EasyBotClient.save();
+   }
    private static final int ALL_W = 80, PICK_W = 78, DELAY_W = 74;
 
    private static int bottomInputW(int aw) {
@@ -148,7 +175,7 @@ public class BotScreen extends class_437 {
       stopX = Layout.x3;
       sendX = Layout.x4;
       this.countX = Layout.countX;
-      this.addrW = Layout.addrW;
+      this.addrW = Math.max(14, Layout.addrW - UNDO_W - 6); // miejsce na "Cofnij" obok "Losuj"
       this.address = new class_342(this.field_22793, this.px + 14, rowY + 6, this.addrW - 12, 10, class_2561.method_43470("Adres"));
       this.address.method_1858(false);
       this.address.method_1880(128);
@@ -157,7 +184,15 @@ public class BotScreen extends class_437 {
       this.address.method_1863(v -> EasyBotClient.address = v.strip());
       this.address.method_47404(class_2561.method_43470("Adres serwera, np. localhost:25565").method_54663(-10919566));
       this.method_37063(this.address);
+      PillButton undo = new PillButton(Layout.losX - UNDO_W - 6, rowY + 2, UNDO_W, 16, "Cofnij", -7709450, false,
+         () -> !rollHistory.isEmpty() && EasyBotClient.hasIdle(), () -> {
+            undoRoll();
+            this.rebuild = true;
+         });
+      undo.method_47400(class_7919.method_47407(class_2561.method_43470("Cofa ostatnie losowanie nazw o 1 krok (boty na serwerze zostają bez zmian)")));
+      this.method_37063(undo);
       this.method_37063(new PillButton(Layout.losX, rowY + 2, Layout.losW, 16, Layout.losLabel, -7709450, NameGen::canRoll, () -> {
+         rememberNicks();
          NameGen.rollAll();
          this.rebuild = true;
       }));
