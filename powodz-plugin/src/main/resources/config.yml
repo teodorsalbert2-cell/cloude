@@ -1,0 +1,27 @@
+# Powódź – ustawienia (można też zmieniać komendą /powodz, wtedy zapisują się tutaj)
+
+# Skończona fizyka wody: woda ma 8 warstw (po 1/8 bloku), nie tworzy się z niczego,
+# spływa w dół i wyrównuje się na boki. false = zwykła woda Minecrafta.
+fizyka: true
+
+# Ile kropel (po 1/8 bloku) spada na tick wokół każdego gracza podczas deszczu. Burza = 3x więcej.
+deszcz: 8
+
+# Ile miejsc na tick odparowuje (traci 1/8) przy ładnej pogodzie. 0 = woda nie paruje.
+# Parują tylko niepełne warstwy – morza i jeziora zostają.
+parowanie: 2
+
+# Promień (w blokach) wokół gracza, w którym pada deszcz, paruje woda i działa erozja. 1–128.
+promien: 64
+
+# Ile prób wypłukania bloku na tick wokół gracza podczas burzy (tylko przy rzekach). 0 = wyłączone.
+erozja: 10
+
+# Błotnista woda (brązowe drobinki na rzekach): burza | zawsze | nigdy
+bloto: burza
+
+# Ile bloków wody plugin może przeliczyć w jednym ticku (ochrona przed lagiem).
+limit-na-tick: 4000
+
+# Światy, w których działa deszcz, parowanie i erozja. Pusta lista = wszystkie światy z niebem.
+swiaty: []

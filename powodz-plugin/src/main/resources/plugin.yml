@@ -1,0 +1,14 @@
+name: Powodz
+version: '${version}'
+main: pl.powodz.PowodzPlugin
+api-version: '1.21'
+description: Skończona fizyka wody (warstwy po 1/8 bloku), deszcz podnosi wodę, odpływy, błotniste rzeki i erozja podczas burzy.
+commands:
+  powodz:
+    description: Ustawienia powodzi.
+    usage: /powodz pomoc
+    permission: powodz.admin
+permissions:
+  powodz.admin:
+    description: Dostęp do /powodz.
+    default: op
