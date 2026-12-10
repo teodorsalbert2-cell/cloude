@@ -1949,8 +1949,258 @@ def _antena_radiolinia():
     return t
 
 
+# --- serwery i kable -------------------------------------------------------
+
+def _szafy(t, x1, x2, z, y, facing, h=3):
+    """Rząd szaf serwerowych wzdłuż osi x (front w stronę facing): obserwatory i dozowniki z diodami."""
+    for x in range(x1, x2 + 1):
+        for i in range(h):
+            if i == 1 and x % 3 == 0:
+                state = "redstone_lamp[lit=true]"
+            elif i % 2 == 0:
+                state = f"observer[facing={facing},powered=false]"
+            else:
+                state = f"dropper[facing={facing},triggered=false]"
+            t.set(x, y + i, z, state)
+        t.set(x, y + h, z, "iron_trapdoor[facing=north,half=bottom,open=false]")
+
+
+def _kabel(t, punkty):
+    """Kabel (łańcuchy) po łamanej z punktów (x, y, z); odcinki równoległe do osi."""
+    for (x1, y1, z1), (x2, y2, z2) in zip(punkty, punkty[1:]):
+        axis = "x" if x1 != x2 else "y" if y1 != y2 else "z"
+        n = max(abs(x2 - x1), abs(y2 - y1), abs(z2 - z1))
+        for i in range(n + 1):
+            x = x1 + (x2 - x1) * i // max(n, 1)
+            y = y1 + (y2 - y1) * i // max(n, 1)
+            z = z1 + (z2 - z1) * i // max(n, 1)
+            if t.get(x, y, z) in (None, "air"):
+                t.set(x, y, z, f"chain[axis={axis}]")
+
+
+def _serwerownia(t, x1, z1, x2, z2, y=0, wall="white_concrete", h=6, loot="antena_nadawcza"):
+    """Serwerownia: rzędy szaf plecami do siebie, korytarze kablowe pod sufitem, drzwi w ścianie północnej."""
+    t.room(x1, y, z1, x2, y + h, z2, wall, floor="gray_concrete", ceil="smooth_stone")
+    z = z1 + 2
+    while z + 1 <= z2 - 2:
+        _szafy(t, x1 + 2, x2 - 2, z, y + 1, "north", h=min(3, h - 3))
+        _szafy(t, x1 + 2, x2 - 2, z + 1, y + 1, "south", h=min(3, h - 3))
+        z += 4
+    # korytarze kablowe nad przejściami i oświetlenie
+    for zz in range(z1 + 1, z2):
+        if t.get(x1 + 2, y + 1, zz) in (None, "air"):
+            _kabel(t, [(x1 + 1, y + h - 1, zz), (x2 - 1, y + h - 1, zz)])
+    for x in range(x1 + 2, x2 - 1, 4):
+        for zz in range(z1 + 1, z2, 4):
+            t.set(x, y + h, zz, "sea_lantern")
+    dx = (x1 + x2) // 2
+    t.set(dx, y + 1, z1, "iron_door[facing=south,half=lower,hinge=left]")
+    t.set(dx, y + 2, z1, "iron_door[facing=south,half=upper,hinge=left]")
+    t.set(dx + 1, y + 2, z1 - 1, "stone_button[face=wall,facing=north]")
+    t.chest(x1 + 1, y + 1, z2 - 1, "east", loot)
+    t.barrel(x2 - 1, y + 1, z2 - 1, "west", loot)
+
+
+def _maszt_krata(t, cx, cz, y1, y2, paint=False):
+    """Kratownica 3x3 z drabiną w środku, światłami ostrzegawczymi i iglicą."""
+    for y in range(y1, y2 + 1):
+        for x, z in ((cx - 1, cz - 1), (cx + 1, cz - 1), (cx - 1, cz + 1), (cx + 1, cz + 1)):
+            if paint:
+                t.set(x, y, z, "red_concrete" if (y // 8) % 2 == 0 else "white_concrete")
+            else:
+                t.set(x, y, z, "iron_block" if y % 10 == 0 else "iron_bars")
+        if y % 3 == 0:
+            for i in (-1, 0, 1):
+                t.set(cx + i, y, cz - 1, "iron_bars"); t.set(cx + i, y, cz + 1, "iron_bars")
+                t.set(cx - 1, y, cz + i, "iron_bars"); t.set(cx + 1, y, cz + i, "iron_bars")
+        t.set(cx, y, cz, "ladder[facing=north]"); t.set(cx, y, cz + 1, "iron_block")
+        if (y - y1) % 25 == 12:
+            t.set(cx - 1, y, cz - 1, "redstone_lamp[lit=true]"); t.set(cx + 1, y, cz + 1, "redstone_lamp[lit=true]")
+    t.set(cx, y2 + 1, cz, "redstone_lamp[lit=true]")
+    t.fill(cx, y2 + 2, cz, cx, y2 + 5, cz, "lightning_rod")
+    t.set(cx, y2 + 6, cz, "end_rod[facing=up]")
+
+
+def _antena_centrum_danych():
+    """Centrum danych: hala serwerów, agregaty na dachu, czasze i maszt połączony kablem."""
+    t = Template(33, 80, 27, 58)
+    t.fill(0, 0, 0, 32, 0, 26, "gravel")
+    t.walls(0, 1, 0, 32, 2, 26, "iron_bars"); t.fill(14, 1, 0, 15, 2, 0, "air")
+    t.fill(13, 0, 0, 16, 0, 2, "gray_concrete")  # wjazd
+    _serwerownia(t, 3, 3, 25, 17, wall="white_concrete", h=6)
+    for x in range(3, 26, 4):  # pionowe pasy na elewacji
+        t.fill(x, 1, 3, x, 5, 3, "light_gray_concrete"); t.fill(x, 1, 17, x, 5, 17, "light_gray_concrete")
+    t.set(14, 1, 3, "iron_door[facing=south,half=lower,hinge=left]"); t.set(14, 2, 3, "iron_door[facing=south,half=upper,hinge=left]")
+    # dach: attyka, agregaty chłodzące, czasze
+    t.walls(3, 7, 3, 25, 7, 17, "light_gray_concrete")
+    for x in range(5, 22, 4):
+        t.fill(x, 7, 13, x + 2, 8, 15, "iron_block")
+        t.fill(x, 9, 13, x + 2, 9, 15, "iron_trapdoor[facing=north,half=bottom,open=false]")
+    for x, side in ((7, "north"), (12, "north"), (19, "north")):
+        t.fill(x, 7, 6, x, 9, 6, "iron_bars")
+        _czasza(t, x, 11, 5, side, r=2, block="white_concrete")
+    _kabel(t, [(8, 8, 8), (24, 8, 8)])
+    # maszt obok hali
+    _maszt_krata(t, 29, 10, 1, 68, paint=True)
+    for y0 in (60, 64):
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for h in range(3):
+                t.set(29 + dx * 2, y0 + h, 10 + dz * 2, "white_concrete")
+    _czasza(t, 31, 45, 10, "east"); _czasza(t, 29, 52, 8, "north")
+    # kabel z serwerowni na maszt
+    _kabel(t, [(24, 8, 8), (24, 8, 10), (27, 8, 10), (27, 66, 10)])
+    # agregat prądotwórczy w kontenerze i kabel do hali
+    t.room(27, 0, 18, 32, 4, 23, "green_terracotta", floor="smooth_stone", ceil="green_terracotta")
+    t.set(27, 1, 20, "air"); t.set(27, 2, 20, "air")
+    t.set(30, 1, 21, "blast_furnace[facing=west,lit=true]"); t.set(31, 1, 21, "iron_block"); t.set(31, 2, 21, "iron_block")
+    t.chest(30, 1, 19, "west", "antena_nadawcza")
+    _kabel(t, [(28, 1, 22), (26, 1, 22), (26, 1, 15)])
+    return t
+
+
+def _antena_maszt_serwerownia():
+    """Wysoka kratownica z drabinką kablową i dwiema serwerowniami w kontenerach."""
+    H = 140
+    t = Template(25, H + 8, 25, 59)
+    c = 12
+    t.fill(0, 0, 0, 24, 0, 24, "gravel")
+    t.walls(0, 1, 0, 24, 2, 24, "iron_bars"); t.fill(c, 1, 0, c, 2, 0, "air")
+    t.fill(c - 2, 0, c - 2, c + 2, 0, c + 2, "gray_concrete")
+    _maszt_krata(t, c, c, 1, H)
+    for y in (45, 90):  # platformy serwisowe
+        t.fill(c - 3, y, c - 3, c + 3, y, c + 3, "smooth_stone_slab[type=top]"); t.set(c, y, c, "air")
+        t.walls(c - 3, y + 1, c - 3, c + 3, y + 1, c + 3, "iron_bars")
+    t.chest(c + 2, 46, c, "west", "antena_nadawcza")
+    # panele sektorowe na szczycie i czasze radiolinii
+    for y0 in (H - 8, H - 3):
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for i in (2, 3):
+                t.set(c + dx * i, y0 + 1, c + dz * i, "iron_bars")
+            for h in range(4):
+                t.set(c + dx * 4, y0 + h, c + dz * 4, "white_concrete")
+    _czasza(t, c + 3, 60, c, "east"); _czasza(t, c - 3, 75, c + 1, "west"); _czasza(t, c, 105, c - 3, "north")
+    # drabinka kablowa: kable z serwerowni po maszcie do anten
+    _kabel(t, [(c - 2, 7, c), (c - 2, H - 4, c)])
+    _kabel(t, [(c + 2, 7, c - 2), (c + 2, H - 9, c - 2)])
+    for y in range(8, H - 4, 6):
+        t.set(c - 2, y, c - 1, "iron_bars")  # uchwyty
+    # dwie serwerownie w kontenerach i mostki kablowe nad ziemią
+    _serwerownia(t, 1, 16, 10, 23, wall="light_gray_concrete", h=6)
+    _serwerownia(t, 14, 16, 23, 23, wall="white_terracotta", h=6)
+    _kabel(t, [(5, 7, 16), (5, 7, c), (c - 2, 7, c)])
+    _kabel(t, [(18, 7, 16), (18, 7, c - 2), (c + 2, 7, c - 2)])
+    for x in (5, 18):
+        t.fill(x, 1, 13, x, 6, 13, "iron_bars")  # słupki pod mostkami
+    return t
+
+
+def _kontener(t, x1, y, z1, color):
+    """Kontener 9x4 z szafami serwerowymi, otwarty z jednego końca."""
+    t.room(x1, y, z1, x1 + 8, y + 4, z1 + 3, f"{color}_terracotta", floor=f"{color}_terracotta", ceil=f"{color}_terracotta")
+    _szafy(t, x1 + 2, x1 + 7, z1 + 2, y + 1, "north", h=2)
+    t.set(x1, y + 1, z1 + 1, "air"); t.set(x1, y + 2, z1 + 1, "air")
+    t.set(x1, y + 1, z1 + 2, "air"); t.set(x1, y + 2, z1 + 2, "air")
+    t.set(x1 + 4, y + 3, z1 + 1, "lantern[hanging=true]")
+
+
+def _antena_kontenery():
+    """Farma serwerów z kontenerów ułożonych w stosy wokół wysokiego masztu."""
+    H = 100
+    t = Template(23, H + 8, 23, 60)
+    c = 11
+    t.fill(0, 0, 0, 22, 0, 22, "gravel")
+    kolory = ["blue", "orange", "red", "cyan", "lime", "white", "light_gray", "brown"]
+    stosy = [((2, 0, 1), 0), ((12, 0, 1), 1), ((2, 0, 6), 2), ((12, 0, 6), 3), ((2, 0, 13), 4), ((12, 0, 13), 5),
+             ((2, 0, 18), 6), ((12, 0, 18), 7),
+             ((2, 4, 1), 3), ((12, 4, 6), 0), ((2, 4, 13), 1), ((12, 4, 18), 2),
+             ((2, 8, 1), 5), ((12, 8, 6), 6)]
+    for (x, y, z), k in stosy:
+        _kontener(t, x, y, z, kolory[k])
+    t.chest(3, 1, 2, "east", "antena_nadawcza"); t.chest(13, 5, 7, "east", "antena_nadawcza")
+    t.barrel(3, 9, 2, "east", "antena_nadawcza")
+    for y in range(1, 13):  # drabina na najwyższy stos
+        t.set(1, y, 4, "ladder[facing=west]")
+    # maszt rurowy w przejściu między kontenerami
+    t.fill(c - 1, 0, c - 1, c + 1, 0, c + 1, "gray_concrete")
+    for y in range(1, H + 1):
+        t.set(c, y, c, "red_concrete" if (y // 10) % 2 == 0 else "white_concrete")
+        t.set(c, y, c - 1, "ladder[facing=north]")
+        if y >= 70 and y % 4 == 2:
+            for dx, dz, f in ((1, 0, "east"), (-1, 0, "west"), (0, 1, "south")):
+                t.set(c + dx, y, c + dz, "iron_bars"); t.set(c + 2 * dx, y, c + 2 * dz, f"end_rod[facing={f}]")
+        if y % 25 == 0:
+            t.set(c + 1, y, c, "redstone_lamp[lit=true]"); t.set(c - 1, y, c, "redstone_lamp[lit=true]")
+    t.set(c, H + 1, c, "redstone_lamp[lit=true]"); t.fill(c, H + 2, c, c, H + 5, c, "lightning_rod")
+    t.set(c, H + 6, c, "end_rod[facing=up]")
+    _czasza(t, c + 2, 55, c, "east"); _czasza(t, c - 2, 62, c, "west")
+    # kable z masztu do każdego stosu kontenerów
+    # (x, z, wysokość dachu stosu)
+    for x2, z2, dach in ((6, 3, 12), (16, 8, 12), (6, 15, 8), (16, 20, 8), (6, 8, 4), (16, 15, 4)):
+        _kabel(t, [(c, 14, c + 1), (c, 14, z2), (x2, 14, z2), (x2, dach + 1, z2)])
+    return t
+
+
+def _antena_biurowiec():
+    """Pięciopiętrowy biurowiec z serwerownią na ostatnim piętrze i dwoma masztami na dachu."""
+    t = Template(21, 112, 21, 61)
+    t.fill(0, 0, 0, 20, 0, 20, "polished_andesite")
+    x1, z1, x2, z2 = 3, 3, 17, 17
+    F = 5
+    t.room(x1, 0, z1, x2, F * 5, z2, "light_gray_concrete", floor="smooth_stone")
+    for f in range(F):
+        y = f * 5
+        t.fill(x1 + 1, y, z1 + 1, x2 - 1, y, z2 - 1, "smooth_stone")
+        for w in range(x1 + 1, x2):  # okna
+            if w % 3 != 0:
+                for yy in (y + 2, y + 3):
+                    t.set(w, yy, z1, "light_blue_stained_glass_pane"); t.set(w, yy, z2, "light_blue_stained_glass_pane")
+                    t.set(x1, yy, w, "light_blue_stained_glass_pane"); t.set(x2, yy, w, "light_blue_stained_glass_pane")
+        t.set(x1 + 1, y, z1 + 1, "air")  # otwór na drabinę
+        t.set((x1 + x2) // 2, y + 4, (z1 + z2) // 2, "sea_lantern")
+    for y in range(1, F * 5 + 1):
+        t.set(x1 + 1, y, z1 + 1, "ladder[facing=south]")
+    t.fill(x1, F * 5, z1, x2, F * 5, z2, "smooth_stone"); t.set(x1 + 1, F * 5, z1 + 1, "air")
+    # parter: wejście, recepcja
+    t.set(10, 1, z1, "iron_door[facing=south,half=lower,hinge=left]"); t.set(10, 2, z1, "iron_door[facing=south,half=upper,hinge=left]")
+    t.set(9, 1, z1, "air"); t.set(9, 2, z1, "air")
+    t.fill(7, 1, 8, 13, 1, 8, "quartz_slab[type=top]")
+    t.chest(8, 1, 9, "south", "antena_nadawcza")
+    # biura na piętrach 1–3
+    for f in range(1, 4):
+        y = f * 5
+        for x in range(6, 16, 4):
+            t.set(x, y + 1, 7, "spruce_slab[type=top]"); t.set(x, y + 1, 13, "spruce_slab[type=top]")
+    # serwerownia na ostatnim piętrze
+    y = (F - 1) * 5
+    for z in (7, 11):
+        _szafy(t, 6, 14, z, y + 1, "north", h=3)
+        _szafy(t, 6, 14, z + 1, y + 1, "south", h=3)
+    t.barrel(15, y + 1, 15, "west", "antena_nadawcza")
+    # dach: attyka, klimatyzatory, maszty, czasze
+    R = F * 5
+    t.walls(x1, R + 1, z1, x2, R + 1, z2, "light_gray_concrete")
+    t.fill(13, R + 1, 4, 16, R + 2, 6, "iron_block"); t.fill(13, R + 3, 4, 16, R + 3, 6, "iron_trapdoor[facing=north,half=bottom,open=false]")
+    _maszt_krata(t, 7, 7, R + 1, R + 75)
+    _maszt_krata(t, 13, 13, R + 1, R + 55, paint=True)
+    for y0 in (R + 68, R + 48):
+        cx = 7 if y0 == R + 68 else 13
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for h in range(3):
+                t.set(cx + dx * 2, y0 + h, cx + dz * 2, "white_concrete")
+    _czasza(t, 9, R + 35, 7, "east"); _czasza(t, 15, R + 30, 13, "east")
+    # kable: z serwerowni przez dach do masztów i po elewacji do ziemi
+    _kabel(t, [(16, R - 1, 10), (16, R + 2, 10), (9, R + 2, 10), (9, R + 2, 9)])
+    _kabel(t, [(16, R + 2, 10), (16, R + 2, 13), (15, R + 2, 13)])
+    _kabel(t, [(18, R + 1, 10), (18, 1, 10), (20, 1, 10)])
+    return t
+
+
 def antena_nadawcza():
     return {
+        "centrum_danych": _antena_centrum_danych(),
+        "maszt_serwerownia": _antena_maszt_serwerownia(),
+        "kontenery": _antena_kontenery(),
+        "biurowiec": _antena_biurowiec(),
         "kratownica": _antena_kratownica(),
         "kratownica_malowana": _antena_kratownica(paint=True),
         "odciagi": _antena_odciagi(),

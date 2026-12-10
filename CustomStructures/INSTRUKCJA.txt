@@ -1,9 +1,9 @@
-CustomStructures 1.10.0 – plugin na Paper/Purpur (Java 21)
+CustomStructures 1.11.0 – plugin na Paper/Purpur (Java 21)
 ==========================================================
 
 KTÓRY JAR?
-  CustomStructures-1.10.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
-  CustomStructures-1.10.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
+  CustomStructures-1.11.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
+  CustomStructures-1.11.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
   Wgraj tylko jeden z nich i usuń starsze wersje CustomStructures z plugins/.
 
 INSTALACJA
@@ -27,9 +27,15 @@ a serwer odpowiada im jak na nieznaną komendę.
 
 STRUKTURY (51)
 Zwykłe, podziemne, oceaniczne, w Netherze i w Endzie. Anteny
-(ok. 175 kratek, przywrócone w 1.9.0) mają 8 wariantów: kratownica, kratownica
-malowana, maszt z odciągami, wieża telewizyjna, stacja satelitarna,
-maszt GSM z panelami, nadajnik FM z dipolami, wieża radiolinii z czaszami.
+(do ok. 175 kratek, przywrócone w 1.9.0) mają 12 wariantów: kratownica,
+kratownica malowana, maszt z odciągami, wieża telewizyjna, stacja satelitarna,
+maszt GSM z panelami, nadajnik FM z dipolami, wieża radiolinii z czaszami,
+a od 1.11.0 także warianty z serwerami i kablami: centrum danych (hala z rzędami
+szaf serwerowych, agregaty na dachu, maszt połączony kablem), maszt z serwerownią
+(dwa kontenery z szafami, drabinki kablowe na maszcie), farma kontenerów
+(stosy kontenerów z serwerami wokół masztu, rozwieszone kable) i biurowiec
+z masztami (serwerownia na 5. piętrze, kable po elewacji i dachu).
+Podgląd: anteny-podglad.png (rysuje go tools/render_anteny.py).
 Anteny dają zasięg telefonom (patrz niżej).
 Loot zależy od poziomu struktury: małe – zapasy i żelazny sprzęt (zaklęcia do 15),
 średnie – diamentowy sprzęt (zaklęcia do 30), areny bossów – przedmioty legendarne.
@@ -67,7 +73,7 @@ KONFIGURACJA: plugins/CustomStructures/config.yml
 Nowi bossowie z nowszych wersji dopisują się do istniejącego configu sami.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.10.0-mc1.21.11.jar
-  ./gradlew build               ->  build/libs/CustomStructures-1.10.0-mc1.21.4.jar
+  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.11.0-mc1.21.11.jar
+  ./gradlew build               ->  build/libs/CustomStructures-1.11.0-mc1.21.4.jar
   Datapack generuje skrypt: python3 tools/generate_datapack.py
   (ilość łupów: DROP, odstępy między strukturami: DENSITY, siła lootu: TIER).

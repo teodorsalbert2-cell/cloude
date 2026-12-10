@@ -50,14 +50,22 @@ COLORS = [
     ("gravel", (130, 124, 122)), ("bricks", (150, 90, 75)), ("white_terracotta", (210, 178, 161)),
     ("sea_lantern", (200, 225, 220)), ("note_block", (110, 70, 50)), ("chest", (160, 115, 50)), ("barrel", (125, 95, 55)),
     ("lantern", (90, 80, 70)), ("lectern", (170, 130, 80)), ("spruce", (110, 80, 50)), ("comparator", (165, 160, 160)),
-    ("repeater", (165, 160, 160)), ("daylight", (160, 140, 110)), ("lever", (120, 110, 100)), ("button", (130, 130, 130)),
+    ("repeater", (165, 160, 160)), ("observer", (70, 72, 74)), ("dropper", (95, 98, 100)),
+    ("iron_trapdoor", (200, 200, 200)), ("blast_furnace", (90, 90, 95)), ("quartz", (236, 230, 223)), ("daylight", (160, 140, 110)), ("lever", (120, 110, 100)), ("button", (130, 130, 130)),
 ]
 
-THIN = ("iron_bars", "chain", "ladder", "glass_pane", "end_rod", "lightning_rod", "lever", "button", "repeater",
+THIN = ("iron_trapdoor", "iron_bars", "chain", "ladder", "glass_pane", "end_rod", "lightning_rod", "lever", "button", "repeater",
         "comparator", "lantern")
 
 
+DYES = {"white": (209, 178, 161), "orange": (161, 83, 37), "red": (143, 61, 46), "blue": (74, 59, 91),
+        "cyan": (86, 91, 91), "lime": (103, 117, 52), "light_gray": (135, 106, 97), "brown": (77, 51, 35),
+        "green": (76, 83, 42), "gray": (57, 42, 35)}
+
+
 def color(name):
+    if name.endswith("_terracotta"):
+        return DYES.get(name[:-len("_terracotta")], (152, 94, 67))
     for k, c in COLORS:
         if k in name:
             return c
@@ -68,7 +76,7 @@ def shade(c, f):
     return tuple(max(0, min(255, int(v * f))) for v in c)
 
 
-def render(path, s=5):
+def render(path, s=5, cut=None):
     nbt = read_nbt(path)
     W, H, D = nbt['size']
     pal = [p['Name'].split(':')[1] for p in nbt['palette']]
@@ -78,6 +86,8 @@ def render(path, s=5):
         if n in ('air', 'cave_air', 'structure_void', 'jigsaw'):
             continue
         x, y, z = b['pos']
+        if cut and cut(x, y, z):
+            continue
         blocks.append((x, y, z, n))
     blocks.sort(key=lambda b: (b[0] + b[2], b[1], b[0]))
     cw, ch = s * 0.866, s * 0.5
@@ -105,29 +115,47 @@ def render(path, s=5):
         dr.polygon(right, fill=shade(c, 0.78))
         dr.polygon(left, fill=shade(c, 0.62))
         dr.polygon(top, fill=c)
+    box = img.getbbox()
+    if box:
+        img = img.crop((max(0, box[0] - 4), max(0, box[1] - 4), min(img.width, box[2] + 4), min(img.height, box[3] + 4)))
     return img, (W, H, D)
 
 
-def main(folder, out):
-    order = [("kratownica", "Kratownica"), ("kratownica_malowana", "Kratownica malowana"), ("odciagi", "Maszt z odciągami"),
-             ("telewizyjna", "Wieża telewizyjna"), ("satelitarna", "Stacja satelitarna"), ("gsm", "Maszt GSM"),
-             ("nadajnik_fm", "Nadajnik FM"), ("radiolinia", "Wieża radiolinii")]
-    imgs = [(render(os.path.join(folder, f + ".nbt")), label) for f, label in order]
+ORDER = [("kratownica", "Kratownica"), ("kratownica_malowana", "Kratownica malowana"), ("odciagi", "Maszt z odciągami"),
+         ("telewizyjna", "Wieża telewizyjna"), ("satelitarna", "Stacja satelitarna"), ("gsm", "Maszt GSM"),
+         ("nadajnik_fm", "Nadajnik FM"), ("radiolinia", "Wieża radiolinii"), ("centrum_danych", "Centrum danych"),
+         ("maszt_serwerownia", "Maszt z serwerownią"), ("kontenery", "Farma kontenerów"), ("biurowiec", "Biurowiec z masztami")]
+
+# przekroje: bez dachu i bez ścian od strony widza, żeby było widać serwery
+CUTS = [("centrum_danych", "Centrum danych – serwerownia", lambda x, y, z: (y >= 6 and 3 <= x <= 25 and 3 <= z <= 17)
+         or (y >= 1 and 3 <= x <= 25 and z == 17) or (y >= 1 and x == 25 and 3 <= z <= 17) or x >= 26 or y >= 10),
+        ("maszt_serwerownia", "Maszt z serwerownią – kontenery", lambda x, y, z: y >= 6 or (y >= 1 and z == 23)),
+        ("biurowiec", "Biurowiec – serwerownia na 5. piętrze", lambda x, y, z: y >= 25 or (y >= 21 and (z == 17 or x == 17))),
+        ("kontenery", "Farma kontenerów – szafy w kontenerach", lambda x, y, z: (x, y, z) and (z in (4, 9, 16, 21) and y >= 1 and y <= 11) or y >= 13)]
+
+
+def fonts():
     try:
-        font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 22)
-        small = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 17)
-        title = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
+        b = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+        return (ImageFont.truetype(b, 22), ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 17),
+                ImageFont.truetype(b, 34))
     except OSError:
-        font = small = title = ImageFont.load_default()
-    pad, top_h, lab_h = 30, 80, 70
-    maxh = max(i[0][0].height for i in imgs)
-    col = [max(i[0][0].width, 270) for i in imgs]
-    total_w = sum(col) + pad * (len(imgs) + 1)
+        f = ImageFont.load_default()
+        return f, f, f
+
+
+def pasek(imgs, tytul, pad=30, top_h=80, lab_h=70, min_w=0):
+    font, small, title = fonts()
+    maxh = max(i[0].height for i, _ in imgs)
+    tmp = ImageDraw.Draw(Image.new('RGB', (1, 1)))
+    col = [max(i[0].width, 270, int(tmp.textlength(label, font=font)) + 20) for i, label in imgs]
+    total_w = max(sum(col) + pad * (len(imgs) + 1), min_w)
+    pad = (total_w - sum(col)) // (len(imgs) + 1)
     canvas = Image.new('RGB', (total_w, maxh + top_h + lab_h + pad), (135, 185, 235))
     d = ImageDraw.Draw(canvas)
     ground_y = top_h + maxh
     d.rectangle([0, ground_y - 10, total_w, canvas.height], fill=(105, 160, 75))
-    d.text((pad, 20), "Anteny – 8 wariantów (CustomStructures)", font=title, fill=(20, 30, 50))
+    d.text((pad, 20), tytul, font=title, fill=(20, 30, 50))
     x = pad
     for ((img, (W, H, D)), label), cw_ in zip(imgs, col):
         canvas.paste(img, (x + (cw_ - img.width) // 2, ground_y - img.height), img)
@@ -135,8 +163,23 @@ def main(folder, out):
             tw = d.textlength(txt, font=fnt)
             d.text((x + (cw_ - tw) / 2, ground_y + fy), txt, font=fnt, fill=fill)
         x += cw_ + pad
-    canvas.save(out)
-    print(out, canvas.size)
+    return canvas
+
+
+def main(folder, out):
+    imgs = [(render(os.path.join(folder, f + ".nbt")), label) for f, label in ORDER]
+    cut_imgs = [(render(os.path.join(folder, f + ".nbt"), s=9, cut=c), label) for f, label, c in CUTS]
+    spec = [(imgs[:6], "Anteny – 12 wariantów (CustomStructures)"), (imgs[6:], "Anteny c.d. – 4 nowe z serwerami i kablami"),
+            (cut_imgs, "Serwery i kable w środku (przekroje)")]
+    W = max(pasek(i, t).width for i, t in spec)
+    paski = [pasek(i, t, min_w=W) for i, t in spec]
+    out_img = Image.new('RGB', (W, sum(p.height for p in paski)))
+    y = 0
+    for p in paski:
+        out_img.paste(p, (0, y))
+        y += p.height
+    out_img.save(out)
+    print(out, out_img.size)
 
 
 if __name__ == "__main__":
