@@ -104,10 +104,10 @@ ochrona:
 telefon:
   # true = telefon (PPM: menu z kontaktami) i komputer (blok) działają, /sms i /wiadomosci
   wlaczony: true
-  # telefon ma zasięg do tylu kratek od Anteny Nadawczej (0 = zasięg wszędzie)
+  # telefon ma zasięg do tylu kratek od Anten (0 = zasięg wszędzie)
   # anteny są zapamiętywane, gdy wczyta się chunk, w którym stoją (telefon.yml)
   zasieg-anteny: 600
-  # szansa, że w skrzyni Anteny Nadawczej będzie telefon / komputer (0.0–1.0)
+  # szansa, że w skrzyni Anten będzie telefon / komputer (0.0–1.0)
   szansa-telefonu-w-antenie: 0.4
   szansa-komputera-w-antenie: 0.1
 
@@ -163,7 +163,7 @@ nazwy-struktur:
   maly_port: "Mały Port"
   spalona_straznica: "Spalona Strażnica"
   ametystowa_grota: "Ametystowa Grota"
-  antena_nadawcza: "Antena Nadawcza"
+  antena_nadawcza: "Anteny"
 
 # --- Wiadomości ---------------------------------------------------------
 wiadomosci:

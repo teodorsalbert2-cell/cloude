@@ -27,6 +27,10 @@ public final class CustomStructuresPlugin extends JavaPlugin {
         // dopisz do istniejącego config.yml nowe klucze z nowszej wersji pluginu
         getConfig().options().copyDefaults(true);
         addMissingBosses();
+        // 1.10.0: struktura antena_nadawcza nazywa się teraz „Anteny”
+        if ("Antena Nadawcza".equals(getConfig().getString("nazwy-struktur.antena_nadawcza"))) {
+            getConfig().set("nazwy-struktur.antena_nadawcza", "Anteny");
+        }
         saveConfig();
         messages.load(getConfig());
 

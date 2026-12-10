@@ -1,9 +1,9 @@
-CustomStructures 1.9.0 – plugin na Paper/Purpur (Java 21)
+CustomStructures 1.10.0 – plugin na Paper/Purpur (Java 21)
 ==========================================================
 
 KTÓRY JAR?
-  CustomStructures-1.9.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
-  CustomStructures-1.9.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
+  CustomStructures-1.10.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
+  CustomStructures-1.10.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
   Wgraj tylko jeden z nich i usuń starsze wersje CustomStructures z plugins/.
 
 INSTALACJA
@@ -26,8 +26,8 @@ Gracze bez uprawnienia nie widzą tych komend w podpowiedziach,
 a serwer odpowiada im jak na nieznaną komendę.
 
 STRUKTURY (51)
-Zwykłe, podziemne, oceaniczne, w Netherze i w Endzie. Antena Nadawcza
-(ok. 175 kratek, przywrócona w 1.9.0) ma 8 wariantów: kratownica, kratownica
+Zwykłe, podziemne, oceaniczne, w Netherze i w Endzie. Anteny
+(ok. 175 kratek, przywrócone w 1.9.0) mają 8 wariantów: kratownica, kratownica
 malowana, maszt z odciągami, wieża telewizyjna, stacja satelitarna,
 maszt GSM z panelami, nadajnik FM z dipolami, wieża radiolinii z czaszami.
 Anteny dają zasięg telefonom (patrz niżej).
@@ -45,7 +45,7 @@ Umiejętności: fala uderzeniowa, przywoływanie sług, szał poniżej 50% HP
 TELEFON I KOMPUTER (nowe w 1.9.0)
   Telefon (zegar z nazwą „Telefon”) – PPM otwiera menu: głowy graczy online,
     kliknij głowę i napisz wiadomość na czacie (albo „anuluj”).
-    Działa tylko w zasięgu Anteny Nadawczej: zasięg ▮▮▮▮ zależy od odległości
+    Działa tylko w zasięgu Anten: zasięg ▮▮▮▮ zależy od odległości
     do masztu (telefon.zasieg-anteny, domyślnie 600 kratek; 0 = zasięg wszędzie).
     Anteny są zapamiętywane, gdy wczyta się chunk, w którym stoją.
   Komputer (crafter z nazwą „Komputer”) – postaw i kliknij PPM (ze skradaniem
@@ -58,7 +58,7 @@ TELEFON I KOMPUTER (nowe w 1.9.0)
   Crafting:
     Telefon:  _ P _ / Ż S Ż / Ż R Ż   (P piorunochron, S szyba, Ż sztabka żelaza, R redstone)
     Komputer: S S S / Ż B Ż / Ż K Ż   (B blok redstone, K komparator)
-  Telefon (40%) i komputer (10%) mogą też wypaść ze skrzyń Anteny Nadawczej.
+  Telefon (40%) i komputer (10%) mogą też wypaść ze skrzyń Anten.
   Ustawienia: sekcja telefon w config.yml; wiadomości i anteny: telefon.yml.
 
 KONFIGURACJA: plugins/CustomStructures/config.yml
@@ -67,7 +67,7 @@ KONFIGURACJA: plugins/CustomStructures/config.yml
 Nowi bossowie z nowszych wersji dopisują się do istniejącego configu sami.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.9.0-mc1.21.11.jar
-  ./gradlew build               ->  build/libs/CustomStructures-1.9.0-mc1.21.4.jar
+  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.10.0-mc1.21.11.jar
+  ./gradlew build               ->  build/libs/CustomStructures-1.10.0-mc1.21.4.jar
   Datapack generuje skrypt: python3 tools/generate_datapack.py
   (ilość łupów: DROP, odstępy między strukturami: DENSITY, siła lootu: TIER).

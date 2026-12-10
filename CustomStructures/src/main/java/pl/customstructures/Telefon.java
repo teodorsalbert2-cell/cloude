@@ -67,7 +67,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Telefon (przedmiot) i komputer (blok): wiadomości między graczami.
- * Telefon działa tylko w zasięgu Anteny Nadawczej, komputer działa wszędzie (internet po kablu)
+ * Telefon działa tylko w zasięgu Anten, komputer działa wszędzie (internet po kablu)
  * i może pisać także do graczy offline – wiadomość czeka w ich skrzynce.
  */
 public final class Telefon implements Listener {
@@ -133,7 +133,7 @@ public final class Telefon implements Listener {
 
     public ItemStack telefon() {
         return przedmiot(TELEFON, "telefon", "Telefon", NamedTextColor.AQUA,
-                "Kliknij PPM, aby pisać do innych graczy.", "Działa w zasięgu Anteny Nadawczej.");
+                "Kliknij PPM, aby pisać do innych graczy.", "Działa w zasięgu Anten.");
     }
 
     public ItemStack komputer() {
@@ -348,7 +348,7 @@ public final class Telefon implements Listener {
         } else {
             m.inv.setItem(49, ikona(kreski > 0 ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE,
                     "Zasięg: " + Anteny.pasek(kreski), kreski > 0 ? NamedTextColor.GREEN : NamedTextColor.RED,
-                    kreski > 0 ? "Im bliżej Anteny Nadawczej, tym lepiej." : "Brak zasięgu – podejdź bliżej Anteny Nadawczej."));
+                    kreski > 0 ? "Im bliżej Anten, tym lepiej." : "Brak zasięgu – podejdź bliżej Anten."));
         }
         m.inv.setItem(53, ikona(Material.BARRIER, "Zamknij", NamedTextColor.RED));
         if (m.kontakty.isEmpty()) {
@@ -403,7 +403,7 @@ public final class Telefon implements Listener {
             OfflinePlayer cel = m.kontakty.get(slot);
             if (!m.komputer && plugin.anteny().kreski(p.getLocation()) == 0) {
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.6f);
-                info(p, "<red>Brak zasięgu.</red> <gray>Podejdź bliżej Anteny Nadawczej albo użyj komputera.</gray>");
+                info(p, "<red>Brak zasięgu.</red> <gray>Podejdź bliżej Anten albo użyj komputera.</gray>");
                 return;
             }
             p.closeInventory();

@@ -1962,7 +1962,7 @@ def antena_nadawcza():
     }
 
 
-NEW_ANTENA = [("antena_nadawcza", "Antena Nadawcza", antena_nadawcza,
+NEW_ANTENA = [("antena_nadawcza", "Anteny", antena_nadawcza,
                ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna", "minecraft:desert",
                 "minecraft:forest", "minecraft:birch_forest", "minecraft:taiga", "minecraft:snowy_plains", "minecraft:flower_forest"],
                -1, "beard_thin", 16, 6, 71625361)]

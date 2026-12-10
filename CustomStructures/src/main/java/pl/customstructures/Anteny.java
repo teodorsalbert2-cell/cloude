@@ -53,7 +53,7 @@ public final class Anteny implements Listener {
             int x = (int) Math.floor(b.getCenterX());
             int z = (int) Math.floor(b.getCenterZ());
             if (plugin.poczta().dodajAntene(c.getWorld().getUID(), x, z)) {
-                plugin.getLogger().info("Wykryto antenę nadawczą (" + c.getWorld().getName() + ") – telefony mają tam zasięg.");
+                plugin.getLogger().info("Wykryto Anteny (" + c.getWorld().getName() + ") – telefony mają tam zasięg.");
             }
         }
     }
