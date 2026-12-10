@@ -47,11 +47,19 @@ public final class PanelServer implements ClientModInitializer {
 
    public void onInitializeClient() {
       try {
-         server = new ServerSocket(25599, 50, InetAddress.getLoopbackAddress());
+         // sieć lokalna (inne komputery) albo tylko ten komputer - zob. PanelLan
+         server = PanelLan.enabled() ? new ServerSocket(25599, 50) : new ServerSocket(25599, 50, InetAddress.getLoopbackAddress());
          Thread var1 = new Thread(() -> {
             while (!server.isClosed()) {
                try {
                   Socket var0 = server.accept();
+                  if (!PanelLan.allowed(var0)) { // spoza sieci lokalnej - odrzuć
+                     try {
+                        var0.close();
+                     } catch (IOException ignored) {
+                     }
+                     continue;
+                  }
                   POOL.execute(() -> serve(var0));
                } catch (IOException var1x) {
                   if (!server.isClosed()) {
@@ -62,7 +70,7 @@ public final class PanelServer implements ClientModInitializer {
          }, "TBoty-Panel-Accept");
          var1.setDaemon(true);
          var1.start();
-         Proxies.LOG.info("Panel botów: http://localhost:{}", 25599);
+         Proxies.LOG.info("Panel botów: http://localhost:{} {}", 25599, PanelLan.urls());
       } catch (Throwable var2) {
          Proxies.LOG.error("Nie mogę uruchomić panelu na porcie {}: {}", 25599, var2.toString());
       }
@@ -186,7 +194,7 @@ public final class PanelServer implements ClientModInitializer {
    private static void handle(PanelServer.Req var0, PanelServer.Res var1) throws IOException {
       try {
          String var2 = var0.header("Host");
-         if (var2 == null || !var2.equals("localhost:25599") && !var2.equals("127.0.0.1:25599")) {
+         if (!PanelLan.hostOk(var2)) {
             var1.send(403, "text/plain", "forbidden");
             return;
          }
@@ -209,6 +217,11 @@ public final class PanelServer implements ClientModInitializer {
 
          if (var4.equals("GET") && var3.equals("/api/proxies")) {
             var1.send(200, "application/json; charset=utf-8", proxyState());
+            return;
+         }
+
+         if (var4.equals("GET") && var3.equals("/api/lan")) {
+            var1.send(200, "application/json; charset=utf-8", PanelLan.json());
             return;
          }
 

@@ -283,7 +283,7 @@ public final class PanelGui {
          html = html.replace("for(const x of['bots','proxy'])", "for(const x of['bots','gui','proxy'])");
          html = html.replace("if(t==='proxy')loadP()}", "if(t==='proxy')loadP();if(t==='gui')loadG()}");
          html = html.replace("<section id=\"proxy\" class=\"tab\">", SECTION + "<section id=\"proxy\" class=\"tab\">");
-         html = html.replace("</script></body></html>", SCRIPT + "</script></body></html>");
+         html = html.replace("</script></body></html>", SCRIPT + LAN + "</script></body></html>");
       } catch (Throwable ignored) {
       }
       return html;
@@ -318,6 +318,13 @@ public final class PanelGui {
 </div>
 <div class="dim" id="gHint">LPM - klik · PPM - połowa / jeden · Shift+klik - szybkie przenoszenie · środkowy - kopia (kreatyw) · dwuklik - zbierz wszystkie · najedź na slot i: 1-9 zamiana z paskiem, F druga ręka, Q wyrzuć (Ctrl+Q stack) · klik poza slotami wyrzuca trzymany przedmiot</div>
 </section>
+""";
+
+   /** W nagłówku panelu: adres do wpisania na innym komputerze w tej samej sieci. */
+   private static final String LAN = """
+(async()=>{try{const j=await(await fetch('/api/lan')).json();if(!j.lan||!j.urls.length)return;const h=document.querySelector('header');const nav=h.querySelector('nav');
+ const sp=document.createElement('span');sp.className='pill';sp.title='Wpisz ten adres w przeglądarce na innym komputerze w tej samej sieci (Wi-Fi / LAN)';
+ sp.innerHTML='z innego komputera: <b>'+j.urls.map(esc).join('</b> / <b>')+'</b>';h.insertBefore(sp,nav)}catch(e){}})();
 """;
 
    private static final String SCRIPT = """
