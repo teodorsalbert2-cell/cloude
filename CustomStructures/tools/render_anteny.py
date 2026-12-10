@@ -83,7 +83,8 @@ def render(path, s=5, cut=None):
     blocks = []
     for b in nbt['blocks']:
         n = pal[b['state']]
-        if n in ('air', 'cave_air', 'structure_void', 'jigsaw'):
+        # petrified_oak_slab = znacznik losowej skrzynki (w grze skrzynka albo powietrze)
+        if n in ('air', 'cave_air', 'structure_void', 'jigsaw', 'petrified_oak_slab'):
             continue
         x, y, z = b['pos']
         if cut and cut(x, y, z):
@@ -169,7 +170,7 @@ def pasek(imgs, tytul, pad=30, top_h=80, lab_h=70, min_w=0):
 def main(folder, out):
     imgs = [(render(os.path.join(folder, f + ".nbt")), label) for f, label in ORDER]
     cut_imgs = [(render(os.path.join(folder, f + ".nbt"), s=9, cut=c), label) for f, label, c in CUTS]
-    spec = [(imgs[:6], "Anteny – 12 wariantów (CustomStructures)"), (imgs[6:], "Anteny c.d. – 4 nowe z serwerami i kablami"),
+    spec = [(imgs[:6], "Anteny – 12 wariantów (Internet)"), (imgs[6:], "Anteny c.d. – 4 nowe z serwerami i kablami"),
             (cut_imgs, "Serwery i kable w środku (przekroje)")]
     W = max(pasek(i, t).width for i, t in spec)
     paski = [pasek(i, t, min_w=W) for i, t in spec]

@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "pl.customstructures"
-version = "1.12.0"
+version = "1.13.0"
 
 repositories {
     mavenCentral()
@@ -18,7 +18,7 @@ dependencies {
 }
 
 tasks.jar {
-    archiveFileName.set("CustomStructures-${project.version}-mc$mc.jar")
+    archiveFileName.set("Internet-${project.version}-mc$mc.jar")
 }
 
 java {
@@ -41,12 +41,12 @@ tasks.processResources {
 }
 
 // Datapack w src/main/resources/custom_structures zostanie wbudowany w jar.
-// Bez niego plugin wczyta datapack z plugins/CustomStructures/ (folder albo zip).
+// Bez niego plugin wczyta datapack z plugins/Internet/ (folder albo zip).
 val checkDatapack by tasks.registering {
     val mcmeta = layout.projectDirectory.file("src/main/resources/custom_structures/pack.mcmeta")
     doLast {
         if (!mcmeta.asFile.exists()) {
-            logger.warn("UWAGA: brak wbudowanego datapacka (${mcmeta.asFile}). Jar wczyta go z plugins/CustomStructures/.")
+            logger.warn("UWAGA: brak wbudowanego datapacka (${mcmeta.asFile}). Jar wczyta go z plugins/Internet/.")
         }
     }
 }

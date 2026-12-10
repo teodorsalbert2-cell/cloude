@@ -7,7 +7,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/centrum_danych",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -16,7 +16,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/maszt_serwerownia",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -25,7 +25,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/kontenery",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -34,7 +34,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/biurowiec",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -43,7 +43,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/kratownica",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -52,7 +52,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/kratownica_malowana",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -61,7 +61,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/odciagi",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -70,7 +70,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/telewizyjna",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -79,7 +79,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/satelitarna",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -88,7 +88,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/gsm",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -97,7 +97,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/nadajnik_fm",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     },
     {
@@ -106,7 +106,7 @@
         "element_type": "minecraft:single_pool_element",
         "location": "cs:antena_nadawcza/radiolinia",
         "projection": "rigid",
-        "processors": "minecraft:empty"
+        "processors": "cs:antena_skrzynki"
       }
     }
   ]

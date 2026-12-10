@@ -55,9 +55,9 @@ public final class Bloki implements Listener {
     public Bloki(CustomStructuresPlugin plugin) {
         this.plugin = plugin;
         // "komputery" – ten sam klucz co w 1.9–1.11, więc stare komputery dalej działają
-        klucze.put(KOMPUTER, new NamespacedKey(plugin, "komputery"));
-        klucze.put(SERWER, new NamespacedKey(plugin, "serwery"));
-        klucze.put(KABEL, new NamespacedKey(plugin, "kable"));
+        klucze.put(KOMPUTER, new NamespacedKey(CustomStructuresPlugin.NS_KLUCZY, "komputery"));
+        klucze.put(SERWER, new NamespacedKey(CustomStructuresPlugin.NS_KLUCZY, "serwery"));
+        klucze.put(KABEL, new NamespacedKey(CustomStructuresPlugin.NS_KLUCZY, "kable"));
         for (String t : TYPY) pozycje.put(t, new HashMap<>());
     }
 

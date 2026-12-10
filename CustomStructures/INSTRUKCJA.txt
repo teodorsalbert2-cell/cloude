@@ -1,18 +1,21 @@
-CustomStructures 1.12.0 – plugin na Paper/Purpur (Java 21)
+Internet 1.13.0 – plugin na Paper/Purpur (Java 21), dawniej CustomStructures
 ==========================================================
 
 KTÓRY JAR?
-  CustomStructures-1.12.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
-  CustomStructures-1.12.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
-  Wgraj tylko jeden z nich i usuń starsze wersje CustomStructures z plugins/.
+  Internet-1.13.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
+  Internet-1.13.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
+  Wgraj tylko jeden z nich i usuń z plugins/ starsze jary – także CustomStructures-*.jar
+  (od 1.13.0 plugin nazywa się Internet; gdyby stary jar został, Internet go wyłączy).
+  Ustawienia i wiadomości z plugins/CustomStructures/ zostaną przy pierwszym starcie
+  skopiowane do plugins/Internet/. Komputery, serwery, kable i telefony z gry działają dalej.
 
 INSTALACJA
 1. Wgraj wybrany jar do folderu plugins/ (panel: Menedżer plików albo SFTP).
 2. Zrestartuj serwer (pełny restart, nie /reload).
    Datapack z 51 strukturami jest w jarze – nic więcej nie trzeba wgrywać.
    W logu powinno być:
-     [CustomStructures] Zarejestrowano datapack wbudowany w jar.
-     [CustomStructures] Wczytano 51 struktur z datapacka: ...
+     [Internet] Zarejestrowano datapack wbudowany w jar.
+     [Internet] Wczytano 51 struktur z datapacka: ...
 NIE wgrywaj datapacka do world/datapacks. Struktury pojawiają się tylko
 w NOWYCH (jeszcze niewygenerowanych) chunkach.
 
@@ -36,6 +39,12 @@ szaf serwerowych, agregaty na dachu, maszt połączony kablem), maszt z serwerow
 (stosy kontenerów z serwerami wokół masztu, rozwieszone kable) i biurowiec
 z masztami (serwerownia na 5. piętrze, kable po elewacji i dachu).
 Podgląd: anteny-podglad.png (rysuje go tools/render_anteny.py).
+Losowe skrzynki (od 1.13.0): w każdej Antenie stoi kilka dodatkowych skrzyń
+(średnio 2–5) w losowych miejscach – na ziemi, piętrach, dachach i platformach
+masztów; każda wygenerowana Antena ma je gdzie indziej. W środku elektronika
+i rzeczy do łączności: redstone, przekaźniki, komparatory, obserwatory, lampy,
+miedź, szyby, piorunochrony, lunety, zegary, papier, książki, ciastka…
+oraz od pluginu: kable (60%), telefon (15%), serwer (5%), komputer (5%).
 Anteny dają zasięg telefonom (patrz niżej).
 Loot zależy od poziomu struktury: małe – zapasy i żelazny sprzęt (zaklęcia do 15),
 średnie – diamentowy sprzęt (zaklęcia do 30), areny bossów – przedmioty legendarne.
@@ -85,13 +94,13 @@ KABLE I SERWERY (nowe w 1.12.0)
     ze skrzyń Anten.
   Ustawienia: sekcja telefon w config.yml; wiadomości i anteny: telefon.yml.
 
-KONFIGURACJA: plugins/CustomStructures/config.yml
+KONFIGURACJA: plugins/Internet/config.yml
   boss-bary (wlaczone, promien), ogloszenia.wlaczone, bossowie, umiejetnosci-bossow,
   szukanie (promien-chunkow, limit-wynikow), telefon, nazwy-struktur, wiadomosci.
 Nowi bossowie z nowszych wersji dopisują się do istniejącego configu sami.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.12.0-mc1.21.11.jar
-  ./gradlew build               ->  build/libs/CustomStructures-1.12.0-mc1.21.4.jar
+  ./gradlew build -Pmc=1.21.11  ->  build/libs/Internet-1.13.0-mc1.21.11.jar
+  ./gradlew build               ->  build/libs/Internet-1.13.0-mc1.21.4.jar
   Datapack generuje skrypt: python3 tools/generate_datapack.py
   (ilość łupów: DROP, odstępy między strukturami: DENSITY, siła lootu: TIER).

@@ -2195,7 +2195,50 @@ def _antena_biurowiec():
     return t
 
 
+# --- losowe skrzynki: znaczniki zamieniane przez procesor w skrzynki (35%) albo w powietrze
+ZNACZNIK = "petrified_oak_slab[type=bottom,waterlogged=false]"
+SZANSA_SKRZYNKI = 0.35
+
+
+def _losowe_skrzynki(t, n=14, seed=0):
+    """Wstawia n znaczników w losowych miejscach na podłogach, dachach i platformach (min. 4 kratki od siebie)."""
+    rng = random.Random(seed)
+    kandydaci = []
+    for (x, y, z), (state, nbt) in t.blocks.items():
+        if nbt is not None or not _is_full(_name(state)):
+            continue
+        if t.get(x, y + 1, z) not in (None, "air") or t.get(x, y + 2, z) not in (None, "air"):
+            continue
+        # podłoga, nie pojedynczy słupek: co najmniej 3 pełne bloki obok na tym samym poziomie
+        obok = sum(_is_full(_name(t.get(x + dx, y, z + dz))) for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+        if obok < 3:
+            continue
+        # nie zastawiaj drzwi, drabin ani innych skrzyń
+        sasiedzi = [_name(t.get(x + dx, y + 1, z + dz)) or "" for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1))]
+        if any(k in n_ for n_ in sasiedzi for k in ("door", "ladder", "chest", "barrel")):
+            continue
+        kandydaci.append((x, y + 1, z))
+    kandydaci.sort()
+    rng.shuffle(kandydaci)
+    wybrane = []
+    for c in kandydaci:
+        if all(abs(c[0] - w[0]) + abs(c[1] - w[1]) + abs(c[2] - w[2]) >= 4 for w in wybrane):
+            wybrane.append(c)
+            if len(wybrane) >= n:
+                break
+    for x, y, z in wybrane:
+        t.set(x, y, z, ZNACZNIK)
+    return len(wybrane)
+
+
 def antena_nadawcza():
+    warianty = _antena_warianty()
+    for i, (nazwa, t) in enumerate(sorted(warianty.items())):
+        _losowe_skrzynki(t, seed=71625361 + i)
+    return warianty
+
+
+def _antena_warianty():
     return {
         "centrum_danych": _antena_centrum_danych(),
         "maszt_serwerownia": _antena_maszt_serwerownia(),
@@ -2570,6 +2613,47 @@ LOOT["antena_nadawcza"] = [entry("redstone_block", 6, (2, 5)), entry("copper_blo
                            entry("diamond", 4, (2, 4)), entry("spyglass", 3), entry("music_disc_5", 1), entry("echo_shard", 2)]
 TIER["antena_nadawcza"] = 2
 
+# struktury z losowymi skrzynkami (znacznik -> skrzynka z lootem albo powietrze)
+PROCESSORS = {"antena_nadawcza": "antena_skrzynki"}
+
+
+def processor_skrzynek(key):
+    znacznik = "minecraft:" + ZNACZNIK.split("[")[0]
+    return {"processors": [{"processor_type": "minecraft:rule", "rules": [
+        {"input_predicate": {"predicate_type": "minecraft:random_block_match", "block": znacznik, "probability": SZANSA_SKRZYNKI},
+         "location_predicate": {"predicate_type": "minecraft:always_true"},
+         "output_state": {"Name": "minecraft:chest", "Properties": {"facing": "north", "type": "single", "waterlogged": "false"}},
+         "block_entity_modifier": {"type": "minecraft:append_loot", "loot_table": f"{NS}:chests/{key}_skrzynka"}},
+        {"input_predicate": {"predicate_type": "minecraft:block_match", "block": znacznik},
+         "location_predicate": {"predicate_type": "minecraft:always_true"},
+         "output_state": {"Name": "minecraft:air"}},
+    ]}]}
+
+
+def antena_skrzynka_loot():
+    """Skrzynka z elektroniką i rzeczami do łączności (losowo w Antenach)."""
+    elektronika = [
+        entry("redstone", 12, (3, 10)), entry("repeater", 7, (1, 3)), entry("comparator", 6, (1, 2)),
+        entry("observer", 6, (1, 2)), entry("redstone_lamp", 5, (1, 3)), entry("redstone_torch", 6, (2, 6)),
+        entry("daylight_detector", 3), entry("lightning_rod", 5, (1, 3)), entry("copper_ingot", 10, (2, 8)),
+        entry("iron_ingot", 7, (1, 4)), entry("glass_pane", 6, (4, 12)), entry("tripwire_hook", 4, (1, 3)),
+        entry("gold_nugget", 5, (2, 8)), entry("black_dye", 4, (1, 4)), entry("clock", 3), entry("spyglass", 2),
+        entry("note_block", 3), entry("target", 2), entry("hopper", 2), entry("piston", 3), entry("sticky_piston", 2),
+        entry("amethyst_shard", 3, (1, 4)), entry("sculk_sensor", 1), entry("calibrated_sculk_sensor", 1),
+    ]
+    biuro = [
+        entry("paper", 8, (2, 8)), entry("book", 4, (1, 2)), entry("writable_book", 3), entry("name_tag", 1),
+        entry("cookie", 6, (2, 6)), entry("bread", 5, (1, 3)), entry("apple", 4, (1, 3)), entry("torch", 5, (2, 8)),
+        entry("lantern", 3), entry("string", 4, (2, 6)), entry("music_disc_13", 1), entry("music_disc_cat", 1),
+    ]
+    return {"type": "minecraft:chest", "pools": [
+        {"rolls": scaled_rolls(3, 6), "entries": elektronika},
+        {"rolls": scaled_rolls(1, 3), "entries": biuro},
+    ], "random_sequence": f"{NS}:chests/antena_nadawcza_skrzynka"}
+
+
+SKRZYNKA_LOOT = {"antena_nadawcza": antena_skrzynka_loot}
+
 # odstępy między strukturami (1.0 = pierwotne; 2.0 = 4x rzadziej niż pierwotnie)
 DENSITY = 2.0
 
@@ -2608,7 +2692,7 @@ def main():
                 "element_type": "minecraft:single_pool_element",
                 "location": f"{NS}:{loc}",
                 "projection": "rigid",
-                "processors": "minecraft:empty",
+                "processors": f"{NS}:{PROCESSORS[key]}" if key in PROCESSORS else "minecraft:empty",
             }})
         if not os.listdir(os.path.join(data, "structure", key)):
             os.rmdir(os.path.join(data, "structure", key))
@@ -2646,6 +2730,9 @@ def main():
             "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt},
         })
         dump(os.path.join(data, "loot_table", "chests", key + ".json"), chest_loot(key))
+        if key in PROCESSORS:
+            dump(os.path.join(data, "worldgen", "processor_list", PROCESSORS[key] + ".json"), processor_skrzynek(key))
+            dump(os.path.join(data, "loot_table", "chests", key + "_skrzynka.json"), SKRZYNKA_LOOT[key]())
         for vname, t in variants.items():
             print(f"{key + ('/' + vname if vname else ''):34s} {name:24s} rozmiar={t.size} bloki={len(t.blocks)} byty={len(t.entities)}")
     dump(os.path.join(data, "loot_table", "archaeology", "wykopalisko.json"), {"type": "minecraft:archaeology", "pools": [{"rolls": 1, "entries": [

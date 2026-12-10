@@ -45,7 +45,7 @@ public final class CustomStructuresBootstrap implements PluginBootstrap {
     public void bootstrap(@NotNull BootstrapContext context) {
         context.getLifecycleManager().registerEventHandler(LifecycleEvents.DATAPACK_DISCOVERY.newHandler(event -> {
             Consumer<DatapackRegistrar.Configurer> configurer = c -> c
-                    .title(Component.text("CustomStructures"))
+                    .title(Component.text("Internet"))
                     .autoEnableOnServerStart(true);
             try {
                 URL embedded = getClass().getResource("/" + PACK_DIR + "/pack.mcmeta");

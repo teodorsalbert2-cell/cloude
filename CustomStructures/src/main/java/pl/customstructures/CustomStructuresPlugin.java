@@ -13,6 +13,9 @@ import java.util.Set;
 public final class CustomStructuresPlugin extends JavaPlugin {
 
     public static final String ADMIN_PERMISSION = "customstructures.admin";
+    /** Przestrzeń nazw kluczy zapisanych w świecie (przedmioty, chunki, receptury) – stała od czasów CustomStructures. */
+    public static final String NS_KLUCZY = "customstructures";
+    private static final String STARA_NAZWA = "CustomStructures";
 
     private final Messages messages = new Messages();
     private StructureLocator locator;
@@ -24,6 +27,8 @@ public final class CustomStructuresPlugin extends JavaPlugin {
 
     @Override
     public void onEnable() {
+        przeniesStareDane();
+        wylaczStaryPlugin();
         saveDefaultConfig();
         // dopisz do istniejącego config.yml nowe klucze z nowszej wersji pluginu
         getConfig().options().copyDefaults(true);
@@ -84,6 +89,32 @@ public final class CustomStructuresPlugin extends JavaPlugin {
         if (poczta != null) {
             poczta.zapisz();
         }
+    }
+
+    /** Plugin nazywał się CustomStructures: przy pierwszym starcie kopiuje plugins/CustomStructures/ do plugins/Internet/. */
+    private void przeniesStareDane() {
+        java.io.File nowy = getDataFolder();
+        java.io.File stary = new java.io.File(nowy.getParentFile(), STARA_NAZWA);
+        if (nowy.exists() || !stary.isDirectory()) return;
+        java.nio.file.Path z = stary.toPath(), doc = nowy.toPath();
+        try (java.util.stream.Stream<java.nio.file.Path> pliki = java.nio.file.Files.walk(z)) {
+            for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) pliki::iterator) {
+                java.nio.file.Path cel = doc.resolve(z.relativize(p).toString());
+                if (java.nio.file.Files.isDirectory(p)) java.nio.file.Files.createDirectories(cel);
+                else java.nio.file.Files.copy(p, cel);
+            }
+            getLogger().info("Przeniesiono ustawienia i wiadomości z plugins/" + STARA_NAZWA + "/ do plugins/" + nowy.getName() + "/.");
+        } catch (java.io.IOException e) {
+            getLogger().warning("Nie udało się skopiować plugins/" + STARA_NAZWA + "/: " + e.getMessage());
+        }
+    }
+
+    /** Stary jar CustomStructures obok nowego Internet: oba rejestrowałyby te same komendy – wyłączamy stary. */
+    private void wylaczStaryPlugin() {
+        org.bukkit.plugin.Plugin stary = getServer().getPluginManager().getPlugin(STARA_NAZWA);
+        if (stary == null) return;
+        getLogger().severe("Na serwerze jest też stary plugin " + STARA_NAZWA + " – usuń jego jar z plugins/ i zrestartuj serwer!");
+        if (stary.isEnabled()) getServer().getPluginManager().disablePlugin(stary);
     }
 
     /** Dopisuje do listy bossów w istniejącym config.yml bossów dodanych w nowszej wersji pluginu. */

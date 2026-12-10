@@ -100,11 +100,11 @@ public final class Telefon implements Listener {
 
     public Telefon(CustomStructuresPlugin plugin) {
         this.plugin = plugin;
-        this.kluczUrzadzenia = new NamespacedKey(plugin, "urzadzenie");
-        this.recTelefon = new NamespacedKey(plugin, "telefon");
-        this.recKomputer = new NamespacedKey(plugin, "komputer");
-        this.recSerwer = new NamespacedKey(plugin, "serwer");
-        this.recKabel = new NamespacedKey(plugin, "kabel");
+        this.kluczUrzadzenia = new NamespacedKey(CustomStructuresPlugin.NS_KLUCZY, "urzadzenie");
+        this.recTelefon = new NamespacedKey(CustomStructuresPlugin.NS_KLUCZY, "telefon");
+        this.recKomputer = new NamespacedKey(CustomStructuresPlugin.NS_KLUCZY, "komputer");
+        this.recSerwer = new NamespacedKey(CustomStructuresPlugin.NS_KLUCZY, "serwer");
+        this.recKabel = new NamespacedKey(CustomStructuresPlugin.NS_KLUCZY, "kabel");
     }
 
     private boolean wlaczony() {
@@ -234,7 +234,16 @@ public final class Telefon implements Listener {
     public void naLoot(LootGenerateEvent e) {
         if (!wlaczony()) return;
         NamespacedKey key = e.getLootTable().getKey();
-        if (!key.getNamespace().equals(plugin.locator().namespace()) || !key.getKey().endsWith("antena_nadawcza")) return;
+        if (!key.getNamespace().equals(plugin.locator().namespace())) return;
+        if (key.getKey().endsWith("antena_nadawcza_skrzynka")) {
+            // losowe skrzynki z elektroniką: częściej kable, rzadziej sprzęt
+            if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-kabli-w-skrzynce", 0.6)) e.getLoot().add(kabel(4 + rnd.nextInt(13)));
+            if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-telefonu-w-skrzynce", 0.15)) e.getLoot().add(telefon());
+            if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-serwera-w-skrzynce", 0.05)) e.getLoot().add(serwer());
+            if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-komputera-w-skrzynce", 0.05)) e.getLoot().add(komputer());
+            return;
+        }
+        if (!key.getKey().endsWith("antena_nadawcza")) return;
         if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-telefonu-w-antenie", 0.4)) e.getLoot().add(telefon());
         if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-komputera-w-antenie", 0.1)) e.getLoot().add(komputer());
         if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-serwera-w-antenie", 0.1)) e.getLoot().add(serwer());

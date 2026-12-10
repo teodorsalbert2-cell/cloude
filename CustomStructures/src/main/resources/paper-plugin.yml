@@ -1,4 +1,4 @@
-name: CustomStructures
+name: Internet
 version: '${version}'
 main: pl.customstructures.CustomStructuresPlugin
 bootstrapper: pl.customstructures.CustomStructuresBootstrap
