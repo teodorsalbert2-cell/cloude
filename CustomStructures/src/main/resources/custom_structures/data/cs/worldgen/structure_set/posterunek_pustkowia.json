@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "cs:posterunek_pustkowia",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 20,
+    "separation": 7,
+    "salt": 71625340
+  }
+}

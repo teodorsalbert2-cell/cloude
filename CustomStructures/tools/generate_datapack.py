@@ -694,6 +694,377 @@ def straznica():
     return t
 
 
+# ----------------------------------------------------------------------------- struktury 16-30
+
+def stary_wiatrak():
+    t = Template(15, 22, 15, 16)
+    c = 7
+    t.disk(c, c, 5, 0, "cobblestone")
+    t.cyl_air(c, c, 3, 1, 12)
+    t.ring(c, c, 4, 1, 12, "stone_bricks")
+    t.ring(c, c, 4, 4, 4, "spruce_planks"); t.ring(c, c, 4, 8, 8, "spruce_planks")
+    t.disk(c, c, 3, 6, "spruce_planks"); t.set(c + 2, 6, c, "air")
+    for y in range(1, 12):
+        t.set(c + 2, y, c, "ladder[facing=west]")
+    t.set(c + 3, 1, c, "stone_bricks")
+    for r, y in ((4, 13), (3, 14), (2, 15), (1, 16)):
+        t.disk(c, c, r, y, "dark_oak_planks")
+    t.set(c, 1, c - 4, "air"); t.set(c, 2, c - 4, "air")
+    t.fill(c, 10, c - 5, c, 10, c - 5, "oak_log[axis=z]")
+    for i in range(1, 7):  # skrzydła
+        for blade, (dx, dy) in enumerate(((i, 0), (-i, 0), (0, i), (0, -i))):
+            t.set(c + dx, 10 + dy, c - 6, "white_wool" if i > 1 else "oak_planks")
+            t.set(c + dx + (1 if dy else 0), 10 + dy + (1 if dx else 0), c - 6, "oak_fence" if i > 1 else "oak_planks")
+    t.fill(c - 2, 1, c + 1, c - 1, 2, c + 2, "hay_block")
+    t.barrel(c + 1, 1, c + 2, "up", "stary_wiatrak")
+    t.chest(c - 2, 7, c, "east", "stary_wiatrak")
+    t.set(c, 7, c, "composter"); t.set(c + 1, 7, c - 2, "smoker[facing=north]")
+    return t
+
+
+def ruiny_zamku():
+    t = Template(27, 14, 27, 17)
+    t.fill(0, 0, 0, 26, 0, 26, "cobblestone")
+    t.walls(2, 1, 2, 24, 7, 24, "stone_bricks")
+    t.fill(3, 1, 3, 23, 10, 23, "air")
+    for x, z in ((2, 2), (24, 2), (2, 24), (24, 24)):
+        t.fill(x - 2, 1, z - 2, x + 2, 11, z + 2, "stone_bricks")
+        t.fill(x - 1, 1, z - 1, x + 1, 10, z + 1, "air")
+        t.walls(x - 2, 12, z - 2, x + 2, 12, z + 2, "stone_brick_wall")
+        t.fill(x - 1, 6, z - 1, x + 1, 6, z + 1, "spruce_planks")
+    t.walls(2, 8, 2, 24, 8, 24, "stone_brick_wall")
+    t.fill(12, 1, 2, 14, 4, 2, "air")
+    t.fill(12, 5, 2, 14, 5, 2, "iron_bars")
+    # donżon
+    t.room(9, 0, 13, 17, 9, 21, "cobblestone", floor="stone_bricks", ceil="spruce_planks")
+    t.fill(13, 1, 13, 13, 2, 13, "air")
+    t.set(13, 1, 20, "red_carpet"); t.set(13, 2, 21, "chiseled_stone_bricks")
+    t.chest(11, 1, 20, "south", "ruiny_zamku")
+    t.chest(15, 1, 20, "south", "ruiny_zamku")
+    t.chest(2, 7, 2, "east", "ruiny_zamku")
+    t.spawner(4, 1, 22, "skeleton")
+    t.spawner(22, 1, 4, "zombie")
+    for x in (5, 9, 17, 21):
+        t.set(x, 1, 6, "cobblestone_wall"); t.set(x, 2, 6, "lantern")
+    t.decay(0.22, keep_below=2, protect={(11, 1, 20), (15, 1, 20), (2, 7, 2), (4, 1, 22), (22, 1, 4)})
+    return t
+
+
+def dom_rybaka():
+    t = Template(11, 10, 13, 18)
+    for x, z in ((2, 2), (8, 2), (2, 8), (8, 8), (2, 11), (8, 11)):
+        t.fill(x, 0, z, x, 2, z, "stripped_oak_log")
+    t.fill(1, 3, 1, 9, 3, 12, "oak_planks")
+    t.room(2, 3, 2, 8, 7, 8, "spruce_planks", floor="oak_planks")
+    for y, i in ((8, 0), (9, 1)):
+        t.fill(1 + i, y, 1, 9 - i, y, 9, "spruce_slab[type=bottom]")
+    t.fill(3, 8, 2, 7, 8, 8, "spruce_planks")
+    t.set(5, 4, 8, "spruce_door[facing=north,half=lower,hinge=left]")
+    t.set(5, 5, 8, "spruce_door[facing=north,half=upper,hinge=left]")
+    t.walls(1, 4, 9, 9, 4, 12, "oak_fence"); t.fill(2, 4, 10, 8, 4, 11, "air"); t.set(5, 4, 9, "air")
+    t.set(3, 4, 3, "barrel[facing=up]"); t.barrel(4, 4, 3, "up", "dom_rybaka")
+    t.chest(7, 4, 3, "south", "dom_rybaka")
+    t.set(7, 4, 6, "white_bed[facing=south,part=foot]")
+    t.set(7, 4, 7, "white_bed[facing=south,part=head]")
+    t.set(3, 6, 2, "glass_pane"); t.set(7, 6, 2, "glass_pane")
+    t.set(2, 5, 12, "lantern"); t.set(2, 4, 12, "oak_fence")
+    t.set(8, 4, 12, "barrel[facing=up]")
+    return t
+
+
+def oaza():
+    t = Template(15, 9, 15, 19)
+    t.fill(0, 0, 0, 14, 0, 14, "sand")
+    t.disk(7, 7, 4, 0, "water")
+    t.disk(7, 7, 2, -0, "water")
+    for x, z in ((2, 2), (12, 3), (3, 12)):
+        t.fill(x, 1, z, x, 5, z, "jungle_log")
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2)):
+            t.set(x + dx, 6 if abs(dx + dz) < 2 else 5, z + dz, "jungle_leaves[persistent=true]")
+        t.set(x, 6, z, "jungle_leaves[persistent=true]")
+    t.fill(10, 1, 10, 13, 3, 13, "air")
+    t.walls(10, 1, 10, 13, 2, 13, "white_wool"); t.fill(10, 3, 10, 13, 3, 13, "yellow_wool")
+    t.fill(11, 1, 10, 11, 2, 10, "air")
+    t.chest(12, 1, 12, "west", "oaza")
+    for p in ((5, 1, 3), (9, 1, 2), (2, 1, 8)):
+        t.set(*p, "cactus"); t.set(p[0], 0, p[2], "sand")
+    t.set(6, 1, 12, "dead_bush")
+    return t
+
+
+def podziemny_grobowiec():
+    t = Template(15, 14, 17, 20)
+    g = 9
+    t.fill(5, g, 0, 9, g, 4, "cut_sandstone")
+    t.fill(6, g + 1, 0, 8, g + 1, 4, "air")
+    for x in (5, 9):
+        t.fill(x, g + 1, 1, x, g + 3, 1, "chiseled_sandstone")
+    t.fill(5, g + 4, 0, 9, g + 4, 2, "smooth_sandstone_slab[type=bottom]")
+    t.fill(6, g + 1, 1, 8, g + 3, 1, "air")
+    # schody w dół
+    for i in range(g):
+        t.fill(6, g - i, 2 + i, 8, g - i + 3, 2 + i, "air")
+        t.fill(6, g - i, 2 + i, 8, g - i, 2 + i, "sandstone_stairs[facing=south]")
+    t.room(1, 0, 9, 13, 6, 16, "cut_sandstone", floor="smooth_sandstone", ceil="cut_sandstone")
+    for x in (3, 11):
+        for z in (11, 14):
+            t.fill(x, 1, z, x, 5, z, "chiseled_sandstone")
+    t.set(7, 1, 15, "orange_terracotta"); t.set(7, 2, 15, "chiseled_red_sandstone")
+    t.chest(6, 1, 15, "north", "podziemny_grobowiec"); t.chest(8, 1, 15, "north", "podziemny_grobowiec")
+    t.spawner(2, 1, 10, "husk"); t.spawner(12, 1, 10, "husk")
+    t.set(7, 5, 12, "lantern[hanging=true]")
+    t.entity(7, 1, 12, {"id": "minecraft:husk", "PersistenceRequired": Byte(1), "CustomName": json.dumps({"text": "Strażnik Grobowca"}),
+                        "attributes": [{"id": "minecraft:max_health", "base": Double(60)}], "Health": Float(60)})
+    return t
+
+
+def grzybowa_chata():
+    t = Template(13, 14, 13, 21)
+    c = 6
+    t.disk(c, c, 5, 0, "mycelium")
+    t.cyl_air(c, c, 2, 1, 6)
+    t.ring(c, c, 3, 1, 6, "mushroom_stem")
+    t.set(c, 1, c - 3, "air"); t.set(c, 2, c - 3, "air")
+    for y, r in ((7, 6), (8, 6), (9, 5), (10, 4), (11, 2)):
+        t.disk(c, c, r, y, "red_mushroom_block")
+    t.disk(c, c, 5, 7, "air"); t.ring(c, c, 6, 7, 7, "red_mushroom_block")
+    t.disk(c, c, 2, 7, "mushroom_stem")
+    for p in ((c - 3, 9, c + 1), (c + 2, 10, c - 2), (c + 4, 8, c + 2), (c - 1, 11, c)):
+        t.set(*p, "white_concrete")
+    t.chest(c + 1, 1, c + 1, "west", "grzybowa_chata")
+    t.set(c - 1, 1, c + 1, "brown_mushroom"); t.set(c - 1, 1, c - 1, "crafting_table")
+    t.set(c, 5, c, "shroomlight")
+    t.entity(c - 4, 1, c, {"id": "minecraft:mooshroom", "PersistenceRequired": Byte(1)})
+    return t
+
+
+def obserwatorium():
+    t = Template(15, 18, 15, 22)
+    c = 7
+    t.fill(0, 0, 0, 14, 0, 14, "polished_andesite")
+    t.room(2, 0, 2, 12, 8, 12, "white_terracotta", floor="polished_andesite", ceil="smooth_stone")
+    t.fill(6, 1, 2, 8, 3, 2, "air")
+    for y in range(9, 16):
+        r = int(round(math.sqrt(max(0, 25 - (y - 9) ** 2 * 0.55))))
+        t.ring(c, c, r, y, y, "white_concrete")
+        t.disk(c, c, r - 1, y, "air")
+    t.fill(c, 13, c - 5, c, 15, c - 2, "air")
+    t.fill(c - 1, 9, c - 1, c + 1, 9, c + 1, "copper_block")
+    for i in range(5):
+        t.set(c, 10 + i, c - i, "lightning_rod" if i == 4 else "copper_block")
+    t.fill(4, 1, 11, 6, 1, 11, "bookshelf"); t.fill(8, 1, 11, 10, 1, 11, "bookshelf")
+    t.set(c, 1, 11, "lectern[facing=north]")
+    t.chest(3, 1, 3, "east", "obserwatorium"); t.chest(11, 1, 3, "west", "obserwatorium")
+    t.fill(3, 1, 7, 3, 8, 7, "ladder[facing=east]")
+    t.set(c, 1, c, "cartography_table")
+    t.set(c, 7, c, "lantern[hanging=true]")
+    return t
+
+
+def opuszczona_kuznia():
+    t = Template(13, 8, 11, 23)
+    t.fill(0, 0, 0, 12, 0, 10, "cobblestone")
+    t.fill(1, 1, 1, 11, 4, 9, "air")
+    for x, z in ((1, 1), (11, 1), (1, 9), (11, 9), (6, 1), (6, 9)):
+        t.fill(x, 1, z, x, 4, z, "stripped_spruce_log")
+    t.walls(1, 1, 1, 11, 1, 9, "cobblestone_wall")
+    t.fill(1, 5, 1, 11, 5, 9, "spruce_slab[type=bottom]")
+    t.fill(2, 6, 2, 10, 6, 8, "spruce_slab[type=bottom]")
+    t.room(8, 0, 5, 11, 4, 9, "bricks")
+    t.fill(9, 1, 7, 10, 1, 7, "magma_block")
+    t.fill(9, 2, 6, 10, 3, 8, "air"); t.set(9, 2, 7, "campfire[lit=true]")
+    t.fill(9, 5, 7, 9, 7, 7, "bricks")
+    t.set(4, 1, 4, "anvil[facing=east]"); t.set(4, 1, 6, "chipped_anvil[facing=east]")
+    t.set(2, 1, 8, "grindstone[face=floor,facing=north]"); t.set(3, 1, 8, "smithing_table")
+    t.set(2, 1, 3, "blast_furnace[facing=east]"); t.set(2, 2, 3, "blast_furnace[facing=east]")
+    t.chest(5, 1, 8, "north", "opuszczona_kuznia"); t.barrel(3, 1, 2, "up", "opuszczona_kuznia")
+    t.set(6, 4, 5, "lantern[hanging=true]")
+    return t
+
+
+def kamienny_krag():
+    t = Template(17, 8, 17, 24)
+    c = 8
+    t.disk(c, c, 8, 0, "grass_block")
+    t.disk(c, c, 3, 0, "gravel")
+    for i in range(10):
+        a = i * math.pi * 2 / 10
+        x, z = c + int(round(math.cos(a) * 7)), c + int(round(math.sin(a) * 7))
+        h = 3 + (i % 3)
+        t.fill(x, 1, z, x, h, z, "mossy_cobblestone" if i % 2 else "stone")
+        if i % 2 == 0 and i < 8:
+            a2 = (i + 1) * math.pi * 2 / 10
+            x2, z2 = c + int(round(math.cos(a2) * 7)), c + int(round(math.sin(a2) * 7))
+            t.set((x + x2) // 2, h + 1, (z + z2) // 2, "stone_slab[type=bottom]")
+    t.fill(c - 1, 1, c - 1, c + 1, 1, c + 1, "polished_andesite")
+    t.set(c, 2, c, "chiseled_stone_bricks")
+    t.set(c, 3, c, "soul_lantern")
+    t.chest(c, 1, c - 2, "south", "kamienny_krag")
+    for p in ((c + 4, 1, c + 4), (c - 4, 1, c + 3), (c - 3, 1, c - 4)):
+        t.set(*p, "allium")
+    return t
+
+
+def ogrody_druidow():
+    t = Template(21, 6, 21, 25)
+    t.fill(0, 0, 0, 20, 0, 20, "grass_block")
+    t.fill(0, 1, 0, 20, 3, 20, "air")
+    rng = t.rng
+    # labirynt z żywopłotu
+    walls = set()
+    for x in range(0, 21):
+        for z in range(0, 21):
+            if x % 2 == 0 or z % 2 == 0:
+                walls.add((x, z))
+    cells = [(x, z) for x in range(1, 20, 2) for z in range(1, 20, 2)]
+    seen, stack = {(1, 1)}, [(1, 1)]
+    while stack:
+        x, z = stack[-1]
+        nb = [(x + dx, z + dz) for dx, dz in ((2, 0), (-2, 0), (0, 2), (0, -2)) if (x + dx, z + dz) in cells and (x + dx, z + dz) not in seen]
+        if not nb:
+            stack.pop(); continue
+        nx, nz = rng.choice(nb)
+        walls.discard(((x + nx) // 2, (z + nz) // 2))
+        seen.add((nx, nz)); stack.append((nx, nz))
+    for x, z in walls:
+        t.fill(x, 1, z, x, 3, z, "oak_leaves[persistent=true]")
+    for x, z in ((1, 0), (19, 20)):
+        t.fill(x, 1, z, x, 3, z, "air")
+    t.fill(8, 1, 8, 12, 3, 12, "air")
+    t.fill(8, 0, 8, 12, 0, 12, "moss_block")
+    t.set(10, 1, 10, "flowering_azalea"); t.set(10, 0, 10, "moss_block")
+    t.chest(9, 1, 9, "south", "ogrody_druidow"); t.chest(11, 1, 11, "north", "ogrody_druidow")
+    for p in ((9, 1, 11), (11, 1, 9)):
+        t.set(*p, "lantern")
+    for _ in range(25):
+        x, z = rng.randrange(1, 20), rng.randrange(1, 20)
+        if (x, z) not in walls and t.get(x, 1, z) == "air":
+            t.set(x, 1, z, rng.choice(["poppy", "cornflower", "oxeye_daisy", "azure_bluet"]))
+    return t
+
+
+def kuznia_piglinow():
+    t = Template(19, 14, 19, 26)
+    for x, z in ((2, 2), (16, 2), (2, 16), (16, 16)):
+        t.fill(x - 1, 0, z - 1, x + 1, 3, z + 1, "blackstone")
+    t.fill(0, 4, 0, 18, 4, 18, "polished_blackstone_bricks")
+    t.room(1, 4, 1, 17, 11, 17, "blackstone", floor="polished_blackstone_bricks", ceil="basalt[axis=y]")
+    t.walls(1, 8, 1, 17, 8, 17, "gilded_blackstone")
+    t.fill(8, 5, 1, 10, 7, 1, "air")
+    t.fill(7, 5, 7, 11, 5, 11, "magma_block")
+    t.fill(8, 6, 8, 10, 6, 10, "air"); t.set(9, 6, 9, "anvil[facing=north]")
+    for x in (4, 14):
+        t.fill(x, 5, 14, x, 6, 15, "gold_block")
+    t.set(9, 5, 15, "blast_furnace[facing=north]"); t.set(9, 6, 15, "blast_furnace[facing=north]")
+    t.chest(4, 5, 4, "east", "kuznia_piglinow"); t.chest(14, 5, 4, "west", "kuznia_piglinow"); t.chest(9, 5, 16, "north", "kuznia_piglinow")
+    t.fill(8, 12, 8, 10, 13, 10, "nether_bricks")
+    t.set(9, 11, 9, "air"); t.set(9, 10, 9, "lantern[hanging=true]")
+    for x in (5, 13):
+        t.entity(x, 5, 10, {"id": "minecraft:piglin_brute", "PersistenceRequired": Byte(1)})
+    return t
+
+
+def oltarz_endu():
+    t = Template(15, 16, 15, 27)
+    c = 7
+    t.disk(c, c, 7, 0, "end_stone_bricks")
+    t.disk(c, c, 4, 1, "purpur_block")
+    t.disk(c, c, 3, 2, "purpur_slab[type=bottom]")
+    for i in range(6):
+        a = i * math.pi / 3
+        x, z = c + int(round(math.cos(a) * 6)), c + int(round(math.sin(a) * 6))
+        t.fill(x, 1, z, x, 9, z, "purpur_pillar")
+        t.set(x, 10, z, "end_rod[facing=up]")
+    t.fill(c, 2, c, c, 3, c, "obsidian")
+    t.set(c, 4, c, "end_rod[facing=up]")
+    t.chest(c + 2, 2, c, "west", "oltarz_endu"); t.chest(c - 2, 2, c, "east", "oltarz_endu")
+    t.entity(c, 3, c + 4, {"id": "minecraft:shulker", "PersistenceRequired": Byte(1)})
+    t.entity(c, 3, c - 4, {"id": "minecraft:shulker", "PersistenceRequired": Byte(1)})
+    return t
+
+
+def oboz_mysliwych():
+    t = Template(15, 7, 15, 28)
+    t.fill(0, 0, 0, 14, 0, 14, "podzol")
+    t.set(7, 1, 7, "campfire[lit=true]")
+    for x, z, color in ((2, 2, "brown"), (10, 2, "green"), (2, 10, "brown")):
+        t.fill(x, 1, z, x + 3, 3, z + 3, "air")
+        for y, i in ((1, 0), (2, 0), (3, 1)):
+            for zz in range(z, z + 4):
+                t.set(x + i, y, zz, f"{color}_wool"); t.set(x + 3 - i, y, zz, f"{color}_wool")
+        t.set(x + 1, 1, z, "air"); t.set(x + 1, 2, z, "air")
+        t.set(x + 2, 1, z + 3, "spruce_trapdoor[facing=north,half=bottom]")
+    t.chest(3, 1, 4, "east", "oboz_mysliwych"); t.chest(11, 1, 4, "west", "oboz_mysliwych")
+    t.fill(10, 1, 10, 12, 1, 12, "spruce_log[axis=x]")
+    t.set(11, 2, 11, "smoker[facing=north]")
+    t.set(5, 1, 8, "spruce_fence"); t.set(5, 2, 8, "spruce_fence"); t.set(9, 1, 8, "spruce_fence"); t.set(9, 2, 8, "spruce_fence")
+    t.fill(5, 3, 8, 9, 3, 8, "spruce_slab[type=bottom]")
+    t.entity(7, 1, 10, {"id": "minecraft:wolf", "PersistenceRequired": Byte(1)})
+    return t
+
+
+def pasieka():
+    t = Template(15, 7, 15, 29)
+    t.fill(0, 0, 0, 14, 0, 14, "grass_block")
+    t.walls(0, 1, 0, 14, 1, 14, "oak_fence"); t.set(7, 1, 0, "oak_fence_gate[facing=south]")
+    for x in range(2, 13, 2):
+        for z in (2, 12):
+            t.set(x, 1, z, "beehive[facing=south,honey_level=5]", {"id": "minecraft:beehive", "bees": [
+                {"entity_data": {"id": "minecraft:bee"}, "min_ticks_in_hive": 600, "ticks_in_hive": 0}]})
+    for x in range(1, 14):
+        for z in range(4, 11):
+            if t.rng.random() < 0.55:
+                t.set(x, 1, z, t.rng.choice(["dandelion", "poppy", "cornflower", "allium", "azure_bluet", "oxeye_daisy"]))
+    t.fill(5, 1, 6, 9, 3, 8, "air")
+    t.walls(5, 1, 6, 9, 3, 8, "oak_planks"); t.fill(5, 4, 6, 9, 4, 8, "oak_slab[type=bottom]")
+    t.fill(7, 1, 6, 7, 2, 6, "air")
+    t.chest(8, 1, 7, "west", "pasieka"); t.set(6, 1, 7, "honey_block")
+    return t
+
+
+def posterunek_pustkowia():
+    t = Template(17, 10, 15, 30)
+    t.fill(0, 0, 0, 16, 0, 14, "red_sand")
+    t.room(2, 0, 2, 12, 5, 10, "stripped_dark_oak_log", floor="dark_oak_planks", ceil="dark_oak_planks")
+    t.fill(3, 1, 3, 11, 4, 9, "air")
+    t.fill(6, 1, 2, 7, 2, 2, "air")
+    t.fill(1, 1, 0, 13, 1, 1, "dark_oak_planks"); t.fill(1, 2, 0, 13, 2, 0, "dark_oak_fence")
+    t.set(6, 2, 0, "air"); t.set(7, 2, 0, "air")
+    t.fill(2, 6, 2, 12, 6, 2, "dark_oak_fence")
+    t.fill(4, 1, 9, 10, 1, 9, "spruce_planks")
+    t.fill(4, 2, 9, 10, 2, 9, "barrel[facing=up]")
+    t.set(3, 1, 3, "red_bed[facing=south,part=foot]"); t.set(3, 1, 4, "red_bed[facing=south,part=head]")
+    t.chest(11, 1, 3, "west", "posterunek_pustkowia"); t.chest(11, 1, 5, "west", "posterunek_pustkowia")
+    t.set(7, 4, 6, "lantern[hanging=true]")
+    # wieża z wodą
+    t.fill(14, 1, 9, 14, 6, 9, "dark_oak_fence"); t.fill(16, 1, 9, 16, 6, 9, "dark_oak_fence")
+    t.fill(14, 1, 13, 14, 6, 13, "dark_oak_fence"); t.fill(16, 1, 13, 16, 6, 13, "dark_oak_fence")
+    t.walls(14, 7, 9, 16, 9, 13, "spruce_planks"); t.fill(15, 8, 10, 15, 9, 12, "water")
+    for p in ((0, 1, 13), (5, 1, 13), (13, 1, 6)):
+        t.set(*p, "cactus")
+    return t
+
+
+NEW_STRUCTURES = [
+    ("stary_wiatrak", "Stary Wiatrak", stary_wiatrak, ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow"], -1, "beard_thin", 26, 9, 71625326),
+    ("ruiny_zamku", "Ruiny Zamku", ruiny_zamku, ["minecraft:plains", "minecraft:forest", "minecraft:meadow", "minecraft:windswept_hills", "#minecraft:is_taiga"], -1, "beard_thin", 34, 12, 71625327),
+    ("dom_rybaka", "Dom Rybaka", dom_rybaka, ["#minecraft:is_river", "#minecraft:is_beach"], 0, "none", 26, 9, 71625328),
+    ("oaza", "Oaza", oaza, ["minecraft:desert"], -1, "beard_thin", 24, 8, 71625329),
+    ("podziemny_grobowiec", "Podziemny Grobowiec", podziemny_grobowiec, ["minecraft:desert", "#minecraft:is_badlands"], -10, "none", 30, 10, 71625330),
+    ("grzybowa_chata", "Grzybowa Chata", grzybowa_chata, ["minecraft:dark_forest", "minecraft:mushroom_fields", "minecraft:swamp"], -1, "beard_thin", 26, 9, 71625331),
+    ("obserwatorium", "Obserwatorium", obserwatorium, ["#minecraft:is_mountain", "minecraft:meadow", "minecraft:windswept_hills"], -1, "beard_thin", 32, 11, 71625332),
+    ("opuszczona_kuznia", "Opuszczona Kuźnia", opuszczona_kuznia, ["minecraft:plains", "#minecraft:is_taiga", "minecraft:savanna", "minecraft:forest"], -1, "beard_thin", 26, 9, 71625333),
+    ("kamienny_krag", "Kamienny Krąg", kamienny_krag, ["minecraft:plains", "minecraft:meadow", "minecraft:forest", "minecraft:birch_forest", "minecraft:flower_forest"], -1, "beard_thin", 24, 8, 71625334),
+    ("ogrody_druidow", "Ogrody Druidów", ogrody_druidow, ["minecraft:flower_forest", "minecraft:forest", "minecraft:birch_forest", "minecraft:meadow", "minecraft:cherry_grove"], -1, "beard_box", 30, 10, 71625335),
+    ("kuznia_piglinow", "Kuźnia Piglinów", kuznia_piglinow, ["#minecraft:is_nether"], None, "beard_box", 26, 9, 71625336),
+    ("oltarz_endu", "Ołtarz Endu", oltarz_endu, ["minecraft:end_highlands", "minecraft:end_midlands"], -1, "none", 22, 7, 71625337),
+    ("oboz_mysliwych", "Obóz Myśliwych", oboz_mysliwych, ["#minecraft:is_taiga", "minecraft:snowy_plains", "minecraft:grove", "minecraft:snowy_taiga"], -1, "beard_thin", 24, 8, 71625338),
+    ("pasieka", "Pasieka", pasieka, ["minecraft:flower_forest", "minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:cherry_grove"], -1, "beard_thin", 24, 8, 71625339),
+    ("posterunek_pustkowia", "Posterunek na Pustkowiu", posterunek_pustkowia, ["#minecraft:is_badlands"], -1, "beard_thin", 26, 9, 71625340),
+]
+
+
+
 # ----------------------------------------------------------------------------- definicje
 
 STRUCTURES = [
@@ -719,13 +1090,18 @@ STEP = {"kopalnia_krasnoludow": "underground_structures", "cytadela_otchlani": "
 
 # ----------------------------------------------------------------------------- loot
 
-def entry(name, weight=1, count=(1, 1), enchant=False, extra=None):
+def entry(name, weight=1, count=(1, 1), enchant=None, extra=None, quality=0):
+    """enchant: (min, max) poziomów zaklęcia albo None."""
     e = {"type": "minecraft:item", "name": "minecraft:" + name, "weight": weight}
+    if quality:
+        e["quality"] = quality
     fns = []
     if count != (1, 1):
         fns.append({"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": count[0], "max": count[1]}})
     if enchant:
-        fns.append({"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": 15, "max": 30}})
+        if enchant is True:
+            enchant = (20, 30)
+        fns.append({"function": "minecraft:enchant_with_levels", "levels": {"type": "minecraft:uniform", "min": enchant[0], "max": enchant[1]}})
     if extra:
         fns.extend(extra)
     if fns:
@@ -733,64 +1109,190 @@ def entry(name, weight=1, count=(1, 1), enchant=False, extra=None):
     return e
 
 
-COMMON = [entry("bread", 10, (2, 5)), entry("iron_ingot", 8, (1, 4)), entry("gold_ingot", 5, (1, 3)),
-          entry("arrow", 6, (4, 12)), entry("coal", 8, (3, 8)), entry("bone", 6, (2, 6)), entry("string", 5, (1, 4))]
+def potion(pid, weight):
+    return entry("potion", weight, extra=[{"function": "minecraft:set_potion", "id": "minecraft:" + pid}])
+
+
+def splash(pid, weight):
+    return entry("splash_potion", weight, extra=[{"function": "minecraft:set_potion", "id": "minecraft:" + pid}])
+
+
+def ench_book(weight, lv=(25, 39)):
+    return entry("book", weight, enchant=lv)
+
+
+# --- podstawowe zapasy (każda skrzynia)
+COMMON = [
+    entry("bread", 10, (3, 8)), entry("cooked_beef", 8, (3, 7)), entry("golden_carrot", 5, (3, 8)),
+    entry("iron_ingot", 10, (3, 8)), entry("gold_ingot", 7, (2, 6)), entry("coal", 8, (6, 16)),
+    entry("arrow", 7, (8, 24)), entry("torch", 6, (8, 16)), entry("experience_bottle", 6, (3, 8)),
+    entry("emerald", 6, (2, 6)), entry("lapis_lazuli", 5, (4, 12)), entry("redstone", 5, (4, 12)),
+    entry("string", 4, (3, 8)), entry("leather", 4, (2, 6)), entry("bone", 3, (3, 8)),
+]
+
+# --- cenne przedmioty (dodatkowa pula; szansa zależy od poziomu struktury)
+VALUABLE = [
+    entry("diamond", 20, (2, 5)), entry("golden_apple", 14, (1, 3)), ench_book(14),
+    entry("diamond_sword", 6, enchant=(25, 39)), entry("diamond_pickaxe", 6, enchant=(25, 39)),
+    entry("diamond_chestplate", 5, enchant=(25, 39)), entry("diamond_helmet", 5, enchant=(25, 39)),
+    entry("diamond_leggings", 5, enchant=(25, 39)), entry("diamond_boots", 5, enchant=(25, 39)),
+    entry("diamond_axe", 5, enchant=(25, 39)), entry("bow", 6, enchant=(25, 39)), entry("crossbow", 5, enchant=(25, 39)),
+    entry("emerald_block", 6, (1, 3)), entry("diamond_block", 3), entry("gold_block", 8, (1, 3)),
+    entry("ender_pearl", 8, (2, 6)), entry("name_tag", 5), entry("saddle", 5),
+    entry("diamond_horse_armor", 3), entry("netherite_scrap", 4, (1, 2)),
+    entry("music_disc_pigstep", 1), entry("music_disc_otherside", 1),
+    entry("silence_armor_trim_smithing_template", 1), entry("netherite_upgrade_smithing_template", 3),
+]
+
+# --- legendarne (tylko struktury z bossami)
+LEGENDARY = [
+    entry("enchanted_golden_apple", 10, (1, 2)), entry("netherite_ingot", 8, (1, 2)), entry("totem_of_undying", 8),
+    entry("elytra", 2), entry("trident", 3, enchant=(30, 39)), entry("mace", 2), entry("heavy_core", 2),
+    entry("netherite_sword", 4, enchant=(30, 39)), entry("netherite_pickaxe", 4, enchant=(30, 39)),
+    entry("netherite_chestplate", 3, enchant=(30, 39)), entry("beacon", 2), entry("nether_star", 3),
+    entry("shulker_shell", 6, (2, 4)), entry("diamond_block", 6, (2, 4)), ench_book(10, (35, 39)),
+]
 
 LOOT = {
-    "wieza_maga": [entry("book", 8, (1, 3)), entry("lapis_lazuli", 8, (3, 9)), entry("experience_bottle", 6, (2, 6)),
-                   entry("book", 4, enchant=True), entry("amethyst_shard", 5, (2, 5)), entry("ender_pearl", 3, (1, 2)),
-                   entry("potion", 3, extra=[{"function": "minecraft:set_potion", "id": "minecraft:regeneration"}])],
-    "opuszczona_chata": [entry("apple", 6, (1, 3)), entry("iron_axe", 2), entry("torch", 6, (4, 12)), entry("leather", 5, (1, 4)), entry("pumpkin_pie", 4, (1, 2))],
-    "ruiny_swiatyni": [entry("gold_ingot", 8, (2, 6)), entry("emerald", 5, (1, 4)), entry("diamond", 2, (1, 2)),
-                       entry("golden_apple", 2), entry("rotten_flesh", 8, (2, 6)), entry("sand", 5, (4, 12))],
-    "obozowisko_bandytow": [entry("crossbow", 3), entry("emerald", 6, (2, 5)), entry("iron_ingot", 8, (2, 6)), entry("wheat", 6, (3, 10)),
-                            entry("saddle", 2), entry("iron_sword", 3)],
-    "stara_latarnia": [entry("cod", 8, (2, 6)), entry("salmon", 6, (2, 5)), entry("prismarine_shard", 5, (2, 6)), entry("nautilus_shell", 2),
-                       entry("fishing_rod", 3, enchant=True), entry("glow_ink_sac", 4, (1, 4)), entry("spyglass", 2)],
-    "lesna_kapliczka": [entry("golden_carrot", 5, (2, 5)), entry("honey_bottle", 4, (1, 3)), entry("emerald", 3, (1, 2)),
-                        entry("sweet_berries", 6, (4, 10)), entry("golden_apple", 1)],
-    "kopalnia_krasnoludow": [entry("raw_iron", 8, (3, 9)), entry("raw_gold", 6, (2, 6)), entry("diamond", 3, (1, 3)), entry("iron_pickaxe", 3, enchant=True),
-                             entry("rail", 5, (4, 12)), entry("tnt", 3, (1, 3)), entry("redstone", 6, (4, 12))],
-    "chatka_wiedzmy": [entry("glowstone_dust", 6, (2, 6)), entry("redstone", 6, (2, 6)), entry("spider_eye", 6, (1, 4)), entry("nether_wart", 5, (2, 5)),
-                       entry("potion", 4, extra=[{"function": "minecraft:set_potion", "id": "minecraft:fire_resistance"}]),
-                       entry("potion", 4, extra=[{"function": "minecraft:set_potion", "id": "minecraft:healing"}]), entry("blaze_powder", 3, (1, 3))],
-    "piramida_schodkowa": [entry("emerald", 6, (2, 6)), entry("diamond", 3, (1, 3)), entry("gold_ingot", 8, (3, 7)), entry("bamboo", 6, (4, 10)),
-                           entry("cocoa_beans", 5, (2, 6)), entry("diamond_horse_armor", 1), entry("book", 2, enchant=True)],
-    "lodowa_iglica": [entry("blue_ice", 6, (2, 6)), entry("snowball", 8, (4, 16)), entry("diamond", 2, (1, 2)), entry("diamond_boots", 1, enchant=True),
-                      entry("powder_snow_bucket", 3), entry("rabbit_stew", 4)],
-    "arena_czempiona": [entry("iron_sword", 5, enchant=True), entry("shield", 5), entry("golden_apple", 4, (1, 2)), entry("diamond", 4, (1, 3)),
-                        entry("iron_chestplate", 3, enchant=True), entry("emerald", 6, (3, 8))],
-    "palac_krolowej_lodu": [entry("diamond", 5, (2, 4)), entry("blue_ice", 6, (4, 10)), entry("golden_apple", 4, (1, 2)), entry("bow", 3, enchant=True),
-                            entry("diamond_chestplate", 2, enchant=True), entry("packed_ice", 6, (8, 16))],
-    "cytadela_otchlani": [entry("netherite_scrap", 3, (1, 2)), entry("gold_block", 3, (1, 2)), entry("blaze_rod", 6, (2, 6)), entry("magma_cream", 5, (2, 5)),
-                          entry("diamond", 4, (2, 4)), entry("ancient_debris", 2), entry("obsidian", 5, (3, 8))],
-    "stary_cmentarz": [entry("bone", 10, (3, 9)), entry("rotten_flesh", 10, (3, 9)), entry("iron_shovel", 3), entry("candle", 5, (1, 4)),
-                       entry("golden_apple", 1), entry("name_tag", 2)],
-    "straznica": [entry("arrow", 10, (8, 20)), entry("bow", 4, enchant=True), entry("iron_ingot", 6, (2, 6)), entry("bread", 8, (3, 6)),
-                  entry("iron_helmet", 3), entry("shield", 3)],
+    "wieza_maga": [entry("book", 8, (2, 5)), ench_book(10), entry("lapis_lazuli", 8, (8, 20)), entry("experience_bottle", 8, (6, 16)),
+                   entry("amethyst_shard", 5, (4, 10)), entry("ender_pearl", 5, (2, 4)), entry("bookshelf", 4, (2, 6)),
+                   potion("strong_regeneration", 4), potion("long_night_vision", 4), potion("strong_healing", 4), entry("enchanting_table", 1)],
+    "opuszczona_chata": [entry("apple", 6, (3, 6)), entry("iron_axe", 4, enchant=(10, 25)), entry("leather_chestplate", 3, enchant=(15, 25)),
+                         entry("pumpkin_pie", 5, (2, 5)), entry("oak_sapling", 4, (2, 5)), entry("iron_pickaxe", 3, enchant=(15, 30)), entry("cake", 2)],
+    "ruiny_swiatyni": [entry("gold_ingot", 10, (4, 10)), entry("gold_block", 4, (1, 3)), entry("emerald", 6, (4, 10)), entry("diamond", 6, (2, 4)),
+                       entry("golden_apple", 4, (1, 2)), entry("golden_horse_armor", 3), entry("tnt", 4, (2, 5)), ench_book(4),
+                       entry("dune_armor_trim_smithing_template", 2)],
+    "obozowisko_bandytow": [entry("crossbow", 6, enchant=(20, 30)), entry("emerald", 8, (4, 12)), entry("iron_ingot", 8, (4, 10)), entry("saddle", 4),
+                            entry("iron_sword", 5, enchant=(15, 30)), entry("iron_chestplate", 4, enchant=(15, 30)), entry("goat_horn", 2),
+                            entry("ominous_bottle", 2), entry("sentry_armor_trim_smithing_template", 2)],
+    "stara_latarnia": [entry("cooked_cod", 8, (4, 10)), entry("prismarine_crystals", 5, (3, 8)), entry("nautilus_shell", 4, (1, 3)),
+                       entry("fishing_rod", 5, enchant=(25, 35)), entry("spyglass", 4), entry("heart_of_the_sea", 1), entry("trident", 1, enchant=(20, 30)),
+                       potion("long_water_breathing", 5), entry("turtle_helmet", 2), entry("coast_armor_trim_smithing_template", 2)],
+    "lesna_kapliczka": [entry("golden_carrot", 6, (4, 10)), entry("honey_bottle", 5, (2, 5)), entry("emerald", 5, (3, 8)),
+                        entry("golden_apple", 4, (1, 2)), potion("long_regeneration", 4), ench_book(5), entry("totem_of_undying", 1)],
+    "kopalnia_krasnoludow": [entry("raw_iron_block", 5, (1, 3)), entry("raw_gold_block", 4, (1, 2)), entry("diamond", 8, (2, 6)),
+                             entry("iron_pickaxe", 5, enchant=(25, 35)), entry("diamond_pickaxe", 3, enchant=(25, 39)), entry("tnt", 5, (3, 8)),
+                             entry("emerald", 5, (4, 10)), entry("anvil", 2), entry("rail", 5, (8, 24)), entry("powered_rail", 3, (4, 8))],
+    "chatka_wiedzmy": [potion("strong_healing", 6), potion("long_fire_resistance", 6), potion("strong_strength", 5), potion("long_swiftness", 5),
+                       splash("strong_harming", 3), entry("glowstone_dust", 5, (4, 12)), entry("nether_wart", 5, (4, 10)),
+                       entry("blaze_powder", 4, (2, 6)), entry("ghast_tear", 3, (1, 2)), entry("golden_apple", 3)],
+    "piramida_schodkowa": [entry("emerald", 8, (4, 12)), entry("diamond", 6, (2, 5)), entry("gold_block", 5, (1, 3)), ench_book(6),
+                           entry("diamond_horse_armor", 3), entry("golden_apple", 4, (1, 2)), entry("enchanted_golden_apple", 1),
+                           entry("wild_armor_trim_smithing_template", 2), entry("crossbow", 3, enchant=(25, 35))],
+    "lodowa_iglica": [entry("diamond", 6, (2, 5)), entry("blue_ice", 5, (4, 12)), entry("diamond_boots", 3, enchant=(25, 39)),
+                      entry("powder_snow_bucket", 3), entry("golden_apple", 4, (1, 2)), entry("bow", 4, enchant=(25, 35)),
+                      entry("snout_armor_trim_smithing_template", 1), potion("long_fire_resistance", 3)],
+    "arena_czempiona": [entry("diamond_sword", 8, enchant=(30, 39)), entry("diamond_chestplate", 6, enchant=(30, 39)), entry("shield", 5),
+                        entry("golden_apple", 8, (2, 4)), entry("diamond", 8, (4, 8)), entry("totem_of_undying", 4), entry("netherite_ingot", 2),
+                        potion("strong_strength", 5), entry("enchanted_golden_apple", 2)],
+    "palac_krolowej_lodu": [entry("diamond", 8, (4, 8)), entry("diamond_block", 3, (1, 2)), entry("bow", 6, enchant=(30, 39)),
+                            entry("diamond_chestplate", 5, enchant=(30, 39)), entry("golden_apple", 8, (2, 4)), entry("trident", 3, enchant=(30, 39)),
+                            entry("heart_of_the_sea", 3), entry("enchanted_golden_apple", 2), entry("totem_of_undying", 3)],
+    "cytadela_otchlani": [entry("netherite_scrap", 6, (2, 4)), entry("ancient_debris", 5, (1, 3)), entry("netherite_ingot", 4, (1, 2)),
+                          entry("diamond", 8, (4, 8)), entry("blaze_rod", 6, (4, 10)), entry("gold_block", 5, (2, 4)),
+                          entry("netherite_upgrade_smithing_template", 5), entry("rib_armor_trim_smithing_template", 2), entry("enchanted_golden_apple", 2),
+                          potion("long_fire_resistance", 4)],
+    "stary_cmentarz": [entry("bone_block", 5, (2, 6)), entry("golden_apple", 4, (1, 2)), entry("name_tag", 4), entry("iron_sword", 4, enchant=(20, 30)),
+                       entry("candle", 5, (2, 6)), ench_book(4), entry("music_disc_13", 2), entry("totem_of_undying", 1),
+                       entry("vex_armor_trim_smithing_template", 1)],
+    "straznica": [entry("arrow", 10, (16, 32)), entry("spectral_arrow", 5, (8, 16)), entry("bow", 6, enchant=(25, 35)),
+                  entry("crossbow", 5, enchant=(25, 35)), entry("iron_helmet", 4, enchant=(20, 30)), entry("shield", 4),
+                  entry("diamond", 3, (1, 3)), entry("spyglass", 3)],
 }
 
-BOSS_LOOT = {
-    "wladca_otchlani": [entry("netherite_ingot", 1, (1, 2)), entry("nether_star", 1)],
-    "czempion_areny": [entry("totem_of_undying", 1), entry("diamond", 1, (4, 8))],
-    "krolowa_lodu": [entry("heart_of_the_sea", 1), entry("diamond", 1, (3, 6))],
+# poziom struktury: 1 = mała, 2 = średnia, 3 = bossowa
+TIER = {
+    "opuszczona_chata": 1, "lesna_kapliczka": 1, "stary_cmentarz": 1, "straznica": 1, "chatka_wiedzmy": 1,
+    "wieza_maga": 2, "ruiny_swiatyni": 2, "obozowisko_bandytow": 2, "stara_latarnia": 2, "kopalnia_krasnoludow": 2,
+    "piramida_schodkowa": 2, "lodowa_iglica": 2,
+    "arena_czempiona": 3, "palac_krolowej_lodu": 3, "cytadela_otchlani": 3,
 }
-BOSS_EXTRA = [entry("experience_bottle", 1, (8, 16))]
+
+
+def uniform(a, b):
+    return {"type": "minecraft:uniform", "min": a, "max": b}
 
 
 def chest_loot(key):
-    return {"type": "minecraft:chest", "pools": [
-        {"rolls": {"type": "minecraft:uniform", "min": 4, "max": 7}, "entries": COMMON},
-        {"rolls": {"type": "minecraft:uniform", "min": 2, "max": 4}, "entries": LOOT[key]},
-    ], "random_sequence": f"{NS}:chests/{key}"}
+    tier = TIER[key]
+    pools = [
+        {"rolls": uniform(5 + tier, 8 + tier * 2), "entries": COMMON},
+        {"rolls": uniform(3 + tier, 5 + tier), "entries": LOOT[key]},
+        {"rolls": uniform(1, tier + 1), "entries": VALUABLE},
+    ]
+    if tier == 3:
+        pools.append({"rolls": uniform(1, 2), "entries": LEGENDARY})
+    else:
+        pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": 0.08 * tier}],
+                      "entries": LEGENDARY})
+    return {"type": "minecraft:chest", "pools": pools, "random_sequence": f"{NS}:chests/{key}"}
+
+
+BOSS_LOOT = {
+    "wladca_otchlani": [entry("nether_star"), entry("netherite_ingot", 1, (2, 4)), entry("netherite_sword", 1, enchant=(35, 39))],
+    "czempion_areny": [entry("totem_of_undying", 1, (1, 2)), entry("diamond_block", 1, (2, 4)), entry("netherite_axe", 1, enchant=(35, 39))],
+    "krolowa_lodu": [entry("heart_of_the_sea"), entry("diamond_block", 1, (2, 4)), entry("bow", 1, enchant=(35, 39))],
+}
 
 
 def boss_loot(key):
-    pools = [{"rolls": 1, "entries": [e]} for e in BOSS_LOOT[key] + BOSS_EXTRA]
-    pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": 0.5}],
-                  "entries": [entry("enchanted_golden_apple")]})
+    pools = [{"rolls": 1, "entries": [e]} for e in BOSS_LOOT[key]]
+    pools.append({"rolls": 1, "entries": [entry("experience_bottle", 1, (16, 32))]})
+    pools.append({"rolls": 1, "entries": [entry("enchanted_golden_apple", 1, (1, 3))]})
+    pools.append({"rolls": uniform(2, 3), "entries": LEGENDARY})
     return {"type": "minecraft:entity", "pools": pools, "random_sequence": f"{NS}:entities/{key}"}
 
+
+
+NEW_LOOT = {
+    "stary_wiatrak": [entry("wheat", 8, (8, 20)), entry("bread", 8, (4, 10)), entry("hay_block", 5, (2, 6)), entry("pumpkin_pie", 5, (2, 5)),
+                      entry("golden_carrot", 5, (3, 8)), entry("iron_hoe", 3, enchant=(15, 30)), entry("saddle", 3)],
+    "ruiny_zamku": [entry("iron_sword", 6, enchant=(25, 35)), entry("diamond", 7, (2, 5)), entry("gold_block", 5, (1, 3)), entry("shield", 4),
+                    entry("diamond_helmet", 3, enchant=(25, 39)), ench_book(6), entry("golden_apple", 5, (1, 3)), entry("emerald_block", 3)],
+    "dom_rybaka": [entry("cooked_salmon", 8, (4, 10)), entry("cooked_cod", 8, (4, 10)), entry("fishing_rod", 6, enchant=(25, 35)),
+                   entry("nautilus_shell", 3), entry("name_tag", 3), entry("lead", 4, (1, 3)), potion("long_water_breathing", 4)],
+    "oaza": [entry("gold_ingot", 8, (3, 8)), entry("emerald", 6, (3, 8)), entry("cactus", 5, (4, 10)), entry("golden_apple", 4),
+             entry("diamond", 3, (1, 3)), potion("long_fire_resistance", 3)],
+    "podziemny_grobowiec": [entry("gold_block", 6, (1, 3)), entry("diamond", 7, (2, 5)), entry("emerald", 7, (4, 10)), entry("golden_apple", 5, (1, 2)),
+                            entry("enchanted_golden_apple", 1), ench_book(6), entry("golden_horse_armor", 3), entry("dune_armor_trim_smithing_template", 2)],
+    "grzybowa_chata": [entry("mushroom_stew", 8, (1, 1)), entry("red_mushroom", 6, (4, 10)), entry("brown_mushroom", 6, (4, 10)),
+                       entry("suspicious_stew", 4), potion("strong_regeneration", 3), entry("golden_apple", 3)],
+    "obserwatorium": [entry("spyglass", 6), entry("amethyst_shard", 6, (4, 10)), entry("copper_ingot", 6, (6, 16)), entry("clock", 4),
+                      entry("ender_eye", 3, (1, 3)), ench_book(6), entry("experience_bottle", 6, (8, 16)), entry("lightning_rod", 3, (1, 2))],
+    "opuszczona_kuznia": [entry("iron_block", 5, (1, 3)), entry("iron_sword", 5, enchant=(20, 35)), entry("iron_chestplate", 4, enchant=(20, 35)),
+                          entry("diamond", 4, (1, 3)), entry("anvil", 2), entry("netherite_upgrade_smithing_template", 1), entry("coal_block", 5, (1, 4))],
+    "kamienny_krag": [entry("amethyst_shard", 6, (3, 8)), entry("lapis_lazuli", 6, (6, 16)), ench_book(6), entry("ender_pearl", 5, (1, 3)),
+                      entry("experience_bottle", 5, (6, 12)), potion("long_night_vision", 4), entry("totem_of_undying", 1)],
+    "ogrody_druidow": [entry("golden_apple", 6, (1, 3)), entry("glow_berries", 6, (4, 10)), entry("emerald", 6, (4, 10)), ench_book(6),
+                       potion("strong_regeneration", 4), entry("enchanted_golden_apple", 1), entry("totem_of_undying", 2), entry("cherry_sapling", 3, (1, 3))],
+    "kuznia_piglinow": [entry("gold_block", 7, (2, 4)), entry("netherite_scrap", 5, (1, 3)), entry("golden_sword", 4, enchant=(25, 39)),
+                        entry("crying_obsidian", 5, (2, 6)), entry("netherite_upgrade_smithing_template", 4), entry("snout_armor_trim_smithing_template", 2),
+                        entry("diamond", 5, (2, 4))],
+    "oltarz_endu": [entry("ender_pearl", 8, (4, 8)), entry("diamond", 6, (3, 6)), entry("shulker_shell", 5, (1, 3)), entry("elytra", 1),
+                    entry("diamond_sword", 4, enchant=(30, 39)), entry("eye_armor_trim_smithing_template", 2), entry("chorus_fruit", 6, (4, 10))],
+    "oboz_mysliwych": [entry("cooked_porkchop", 8, (4, 10)), entry("rabbit_hide", 6, (2, 6)), entry("leather", 6, (4, 10)), entry("bow", 6, enchant=(20, 35)),
+                       entry("arrow", 8, (16, 32)), entry("crossbow", 4, enchant=(20, 35)), entry("lead", 4, (1, 3))],
+    "pasieka": [entry("honey_bottle", 8, (3, 8)), entry("honeycomb", 8, (4, 10)), entry("golden_apple", 4), entry("bee_nest", 2),
+                entry("shears", 3, enchant=(15, 25)), potion("strong_regeneration", 3), entry("glass_bottle", 5, (4, 8))],
+    "posterunek_pustkowia": [entry("gold_ingot", 8, (4, 10)), entry("emerald", 7, (4, 10)), entry("crossbow", 5, enchant=(20, 35)),
+                             entry("tnt", 4, (2, 6)), entry("diamond", 4, (1, 3)), entry("saddle", 3), entry("golden_apple", 3, (1, 2))],
+}
+
+NEW_TIER = {
+    "stary_wiatrak": 1, "dom_rybaka": 1, "oaza": 1, "grzybowa_chata": 1, "kamienny_krag": 1, "oboz_mysliwych": 1, "pasieka": 1,
+    "opuszczona_kuznia": 1, "posterunek_pustkowia": 2, "ruiny_zamku": 2, "podziemny_grobowiec": 2, "obserwatorium": 2,
+    "ogrody_druidow": 2, "kuznia_piglinow": 2, "oltarz_endu": 2,
+}
+NEW_STEP = {"podziemny_grobowiec": "underground_structures"}
+NETHER_KEYS = {"cytadela_otchlani", "kuznia_piglinow"}
+
+STRUCTURES += NEW_STRUCTURES
+LOOT.update(NEW_LOOT)
+TIER.update(NEW_TIER)
+STEP.update(NEW_STEP)
+
+# trochę gęściej niż na początku (~25% mniejsze odstępy)
+DENSITY = 0.75
 
 # ----------------------------------------------------------------------------- zapis
 
@@ -808,7 +1310,7 @@ def main():
         shutil.rmtree(root)
     data = os.path.join(root, "data", NS)
     dump(os.path.join(root, "pack.mcmeta"), {"pack": {
-        "description": "CustomStructures – 15 struktur, bossowie i loot",
+        "description": "CustomStructures – 30 struktur, bossowie i loot",
         # 61 = 1.21.4; min/max_format wymagane od 1.21.9 (format 82+), np. 94 = 1.21.11
         "pack_format": 61,
         "supported_formats": [61, 94],
@@ -840,6 +1342,8 @@ def main():
             "max_distance_from_center": 80,
             "use_expansion_hack": False,
         }
+        spacing = max(8, round(spacing * DENSITY))
+        separation = min(spacing - 2, max(4, round(separation * DENSITY)))
         if start_y is None:  # Nether: stała wysokość tuż nad morzem lawy
             structure["start_height"] = {"absolute": 28}
         else:

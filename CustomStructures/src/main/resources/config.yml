@@ -66,6 +66,21 @@ nazwy-struktur:
   cytadela_otchlani: "Cytadela Otchłani"
   stary_cmentarz: "Stary Cmentarz"
   straznica: "Strażnica Graniczna"
+  stary_wiatrak: "Stary Wiatrak"
+  ruiny_zamku: "Ruiny Zamku"
+  dom_rybaka: "Dom Rybaka"
+  oaza: "Oaza"
+  podziemny_grobowiec: "Podziemny Grobowiec"
+  grzybowa_chata: "Grzybowa Chata"
+  obserwatorium: "Obserwatorium"
+  opuszczona_kuznia: "Opuszczona Kuźnia"
+  kamienny_krag: "Kamienny Krąg"
+  ogrody_druidow: "Ogrody Druidów"
+  kuznia_piglinow: "Kuźnia Piglinów"
+  oltarz_endu: "Ołtarz Endu"
+  oboz_mysliwych: "Obóz Myśliwych"
+  pasieka: "Pasieka"
+  posterunek_pustkowia: "Posterunek na Pustkowiu"
 
 # --- Wiadomości ---------------------------------------------------------
 wiadomosci:
