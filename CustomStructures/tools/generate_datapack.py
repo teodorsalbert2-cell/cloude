@@ -1542,6 +1542,62 @@ NEW20 = [
     ("ametystowa_grota", "Ametystowa Grota", ametystowa_grota, ["#minecraft:is_overworld"], "underground", "none", 26, 9, 71625360),
 ]
 
+# ----------------------------------------------------------------------------- struktura 51
+
+def antena_nadawcza():
+    t = Template(15, 47, 15, 51)
+    t.fill(0, 0, 0, 14, 0, 14, "gravel")
+    t.fill(1, 1, 1, 13, 3, 13, "air")
+    t.walls(0, 1, 0, 14, 2, 14, "iron_bars")
+    t.fill(4, 1, 0, 4, 2, 0, "air")
+    # bunkier z aparaturą
+    t.room(1, 0, 9, 7, 4, 13, "smooth_stone", floor="polished_andesite", ceil="smooth_stone_slab[type=bottom]")
+    t.set(4, 1, 9, "iron_door[facing=south,half=lower,hinge=left]"); t.set(4, 2, 9, "iron_door[facing=south,half=upper,hinge=left]")
+    t.set(5, 2, 8, "stone_button[face=wall,facing=north]")
+    for x in range(2, 7):
+        t.set(x, 1, 12, "note_block"); t.set(x, 2, 12, "redstone_lamp[lit=true]")
+    t.set(2, 1, 10, "comparator[facing=east]"); t.set(3, 1, 10, "repeater[facing=east]")
+    t.set(6, 1, 10, "daylight_detector")
+    t.set(2, 3, 11, "lever[face=wall,facing=east]")
+    t.chest(6, 1, 11, "west", "antena_nadawcza"); t.barrel(2, 1, 11, "east", "antena_nadawcza")
+    t.set(4, 3, 11, "lantern[hanging=true]")
+    t.set(2, 2, 9, "glass_pane"); t.set(6, 2, 9, "glass_pane")
+    t.fill(8, 1, 11, 9, 1, 11, "chain[axis=x]")
+    # maszt kratownicowy (środek x=10, z=5), zwęża się ku górze
+    cx, cz = 10, 5
+    for y in range(1, 41):
+        w = 3 if y < 14 else 2 if y < 28 else 1
+        lo_x, hi_x, lo_z, hi_z = cx - w, cx + w, cz - w, cz + w
+        for x, z in ((lo_x, lo_z), (hi_x, lo_z), (lo_x, hi_z), (hi_x, hi_z)):
+            t.set(x, y, z, "iron_block" if y % 6 == 0 else "iron_bars")
+        if y % 3 == 0:
+            for i in range(-w, w + 1):
+                t.set(cx + i, y, lo_z, "iron_bars"); t.set(cx + i, y, hi_z, "iron_bars")
+                t.set(lo_x, y, cz + i, "iron_bars"); t.set(hi_x, y, cz + i, "iron_bars")
+        if y in (13, 27):  # platformy serwisowe
+            t.fill(lo_x - 1, y, lo_z - 1, hi_x + 1, y, hi_z + 1, "smooth_stone_slab[type=top]")
+            t.set(cx, y, cz, "air")
+    # rdzeń z drabiną
+    for y in range(1, 41):
+        t.set(cx, y, cz + 1, "iron_block")
+        t.set(cx, y, cz, "ladder[facing=north]")
+    # czerwone światła ostrzegawcze
+    for y, w in ((14, 3), (28, 2)):
+        for x, z in ((cx - w, cz - w), (cx + w, cz - w), (cx - w, cz + w), (cx + w, cz + w)):
+            t.set(x, y, z, "redstone_lamp[lit=true]")
+    t.fill(cx - 1, 41, cz - 1, cx + 1, 41, cz + 1, "iron_block")
+    t.set(cx, 41, cz, "redstone_lamp[lit=true]")
+    t.set(cx, 40, cz, "redstone_block")
+    t.fill(cx, 42, cz, cx, 45, cz, "lightning_rod")
+    t.set(cx, 46, cz, "end_rod[facing=up]")
+    t.chest(cx + 1, 28, cz, "west", "antena_nadawcza")
+    return t
+
+
+NEW_ANTENA = [("antena_nadawcza", "Antena Nadawcza", antena_nadawcza,
+               ["minecraft:plains", "minecraft:meadow", "minecraft:windswept_hills", "#minecraft:is_mountain", "#minecraft:is_savanna"],
+               -1, "beard_thin", 30, 10, 71625361)]
+
 # ----------------------------------------------------------------------------- definicje
 
 STRUCTURES = [
@@ -1852,6 +1908,11 @@ TIER.update(TIER20)
 STEP.update(STEP20)
 BOSS_LOOT.update(BOSS_LOOT20)
 NETHER_KEYS |= {"ognista_kaplica", "spalona_straznica"}
+STRUCTURES += NEW_ANTENA
+LOOT["antena_nadawcza"] = [entry("redstone_block", 6, (2, 5)), entry("copper_block", 5, (2, 6)), entry("iron_block", 5, (1, 3)),
+                           entry("lightning_rod", 4, (1, 3)), entry("comparator", 4, (2, 4)), entry("observer", 4, (2, 4)),
+                           entry("diamond", 4, (2, 4)), entry("spyglass", 3), entry("music_disc_5", 1), entry("echo_shard", 2)]
+TIER["antena_nadawcza"] = 2
 
 # trochę gęściej niż na początku (~25% mniejsze odstępy)
 DENSITY = 0.75
@@ -1872,7 +1933,7 @@ def main():
         shutil.rmtree(root)
     data = os.path.join(root, "data", NS)
     dump(os.path.join(root, "pack.mcmeta"), {"pack": {
-        "description": "CustomStructures – 50 struktur, 9 bossów i loot",
+        "description": "CustomStructures – 51 struktur, 9 bossów i loot",
         # 61 = 1.21.4; min/max_format wymagane od 1.21.9 (format 82+), np. 94 = 1.21.11
         "pack_format": 61,
         "supported_formats": [61, 94],

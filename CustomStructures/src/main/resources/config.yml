@@ -152,6 +152,7 @@ nazwy-struktur:
   maly_port: "Mały Port"
   spalona_straznica: "Spalona Strażnica"
   ametystowa_grota: "Ametystowa Grota"
+  antena_nadawcza: "Antena Nadawcza"
 
 # --- Wiadomości ---------------------------------------------------------
 wiadomosci:
