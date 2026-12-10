@@ -189,6 +189,7 @@ class Template:
         })
 
     def save(self, path):
+        connect_blocks(self)
         palette, index, blocks = [], {}, []
         for (x, y, z), (state, nbt) in sorted(self.blocks.items(), key=lambda kv: (kv[0][1], kv[0][2], kv[0][0])):
             if state not in index:
@@ -210,6 +211,84 @@ class Template:
             "entities": self.entities,
         }
         write_nbt_gz(path, root)
+
+
+
+# ----------------------------------------------------------------------------- łączenie krat, szyb, płotów i murków
+
+NOT_FULL = ("_slab", "_stairs", "_fence", "_fence_gate", "_wall", "_pane", "_bars", "_door", "_trapdoor", "ladder", "torch",
+            "lantern", "_carpet", "carpet", "_button", "lever", "chain", "_rod", "campfire", "_bed", "chest", "barrel_never",
+            "anvil", "brewing_stand", "cauldron", "lectern", "enchanting_table", "flower_pot", "potted_", "_banner", "sign",
+            "cobweb", "snow", "candle", "_cluster", "bell", "grindstone", "stonecutter", "head", "skull", "rail", "comparator",
+            "repeater", "daylight_detector", "sea_pickle", "dead_bush", "fern", "poppy", "dandelion", "cornflower", "allium",
+            "azure_bluet", "oxeye_daisy", "lily_of_the_valley", "mushroom", "sapling", "azalea", "cactus", "leaves",
+            "moss_carpet", "hopper", "composter", "decorated_pot", "beehive_never", "scaffolding", "end_rod", "lightning_rod",
+            "water", "lava", "air", "fire", "glass_pane", "iron_bars")
+PANE_LIKE = ("_pane", "iron_bars")
+
+
+def _name(state):
+    return parse_state(state)[0].split(":")[1] if state else None
+
+
+def _is_full(name):
+    if name is None:
+        return False
+    if name in ("glass", "tinted_glass") or name.endswith("_stained_glass"):
+        return True
+    return not any(k in name for k in NOT_FULL)
+
+
+def _kind(name):
+    if name is None:
+        return None
+    if name.endswith("_pane") or name == "iron_bars":
+        return "pane"
+    if name.endswith("_fence"):
+        return "nether_fence" if name == "nether_brick_fence" else "fence"
+    if name.endswith("_wall"):
+        return "wall"
+    return None
+
+
+DIRS = {"north": (0, 0, -1), "south": (0, 0, 1), "west": (-1, 0, 0), "east": (1, 0, 0)}
+
+
+def connect_blocks(t):
+    """Ustawia north/south/east/west (i up dla murków) tak, jak zrobiłaby to gra przy stawianiu bloków."""
+    for (x, y, z), (state, nbt) in list(t.blocks.items()):
+        name, props = parse_state(state)
+        short = name.split(":")[1]
+        kind = _kind(short)
+        if kind is None:
+            continue
+        sides = {}
+        for d, (dx, dy, dz) in DIRS.items():
+            other = t.get(x + dx, y + dy, z + dz)
+            oname = _name(other)
+            okind = _kind(oname)
+            ok = _is_full(oname)
+            if kind == "pane":
+                ok = ok or okind in ("pane", "wall")
+            elif kind in ("fence", "nether_fence"):
+                ok = ok or okind == kind or (oname or "").endswith("_fence_gate")
+            elif kind == "wall":
+                ok = ok or okind in ("wall", "pane") or (oname or "").endswith("_fence_gate")
+            sides[d] = ok
+        new = {k: v for k, v in props.items() if k not in DIRS and k != "up"}
+        if kind == "wall":
+            above = _name(t.get(x, y + 1, z))
+            for d, ok in sides.items():
+                new[d] = ("tall" if _is_full(above) else "low") if ok else "none"
+            straight = (sides["north"] and sides["south"] and not sides["east"] and not sides["west"]) or \
+                       (sides["east"] and sides["west"] and not sides["north"] and not sides["south"])
+            new["up"] = "false" if straight and above is None else "true"
+        else:
+            for d, ok in sides.items():
+                new[d] = "true" if ok else "false"
+        if "waterlogged" in props:
+            new["waterlogged"] = props["waterlogged"]
+        t.blocks[(x, y, z)] = (name + "[" + ",".join(f"{k}={v}" for k, v in sorted(new.items())) + "]", nbt)
 
 
 # ----------------------------------------------------------------------------- bossowie
@@ -1544,7 +1623,7 @@ NEW20 = [
 
 # ----------------------------------------------------------------------------- struktura 51
 
-def antena_nadawcza():
+def _antena_kratownica(paint=False):
     H = 170  # wysokość masztu (około 175 kratek z iglicą)
     t = Template(17, H + 8, 17, 51)
     t.fill(0, 0, 0, 16, 0, 16, "gravel")
@@ -1574,7 +1653,10 @@ def antena_nadawcza():
         w = width(y)
         lo_x, hi_x, lo_z, hi_z = cx - w, cx + w, cz - w, cz + w
         for x, z in ((lo_x, lo_z), (hi_x, lo_z), (lo_x, hi_z), (hi_x, hi_z)):
-            t.set(x, y, z, "iron_block" if y % 8 == 0 else "iron_bars")
+            if paint:
+                t.set(x, y, z, "red_concrete" if (y // 12) % 2 == 0 else "white_concrete")
+            else:
+                t.set(x, y, z, "iron_block" if y % 8 == 0 else "iron_bars")
         if y % 4 == 0:  # poprzeczki
             for i in range(-w, w + 1):
                 t.set(cx + i, y, lo_z, "iron_bars"); t.set(cx + i, y, hi_z, "iron_bars")
@@ -1599,6 +1681,131 @@ def antena_nadawcza():
     t.fill(cx, H + 2, cz, cx, H + 6, cz, "lightning_rod")
     t.set(cx, H + 7, cz, "end_rod[facing=up]")
     return t
+
+
+def _antena_bunkier(t, x0, z0, loot="antena_nadawcza"):
+    """Mały betonowy bunkier z aparaturą (7x5), drzwi od północy."""
+    t.room(x0, 0, z0, x0 + 6, 4, z0 + 4, "smooth_stone", floor="polished_andesite", ceil="smooth_stone_slab[type=bottom]")
+    t.set(x0 + 3, 1, z0, "iron_door[facing=south,half=lower,hinge=left]"); t.set(x0 + 3, 2, z0, "iron_door[facing=south,half=upper,hinge=left]")
+    for x in range(x0 + 1, x0 + 6):
+        t.set(x, 1, z0 + 3, "note_block"); t.set(x, 2, z0 + 3, "redstone_lamp[lit=true]")
+    t.set(x0 + 1, 1, z0 + 1, "comparator[facing=east]"); t.set(x0 + 2, 1, z0 + 1, "repeater[facing=east]")
+    t.chest(x0 + 5, 1, z0 + 2, "west", loot); t.barrel(x0 + 1, 1, z0 + 2, "east", loot)
+    t.set(x0 + 3, 3, z0 + 2, "lantern[hanging=true]")
+    t.set(x0 + 1, 2, z0, "glass_pane"); t.set(x0 + 5, 2, z0, "glass_pane")
+
+
+def _antena_odciagi():
+    """Smukły maszt z odciągami (linami) zakotwiczonymi w betonowych blokach."""
+    H, R = 150, 18
+    size = 2 * R + 3
+    t = Template(size, H + 8, size, 52)
+    c = R + 1
+    t.fill(c - 3, 0, c - 3, c + 3, 0, c + 3, "gray_concrete")
+    for y in range(1, H + 1):
+        for x, z in ((c - 1, c - 1), (c + 1, c - 1), (c - 1, c + 1), (c + 1, c + 1)):
+            t.set(x, y, z, "red_concrete" if (y // 10) % 2 == 0 else "white_concrete")
+        if y % 3 == 0:
+            for i in (-1, 0, 1):
+                t.set(c + i, y, c - 1, "iron_bars"); t.set(c + i, y, c + 1, "iron_bars")
+                t.set(c - 1, y, c + i, "iron_bars"); t.set(c + 1, y, c + i, "iron_bars")
+        t.set(c, y, c, "ladder[facing=north]")
+        t.set(c, y, c + 1, "white_concrete")  # podpora drabiny
+        if y % 25 == 0:
+            for x, z in ((c - 1, c - 1), (c + 1, c - 1), (c - 1, c + 1), (c + 1, c + 1)):
+                t.set(x, y, z, "redstone_lamp[lit=true]")
+    # odciągi: 4 kierunki x 3 wysokości, schodkowo z łańcuchów
+    for h in (50, 100, 145):
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ax, az = c + dx * R, c + dz * R
+            t.set(ax, 0, az, "gray_concrete"); t.set(ax, 1, az, "polished_andesite")
+            steps = R - 1
+            for y in range(2, h + 1):  # jeden blok liny na każdą wysokość -> lina bez przerw
+                f = (h - y) / (h - 2)
+                x = round(c + dx * (1 + f * steps)); z = round(c + dz * (1 + f * steps))
+                if t.get(x, y, z) is None:
+                    t.set(x, y, z, "chain[axis=y]")
+    t.set(c, H + 1, c, "redstone_lamp[lit=true]"); t.set(c, H, c, "redstone_block")
+    t.fill(c, H + 2, c, c, H + 6, c, "lightning_rod"); t.set(c, H + 7, c, "end_rod[facing=up]")
+    _antena_bunkier(t, c + 4, c + 4)
+    return t
+
+
+def _antena_telewizyjna():
+    """Betonowa wieża telewizyjna z oszklonym tarasem i iglicą."""
+    H = 120
+    t = Template(19, H + 52, 19, 53)
+    c = 9
+    t.disk(c, c, 8, 0, "polished_andesite")
+    t.disk(c, c, 4, 1, "light_gray_concrete"); t.disk(c, c, 3, 1, "air")
+    for y in range(1, H):
+        r = 3 if y < 40 else 2
+        t.ring(c, c, r, y, y, "light_gray_concrete")
+        t.disk(c, c, r - 1, y, "air")
+        t.set(c, y, c, "ladder[facing=north]"); t.set(c, y, c + 1, "light_gray_concrete")
+    t.set(c, 1, c - 3, "air"); t.set(c, 2, c - 3, "air")
+    t.set(c, 1, c - 4, "air"); t.set(c, 2, c - 4, "air")
+    # taras widokowy
+    t.disk(c, c, 8, H, "smooth_quartz")
+    for y in range(H + 1, H + 5):
+        t.ring(c, c, 8, y, y, "light_blue_stained_glass_pane" if y < H + 4 else "smooth_quartz")
+        t.disk(c, c, 7, y, "air")
+    t.disk(c, c, 8, H + 5, "smooth_quartz_slab[type=bottom]")
+    t.disk(c, c, 6, H + 5, "smooth_quartz")
+    t.set(c, H + 4, c, "sea_lantern")
+    t.chest(c + 3, H + 1, c, "west", "antena_nadawcza"); t.chest(c - 3, H + 1, c, "east", "antena_nadawcza")
+    for x, z in ((c + 5, c + 5), (c - 5, c + 5), (c + 5, c - 5)):
+        t.set(x, H + 1, z, "spruce_slab[type=bottom]")
+    t.set(c, H, c, "air")
+    # iglica
+    for y in range(H + 6, H + 46):
+        t.set(c, y, c, "iron_block" if y % 5 == 0 else "iron_bars")
+        if y % 10 == 0:
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                t.set(c + dx, y, c + dz, "redstone_lamp[lit=true]")
+    t.fill(c, H + 46, c, c, H + 50, c, "lightning_rod"); t.set(c, H + 51, c, "end_rod[facing=up]")
+    return t
+
+
+def _antena_satelitarna():
+    """Stacja z wielką czaszą satelitarną i krótkim masztem."""
+    t = Template(25, 46, 25, 54)
+    c = 12
+    t.fill(0, 0, 0, 24, 0, 24, "gravel")
+    t.walls(0, 1, 0, 24, 2, 24, "iron_bars"); t.fill(12, 1, 0, 12, 2, 0, "air")
+    # podstawa i czasza
+    t.fill(c - 1, 1, c - 1, c + 1, 8, c + 1, "light_gray_concrete")
+    for x in range(c - 10, c + 11):
+        for z in range(c - 10, c + 11):
+            d2 = (x - c) ** 2 + (z - c) ** 2
+            if d2 <= 100:
+                y = 9 + round(d2 / 18)
+                t.set(x, y, z, "white_concrete")
+                if d2 > 81:
+                    t.set(x, y + 1, z, "smooth_quartz_slab[type=bottom]")
+    for y in range(10, 17):
+        t.set(c, y, c, "iron_bars")
+    t.set(c, 17, c, "redstone_lamp[lit=true]")
+    for dx, dz in ((6, 0), (-6, 0), (0, 6)):
+        for i in range(1, 6):
+            t.set(c + dx - dx * i // 6, 11 + i, c + dz - dz * i // 6, "chain[axis=y]")
+    # mały maszt obok
+    for y in range(1, 40):
+        t.set(20, y, 20, "red_concrete" if (y // 6) % 2 == 0 else "white_concrete")
+        t.set(20, y, 19, "ladder[facing=north]")
+    t.set(20, 40, 20, "redstone_lamp[lit=true]"); t.fill(20, 41, 20, 20, 44, 20, "lightning_rod"); t.set(20, 45, 20, "end_rod[facing=up]")
+    _antena_bunkier(t, 2, 16)
+    return t
+
+
+def antena_nadawcza():
+    return {
+        "kratownica": _antena_kratownica(),
+        "kratownica_malowana": _antena_kratownica(paint=True),
+        "odciagi": _antena_odciagi(),
+        "telewizyjna": _antena_telewizyjna(),
+        "satelitarna": _antena_satelitarna(),
+    }
 
 
 NEW_ANTENA = [("antena_nadawcza", "Antena Nadawcza", antena_nadawcza,
@@ -1949,18 +2156,25 @@ def main():
         "max_format": 94,
     }})
     for key, name, build, biomes, start_y, adapt, spacing, separation, salt in STRUCTURES:
-        t = build()
-        os.makedirs(os.path.join(data, "structure"), exist_ok=True)
-        t.save(os.path.join(data, "structure", key + ".nbt"))
+        built = build()
+        variants = built if isinstance(built, dict) else {None: built}
+        os.makedirs(os.path.join(data, "structure", key), exist_ok=True)
+        elements = []
+        for vname, t in variants.items():
+            loc = key if vname is None else f"{key}/{vname}"
+            t.save(os.path.join(data, "structure", loc + ".nbt"))
+            elements.append({"weight": 1, "element": {
+                "element_type": "minecraft:single_pool_element",
+                "location": f"{NS}:{loc}",
+                "projection": "rigid",
+                "processors": "minecraft:empty",
+            }})
+        if not os.listdir(os.path.join(data, "structure", key)):
+            os.rmdir(os.path.join(data, "structure", key))
         dump(os.path.join(data, "tags", "worldgen", "biome", "has_structure", key + ".json"), {"values": biomes})
         dump(os.path.join(data, "worldgen", "template_pool", key, "start.json"), {
             "fallback": "minecraft:empty",
-            "elements": [{"weight": 1, "element": {
-                "element_type": "minecraft:single_pool_element",
-                "location": f"{NS}:{key}",
-                "projection": "rigid",
-                "processors": "minecraft:empty",
-            }}],
+            "elements": elements,
         })
         structure = {
             "type": "minecraft:jigsaw",
@@ -1991,7 +2205,8 @@ def main():
             "placement": {"type": "minecraft:random_spread", "spacing": spacing, "separation": separation, "salt": salt},
         })
         dump(os.path.join(data, "loot_table", "chests", key + ".json"), chest_loot(key))
-        print(f"{key:22s} {name:22s} rozmiar={t.size} bloki={len(t.blocks)} byty={len(t.entities)}")
+        for vname, t in variants.items():
+            print(f"{key + ('/' + vname if vname else ''):34s} {name:24s} rozmiar={t.size} bloki={len(t.blocks)} byty={len(t.entities)}")
     dump(os.path.join(data, "loot_table", "archaeology", "wykopalisko.json"), {"type": "minecraft:archaeology", "pools": [{"rolls": 1, "entries": [
         entry("diamond", 2), entry("emerald", 4, (1, 3)), entry("gold_ingot", 4, (1, 3)), entry("archer_pottery_sherd", 2),
         entry("prize_pottery_sherd", 2), entry("skull_pottery_sherd", 2), entry("sniffer_egg", 1), entry("wayfinder_armor_trim_smithing_template", 1)]}],

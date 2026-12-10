@@ -3,15 +3,22 @@ plugins {
 }
 
 group = "pl.customstructures"
-version = "1.5.1"
+version = "1.6.0"
 
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
 }
 
+// Wersja Minecrafta, pod którą budujemy: ./gradlew build -Pmc=1.21.11 (domyślnie 1.21.4, działa też na nowszych)
+val mc = (findProperty("mc") as String?) ?: "1.21.4"
+
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:$mc-R0.1-SNAPSHOT")
+}
+
+tasks.jar {
+    archiveFileName.set("CustomStructures-${project.version}-mc$mc.jar")
 }
 
 java {
@@ -26,7 +33,7 @@ tasks.withType<JavaCompile>().configureEach {
 
 tasks.processResources {
     filteringCharset = "UTF-8"
-    val props = mapOf("version" to project.version)
+    val props = mapOf("version" to project.version, "apiVersion" to mc)
     inputs.properties(props)
     filesMatching("paper-plugin.yml") {
         expand(props)

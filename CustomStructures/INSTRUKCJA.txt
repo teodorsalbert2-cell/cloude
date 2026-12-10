@@ -1,22 +1,20 @@
-CustomStructures 1.5.1 – plugin na Paper 1.21.11 (Java 21)
+CustomStructures 1.6.0 – plugin na Paper/Purpur (Java 21)
 ==========================================================
 
-INSTALACJA (przez SFTP)
-1. Wgraj CustomStructures-1.5.1.jar do folderu plugins/ na serwerze.
-2. Utwórz folder plugins/CustomStructures/ i wgraj do niego plik
-   mc_world_custom_structures.zip (ten ze światem i datapackiem).
-3. Zrestartuj serwer (pełny restart, nie /reload).
-   Plugin sam wypakuje world/datapacks/custom_structures z zipa do
-   plugins/CustomStructures/custom_structures i zarejestruje datapack.
-   W logu powinno być:
-     [CustomStructures] Wypakowano datapack z mc_world_custom_structures.zip ...
-     [CustomStructures] Zarejestrowano datapack z folderu ...
-     [CustomStructures] Wczytano 51 struktur z datapacka.
-   Zamiast zipa można też wgrać sam folder custom_structures
-   do plugins/CustomStructures/custom_structures/.
+KTÓRY JAR?
+  CustomStructures-1.6.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
+  CustomStructures-1.6.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
+  Wgraj tylko jeden z nich i usuń starsze wersje CustomStructures z plugins/.
 
-NIE wgrywaj datapacka ręcznie do world/datapacks – plugin robi to sam
-dla każdego świata. Struktury pojawiają się tylko w NOWYCH chunkach.
+INSTALACJA
+1. Wgraj wybrany jar do folderu plugins/ (panel: Menedżer plików albo SFTP).
+2. Zrestartuj serwer (pełny restart, nie /reload).
+   Datapack z 51 strukturami jest w jarze – nic więcej nie trzeba wgrywać.
+   W logu powinno być:
+     [CustomStructures] Zarejestrowano datapack wbudowany w jar.
+     [CustomStructures] Wczytano 51 struktur z datapacka: ...
+NIE wgrywaj datapacka do world/datapacks. Struktury pojawiają się tylko
+w NOWYCH (jeszcze niewygenerowanych) chunkach.
 
 KOMENDY (tylko z uprawnieniem customstructures.admin, domyślnie op)
   /struktury             – 15 najbliższych struktur: nazwa, X/Z, odległość, klikalne [TP]
@@ -24,8 +22,14 @@ KOMENDY (tylko z uprawnieniem customstructures.admin, domyślnie op)
                            (Tab podpowiada nazwy, np. wieza_maga; działa też Nether/End)
   /struktury tp <x> <z>  – teleport na koordy (używany przez przycisk [TP])
   /struktury przeladuj   – przeładowanie config.yml
-Gracze bez uprawnienia nie widzą tej komendy w podpowiedziach,
+Gracze bez uprawnienia nie widzą tych komend w podpowiedziach,
 a serwer odpowiada im jak na nieznaną komendę.
+
+STRUKTURY (51)
+Zwykłe, podziemne, oceaniczne, w Netherze i w Endzie. Antena Nadawcza
+(ok. 175 kratek) ma 5 wariantów: kratownica, kratownica malowana,
+maszt z odciągami, wieża telewizyjna, stacja satelitarna.
+W lootach nie ma map ani kompasów.
 
 BOSSOWIE (9)
 Wladca Otchlani, Czempion Areny, Krolowa Lodu, Mroczny Arcymag (evoker), Iluzjonista,
@@ -35,10 +39,12 @@ Umiejętności: fala uderzeniowa, przywoływanie sług, szał poniżej 50% HP
 (sekcja umiejetnosci-bossow w config.yml).
 
 KONFIGURACJA: plugins/CustomStructures/config.yml
-  boss-bary.wlaczone, boss-bary.promien, ogloszenia.wlaczone,
-  lista bossów, polskie nazwy struktur (nazwy-struktur), wszystkie teksty.
+  boss-bary (wlaczone, promien), ogloszenia.wlaczone, bossowie, umiejetnosci-bossow,
+  szukanie (promien-chunkow, limit-wynikow), nazwy-struktur, wiadomosci.
+Nowi bossowie z nowszych wersji dopisują się do istniejącego configu sami.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build   ->  build/libs/CustomStructures-1.5.1.jar
-  Jeśli wrzucisz datapack do src/main/resources/custom_structures/,
-  zostanie wbudowany w jar i zip w plugins/CustomStructures/ nie będzie potrzebny.
+  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.6.0-mc1.21.11.jar
+  ./gradlew build               ->  build/libs/CustomStructures-1.6.0-mc1.21.4.jar
+  Datapack generuje skrypt: python3 tools/generate_datapack.py
+  (ilość łupów: DROP, odstępy między strukturami: DENSITY).
