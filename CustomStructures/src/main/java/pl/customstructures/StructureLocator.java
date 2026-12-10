@@ -56,6 +56,24 @@ public final class StructureLocator {
         return list;
     }
 
+    /** Struktura po kluczu (wieza_maga, cs:wieza_maga) albo po polskiej nazwie bez spacji (wieża_maga / WiezaMaga). */
+    public Structure find(String typed) {
+        String t = simplify(typed.contains(":") ? typed.substring(typed.indexOf(':') + 1) : typed);
+        for (Structure st : customStructures()) {
+            NamespacedKey key = keyOf(st);
+            if (simplify(key.getKey()).equals(t) || simplify(displayName(key)).equals(t)) {
+                return st;
+            }
+        }
+        return null;
+    }
+
+    private static String simplify(String s) {
+        String n = java.text.Normalizer.normalize(s.replace('ł', 'l').replace('Ł', 'L'), java.text.Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "");
+        return n.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "");
+    }
+
     public static NamespacedKey keyOf(Structure structure) {
         return RegistryAccess.registryAccess().getRegistry(RegistryKey.STRUCTURE).getKey(structure);
     }

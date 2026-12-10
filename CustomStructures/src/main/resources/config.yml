@@ -175,6 +175,11 @@ wiadomosci:
   wpis: "<gray><nr>.</gray> <yellow><nazwa></yellow> <gray>X:</gray> <white><x></white> <gray>Z:</gray> <white><z></white> <dark_gray>(<odleglosc> kratek)</dark_gray> <tp>"
   przycisk-tp: "<green><bold>[TP]</bold></green>"
   przycisk-tp-opis: "<gray>Kliknij, aby się teleportować na</gray> <white><x> ~ <z></white>"
+  # /struktury tp <nazwa>; <nazwa> – polska nazwa struktury
+  tp-szukam: "<gray>Szukam najbliższej struktury</gray> <yellow><nazwa></yellow><gray>...</gray>"
+  tp-brak: "<red>Nie znaleziono struktury</red> <yellow><nazwa></yellow> <red>w zasięgu.</red>"
+  tp-nieznana: "<red>Nie ma struktury o nazwie</red> <yellow><nazwa></yellow><red>. Użyj Tab, aby zobaczyć listę.</red>"
+  teleport-struktura: "<green>Teleportowano do</green> <yellow><nazwa></yellow> <white>(<x> <y> <z>)</white><green>.</green>"
   teleport: "<green>Teleportowano na</green> <white><x> <y> <z></white><green>.</green>"
   tylko-gracz: "<red>Tej komendy może użyć tylko gracz.</red>"
   przeladowano: "<green>Przeładowano konfigurację.</green>"
