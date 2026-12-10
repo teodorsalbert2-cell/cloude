@@ -1,0 +1,9 @@
+{
+  "values": [
+    "minecraft:meadow",
+    "minecraft:plains",
+    "#minecraft:is_taiga",
+    "minecraft:windswept_hills",
+    "minecraft:savanna_plateau"
+  ]
+}

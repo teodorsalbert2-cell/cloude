@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "cs:lesna_kapliczka",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 8,
+    "salt": 71625316
+  }
+}

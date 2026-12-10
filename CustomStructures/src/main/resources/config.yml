@@ -51,7 +51,21 @@ ochrona:
 
 # Polskie nazwy struktur (klucz = nazwa struktury bez "cs:")
 nazwy-struktur:
-  {}
+  wieza_maga: "Wieża Maga"
+  opuszczona_chata: "Opuszczona Chata"
+  ruiny_swiatyni: "Ruiny Świątyni"
+  obozowisko_bandytow: "Obóz Bandytów"
+  stara_latarnia: "Stara Latarnia"
+  lesna_kapliczka: "Leśna Kapliczka"
+  kopalnia_krasnoludow: "Kopalnia Krasnoludów"
+  chatka_wiedzmy: "Chatka Wiedźmy"
+  piramida_schodkowa: "Schodkowa Piramida"
+  lodowa_iglica: "Lodowa Iglica"
+  arena_czempiona: "Arena Czempiona"
+  palac_krolowej_lodu: "Pałac Królowej Lodu"
+  cytadela_otchlani: "Cytadela Otchłani"
+  stary_cmentarz: "Stary Cmentarz"
+  straznica: "Strażnica Graniczna"
 
 # --- Wiadomości ---------------------------------------------------------
 wiadomosci:

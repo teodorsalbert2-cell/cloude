@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "description": "CustomStructures – 15 struktur, bossowie i loot",
+    "pack_format": 61,
+    "supported_formats": [
+      61,
+      94
+    ],
+    "min_format": 61,
+    "max_format": 94
+  }
+}

@@ -2,7 +2,7 @@ name: CustomStructures
 version: '${version}'
 main: pl.customstructures.CustomStructuresPlugin
 bootstrapper: pl.customstructures.CustomStructuresBootstrap
-api-version: '1.21.11'
+api-version: '1.21.4'
 description: Wbudowany datapack z 15 strukturami, ukryta lista struktur dla adminów i boss bary.
 load: STARTUP
 permissions:
