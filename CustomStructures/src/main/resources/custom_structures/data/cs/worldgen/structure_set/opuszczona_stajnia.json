@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "cs:opuszczona_stajnia",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 18,
+    "separation": 6,
+    "salt": 71625348
+  }
+}

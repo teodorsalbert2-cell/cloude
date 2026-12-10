@@ -5,6 +5,16 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Particle;
+import org.bukkit.Sound;
+import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Mob;
+import org.bukkit.event.entity.CreatureSpawnEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
+import org.bukkit.util.Vector;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.entity.Entity;
@@ -39,7 +49,8 @@ import java.util.UUID;
  */
 public final class BossBarManager implements Listener {
 
-    private record BossDef(String name, String normalized, BossBar.Color color, BossBar.Overlay overlay) {
+    private record BossDef(String name, String normalized, BossBar.Color color, BossBar.Overlay overlay,
+                           EntityType minion, int minionCount) {
     }
 
     private final class Tracked {
@@ -47,6 +58,9 @@ public final class BossBarManager implements Listener {
         final BossDef def;
         final BossBar bar;
         final Set<UUID> viewers = new HashSet<>();
+        int nextSummon = Bukkit.getCurrentTick() + 100;
+        int nextWave = Bukkit.getCurrentTick() + 60;
+        boolean enraged;
 
         Tracked(LivingEntity entity, BossDef def) {
             this.entity = entity;
@@ -69,6 +83,13 @@ public final class BossBarManager implements Listener {
     private boolean barsEnabled;
     private boolean announceEnabled;
     private double radius;
+    private boolean abilities;
+    private double rageBelow;
+    private int summonEvery;
+    private int waveEvery;
+    private double waveRadius;
+    private double waveDamage;
+    private int maxMinions;
 
     public BossBarManager(CustomStructuresPlugin plugin) {
         this.plugin = plugin;
@@ -88,13 +109,22 @@ public final class BossBarManager implements Listener {
         barsEnabled = cfg.getBoolean("boss-bary.wlaczone", true);
         announceEnabled = cfg.getBoolean("ogloszenia.wlaczone", true);
         radius = Math.max(1.0, cfg.getDouble("boss-bary.promien", 32.0));
+        abilities = cfg.getBoolean("umiejetnosci-bossow.wlaczone", true);
+        rageBelow = cfg.getDouble("umiejetnosci-bossow.szal-ponizej-hp", 0.5);
+        summonEvery = (int) (20 * Math.max(3.0, cfg.getDouble("umiejetnosci-bossow.przywolanie-co-sekund", 20)));
+        waveEvery = (int) (20 * Math.max(3.0, cfg.getDouble("umiejetnosci-bossow.fala-co-sekund", 12)));
+        waveRadius = cfg.getDouble("umiejetnosci-bossow.fala-promien", 6);
+        waveDamage = cfg.getDouble("umiejetnosci-bossow.fala-obrazenia", 6);
+        maxMinions = cfg.getInt("umiejetnosci-bossow.max-slug", 6);
         for (Map<?, ?> map : cfg.getMapList("bossowie")) {
             Object nameObj = map.get("nazwa");
             if (nameObj == null) continue;
             String name = nameObj.toString();
             BossBar.Color color = parseEnum(BossBar.Color.class, map.get("kolor"), BossBar.Color.RED);
             BossBar.Overlay overlay = parseEnum(BossBar.Overlay.class, map.get("styl"), BossBar.Overlay.PROGRESS);
-            bosses.add(new BossDef(name, normalize(name), color, overlay));
+            EntityType minion = parseEnum(EntityType.class, map.get("slugi"), null);
+            int minionCount = map.get("ilosc-slug") instanceof Number n ? n.intValue() : 2;
+            bosses.add(new BossDef(name, normalize(name), color, overlay, minion, minionCount));
         }
         long period = Math.max(1L, cfg.getLong("boss-bary.odswiezanie-tickow", 10L));
         task = plugin.getServer().getScheduler().runTaskTimer(plugin, this::tick, period, period);
@@ -203,6 +233,9 @@ public final class BossBarManager implements Listener {
             } else {
                 t.refresh();
             }
+            if (abilities) {
+                useAbilities(t, e.getValue());
+            }
             Set<UUID> now = new HashSet<>();
             for (Player p : e.getValue()) {
                 now.add(p.getUniqueId());
@@ -220,6 +253,73 @@ public final class BossBarManager implements Listener {
                 }
             }
         }
+    }
+
+    // ---------------------------------------------------------------- umiejętności
+
+    private void useAbilities(Tracked t, Set<Player> near) {
+        LivingEntity boss = t.entity;
+        int now = Bukkit.getCurrentTick();
+        List<Player> targets = near.stream()
+                .filter(p -> p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE)
+                .toList();
+        if (targets.isEmpty()) return;
+
+        // szał poniżej progu HP: siła i szybkość na stałe
+        if (!t.enraged && boss.getHealth() <= maxHealth(boss) * rageBelow) {
+            t.enraged = true;
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.STRENGTH, PotionEffect.INFINITE_DURATION, 1, false, false));
+            boss.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, PotionEffect.INFINITE_DURATION, 0, false, false));
+            boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_RAVAGER_ROAR, 2f, 0.7f);
+            Component msg = plugin.messages().get("boss-szal", Placeholder.component("boss", bossName(boss, t.def)));
+            targets.forEach(p -> p.sendMessage(msg));
+        }
+
+        // fala uderzeniowa: odrzuca i rani graczy blisko bossa
+        if (now >= t.nextWave) {
+            t.nextWave = now + (t.enraged ? waveEvery * 2 / 3 : waveEvery);
+            boolean hit = false;
+            for (Player p : targets) {
+                if (p.getWorld() != boss.getWorld()) continue;
+                double d = p.getLocation().distance(boss.getLocation());
+                if (d > waveRadius) continue;
+                Vector push = p.getLocation().toVector().subtract(boss.getLocation().toVector()).setY(0);
+                if (push.lengthSquared() < 0.01) push = new Vector(0, 0, 1);
+                p.setVelocity(push.normalize().multiply(1.4).setY(0.55));
+                p.damage(waveDamage * (t.enraged ? 1.5 : 1.0), boss);
+                hit = true;
+            }
+            if (hit) {
+                boss.getWorld().spawnParticle(Particle.EXPLOSION, boss.getLocation().add(0, 1, 0), 6, 1.5, 0.5, 1.5);
+                boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_GENERIC_EXPLODE, 1.2f, 0.8f);
+            }
+        }
+
+        // przywołanie sług
+        if (t.def.minion() != null && now >= t.nextSummon) {
+            t.nextSummon = now + summonEvery;
+            long alive = boss.getNearbyEntities(20, 10, 20).stream()
+                    .filter(e -> e.getType() == t.def.minion() && e.customName() == null).count();
+            int toSpawn = (int) Math.min(t.def.minionCount() + (t.enraged ? 1 : 0), maxMinions - alive);
+            for (int i = 0; i < toSpawn; i++) {
+                Location loc = boss.getLocation().add((Math.random() - 0.5) * 6, 0.5, (Math.random() - 0.5) * 6);
+                boss.getWorld().spawnEntity(loc, t.def.minion(), CreatureSpawnEvent.SpawnReason.CUSTOM, e -> {
+                    if (e instanceof Mob mob) {
+                        mob.setTarget(targets.get((int) (Math.random() * targets.size())));
+                    }
+                });
+            }
+            if (toSpawn > 0) {
+                boss.getWorld().spawnParticle(Particle.LARGE_SMOKE, boss.getLocation().add(0, 1, 0), 30, 2, 1, 2, 0.02);
+                boss.getWorld().playSound(boss.getLocation(), Sound.ENTITY_EVOKER_PREPARE_SUMMON, 1.5f, 1f);
+                Component msg = plugin.messages().get("boss-przywolanie", Placeholder.component("boss", bossName(boss, t.def)));
+                targets.forEach(p -> p.sendMessage(msg));
+            }
+        }
+    }
+
+    private static Component bossName(LivingEntity boss, BossDef def) {
+        return boss.customName() != null ? boss.customName() : Component.text(def.name());
     }
 
     private void hideAll(Tracked t) {

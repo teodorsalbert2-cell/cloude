@@ -3,6 +3,13 @@ package pl.customstructures;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+
 public final class CustomStructuresPlugin extends JavaPlugin {
 
     public static final String ADMIN_PERMISSION = "customstructures.admin";
@@ -16,6 +23,7 @@ public final class CustomStructuresPlugin extends JavaPlugin {
         saveDefaultConfig();
         // dopisz do istniejącego config.yml nowe klucze z nowszej wersji pluginu
         getConfig().options().copyDefaults(true);
+        addMissingBosses();
         saveConfig();
         messages.load(getConfig());
 
@@ -46,6 +54,28 @@ public final class CustomStructuresPlugin extends JavaPlugin {
         }
         if (locator != null) {
             locator.cancelAll();
+        }
+    }
+
+    /** Dopisuje do listy bossów w istniejącym config.yml bossów dodanych w nowszej wersji pluginu. */
+    private void addMissingBosses() {
+        if (getConfig().getDefaults() == null) return;
+        List<Map<?, ?>> current = new ArrayList<>(getConfig().getMapList("bossowie"));
+        Set<String> names = new HashSet<>();
+        for (Map<?, ?> m : current) {
+            if (m.get("nazwa") != null) names.add(m.get("nazwa").toString().toLowerCase(Locale.ROOT));
+        }
+        boolean changed = false;
+        for (Map<?, ?> def : getConfig().getDefaults().getMapList("bossowie")) {
+            Object name = def.get("nazwa");
+            if (name != null && names.add(name.toString().toLowerCase(Locale.ROOT))) {
+                current.add(def);
+                changed = true;
+            }
+        }
+        if (changed) {
+            getConfig().set("bossowie", current);
+            getLogger().info("Dodano nowych bossów do config.yml.");
         }
     }
 

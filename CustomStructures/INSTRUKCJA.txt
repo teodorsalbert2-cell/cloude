@@ -1,8 +1,8 @@
-CustomStructures 1.2.0 – plugin na Paper 1.21.11 (Java 21)
+CustomStructures 1.3.0 – plugin na Paper 1.21.11 (Java 21)
 ==========================================================
 
 INSTALACJA (przez SFTP)
-1. Wgraj CustomStructures-1.2.0.jar do folderu plugins/ na serwerze.
+1. Wgraj CustomStructures-1.3.0.jar do folderu plugins/ na serwerze.
 2. Utwórz folder plugins/CustomStructures/ i wgraj do niego plik
    mc_world_custom_structures.zip (ten ze światem i datapackiem).
 3. Zrestartuj serwer (pełny restart, nie /reload).
@@ -11,7 +11,7 @@ INSTALACJA (przez SFTP)
    W logu powinno być:
      [CustomStructures] Wypakowano datapack z mc_world_custom_structures.zip ...
      [CustomStructures] Zarejestrowano datapack z folderu ...
-     [CustomStructures] Wczytano 30 struktur z datapacka.
+     [CustomStructures] Wczytano 50 struktur z datapacka.
    Zamiast zipa można też wgrać sam folder custom_structures
    do plugins/CustomStructures/custom_structures/.
 
@@ -25,16 +25,18 @@ KOMENDY (tylko z uprawnieniem customstructures.admin, domyślnie op)
 Gracze bez uprawnienia nie widzą tej komendy w podpowiedziach,
 a serwer odpowiada im jak na nieznaną komendę.
 
-BOSSOWIE
-Moby o nazwie "Wladca Otchlani", "Czempion Areny", "Krolowa Lodu" mają
-boss bar z HP (widoczny w promieniu 32 kratek). Po zabiciu: ogłoszenie
-na czacie, kto pokonał bossa – bez koordów.
+BOSSOWIE (9)
+Wladca Otchlani, Czempion Areny, Krolowa Lodu, Mroczny Arcymag (evoker), Iluzjonista,
+Bestia Wojny (ravager), Pradawny Straznik (elder guardian), Wiedzma Bagien, Ognisty Tyran (blaze).
+Boss bar z HP w promieniu 32 kratek, ogłoszenie po zabiciu (bez koordów).
+Umiejętności: fala uderzeniowa, przywoływanie sług, szał poniżej 50% HP
+(sekcja umiejetnosci-bossow w config.yml).
 
 KONFIGURACJA: plugins/CustomStructures/config.yml
   boss-bary.wlaczone, boss-bary.promien, ogloszenia.wlaczone,
   lista bossów, polskie nazwy struktur (nazwy-struktur), wszystkie teksty.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build   ->  build/libs/CustomStructures-1.2.0.jar
+  ./gradlew build   ->  build/libs/CustomStructures-1.3.0.jar
   Jeśli wrzucisz datapack do src/main/resources/custom_structures/,
   zostanie wbudowany w jar i zip w plugins/CustomStructures/ nie będzie potrzebny.

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "cs:fort_najezdzcow",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 33,
+    "separation": 11,
+    "salt": 71625342
+  }
+}

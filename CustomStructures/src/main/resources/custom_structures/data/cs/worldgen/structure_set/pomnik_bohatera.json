@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "cs:pomnik_bohatera",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 22,
+    "separation": 8,
+    "salt": 71625356
+  }
+}

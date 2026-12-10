@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "cs:szalas_pustelnika",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 6,
+    "salt": 71625347
+  }
+}

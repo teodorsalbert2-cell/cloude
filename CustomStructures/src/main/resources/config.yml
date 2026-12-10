@@ -20,16 +20,67 @@ ogloszenia:
 # Moby rozpoznawane jako bossowie (po nazwie; wielkość liter i polskie znaki bez znaczenia).
 # kolor: PINK, BLUE, RED, GREEN, YELLOW, PURPLE, WHITE
 # styl:  PROGRESS, NOTCHED_6, NOTCHED_10, NOTCHED_12, NOTCHED_20
+# slugi: typ moba przywoływanego przez bossa (np. VEX, ZOMBIE), ilosc-slug: ile naraz
 bossowie:
   - nazwa: "Wladca Otchlani"
     kolor: PURPLE
     styl: NOTCHED_10
+    slugi: WITHER_SKELETON
+    ilosc-slug: 2
   - nazwa: "Czempion Areny"
     kolor: RED
     styl: NOTCHED_10
+    slugi: VINDICATOR
+    ilosc-slug: 2
   - nazwa: "Krolowa Lodu"
     kolor: BLUE
     styl: NOTCHED_10
+    slugi: STRAY
+    ilosc-slug: 3
+  - nazwa: "Mroczny Arcymag"
+    kolor: PURPLE
+    styl: NOTCHED_12
+    slugi: VEX
+    ilosc-slug: 3
+  - nazwa: "Iluzjonista"
+    kolor: BLUE
+    styl: NOTCHED_12
+    slugi: PILLAGER
+    ilosc-slug: 2
+  - nazwa: "Bestia Wojny"
+    kolor: RED
+    styl: NOTCHED_20
+    slugi: PILLAGER
+    ilosc-slug: 3
+  - nazwa: "Pradawny Straznik"
+    kolor: GREEN
+    styl: NOTCHED_12
+    slugi: GUARDIAN
+    ilosc-slug: 2
+  - nazwa: "Wiedzma Bagien"
+    kolor: GREEN
+    styl: NOTCHED_10
+    slugi: CAVE_SPIDER
+    ilosc-slug: 3
+  - nazwa: "Ognisty Tyran"
+    kolor: YELLOW
+    styl: NOTCHED_12
+    slugi: BLAZE
+    ilosc-slug: 2
+
+# --- Umiejętności bossów (działają tylko, gdy gracz jest w promieniu boss bara) ---
+umiejetnosci-bossow:
+  wlaczone: true
+  # poniżej tej części HP boss wpada w szał (Siła II + Szybkość)
+  szal-ponizej-hp: 0.5
+  # co ile sekund boss przywołuje sługi
+  przywolanie-co-sekund: 20
+  # maksymalnie tyle sług naraz w pobliżu bossa
+  max-slug: 6
+  # fala uderzeniowa: co ile sekund, promień, obrażenia (w szale 1.5x)
+  fala-co-sekund: 12
+  fala-promien: 6
+  fala-obrazenia: 6.0
 
 # --- Szukanie struktur (/struktury) -------------------------------------
 szukanie:
@@ -81,6 +132,26 @@ nazwy-struktur:
   oboz_mysliwych: "Obóz Myśliwych"
   pasieka: "Pasieka"
   posterunek_pustkowia: "Posterunek na Pustkowiu"
+  mroczna_rezydencja: "Mroczna Rezydencja"
+  fort_najezdzcow: "Fort Najeźdźców"
+  zatopiona_swiatynia: "Zatopiona Świątynia"
+  wieza_iluzjonisty: "Wieża Iluzjonisty"
+  bagienna_krypta: "Bagienna Krypta"
+  ognista_kaplica: "Ognista Kaplica"
+  szalas_pustelnika: "Szałas Pustelnika"
+  opuszczona_stajnia: "Opuszczona Stajnia"
+  porzucone_targowisko: "Porzucone Targowisko"
+  wieza_sygnalowa: "Wieża Sygnałowa"
+  kamieniolom: "Kamieniołom"
+  wielkie_drzewo: "Wielkie Drzewo"
+  lodowa_krypta: "Lodowa Krypta"
+  zapomniana_biblioteka: "Zapomniana Biblioteka"
+  pracownia_alchemika: "Pracownia Alchemika"
+  pomnik_bohatera: "Pomnik Bohatera"
+  wykopalisko: "Wykopalisko"
+  maly_port: "Mały Port"
+  spalona_straznica: "Spalona Strażnica"
+  ametystowa_grota: "Ametystowa Grota"
 
 # --- Wiadomości ---------------------------------------------------------
 wiadomosci:
@@ -89,6 +160,8 @@ wiadomosci:
   boss-bar: "<boss> <gray>–</gray> <red><hp></red><gray>/</gray><red><max></red> <red>❤</red>"
   # <gracz> – kto pokonał, <boss> – nazwa bossa (bez koordów!)
   boss-pokonany: "<gold>⚔</gold> <yellow><gracz></yellow> <gray>pokonał(a) bossa</gray> <red><boss></red><gray>!</gray>"
+  boss-szal: "<dark_red><bold>!</bold></dark_red> <boss> <red>wpada w szał!</red>"
+  boss-przywolanie: "<dark_gray>»</dark_gray> <boss> <gray>wzywa sługi!</gray>"
   boss-zginal: "<gold>⚔</gold> <gray>Boss</gray> <red><boss></red> <gray>został pokonany!</gray>"
   szukanie: "<gray>Szukam struktur w promieniu <white><promien></white> kratek...</gray>"
   juz-szukam: "<red>Poczekaj, poprzednie szukanie jeszcze trwa.</red>"
