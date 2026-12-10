@@ -4,6 +4,11 @@
     "minecraft:sunflower_plains",
     "minecraft:meadow",
     "minecraft:savanna",
-    "minecraft:desert"
+    "minecraft:desert",
+    "minecraft:forest",
+    "minecraft:birch_forest",
+    "minecraft:taiga",
+    "minecraft:snowy_plains",
+    "minecraft:flower_forest"
   ]
 }

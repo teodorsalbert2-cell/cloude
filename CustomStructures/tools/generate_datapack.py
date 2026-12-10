@@ -1602,8 +1602,9 @@ def antena_nadawcza():
 
 
 NEW_ANTENA = [("antena_nadawcza", "Antena Nadawcza", antena_nadawcza,
-               ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna", "minecraft:desert"],
-               -1, "beard_thin", 30, 10, 71625361)]
+               ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna", "minecraft:desert",
+                "minecraft:forest", "minecraft:birch_forest", "minecraft:taiga", "minecraft:snowy_plains", "minecraft:flower_forest"],
+               -1, "beard_thin", 16, 6, 71625361)]
 
 # ----------------------------------------------------------------------------- definicje
 
@@ -1630,8 +1631,8 @@ STEP = {"kopalnia_krasnoludow": "underground_structures", "cytadela_otchlani": "
 
 # ----------------------------------------------------------------------------- loot
 
-# mnożnik ilości łupów (0.54 = o 40% i jeszcze 10% mniej niż w 1.3.0)
-DROP = 0.54
+# mnożnik ilości łupów (0.48 – kolejne obniżki łupów względem 1.3.0)
+DROP = 0.48
 
 
 def scaled(rng):

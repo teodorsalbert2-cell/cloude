@@ -4,7 +4,7 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 4,
+        "min": 3,
         "max": 6
       },
       "entries": [
@@ -17,7 +17,7 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
+                "min": 1,
                 "max": 4
               }
             }
@@ -32,8 +32,8 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
-                "max": 4
+                "min": 1,
+                "max": 3
               }
             }
           ]
@@ -47,7 +47,7 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
+                "min": 1,
                 "max": 4
               }
             }
@@ -62,7 +62,7 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
+                "min": 1,
                 "max": 4
               }
             }
@@ -93,7 +93,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 3,
-                "max": 9
+                "max": 8
               }
             }
           ]
@@ -108,7 +108,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 4,
-                "max": 13
+                "max": 12
               }
             }
           ]
@@ -123,7 +123,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 4,
-                "max": 9
+                "max": 8
               }
             }
           ]
@@ -137,7 +137,7 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
+                "min": 1,
                 "max": 4
               }
             }
@@ -197,7 +197,7 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
+                "min": 1,
                 "max": 4
               }
             }
@@ -227,7 +227,7 @@
               "function": "minecraft:set_count",
               "count": {
                 "type": "minecraft:uniform",
-                "min": 2,
+                "min": 1,
                 "max": 4
               }
             }
@@ -238,8 +238,8 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 3,
-        "max": 4
+        "min": 2,
+        "max": 3
       },
       "entries": [
         {
@@ -340,11 +340,7 @@
       ]
     },
     {
-      "rolls": {
-        "type": "minecraft:uniform",
-        "min": 1,
-        "max": 2
-      },
+      "rolls": 1,
       "entries": [
         {
           "type": "minecraft:item",
@@ -356,7 +352,7 @@
               "count": {
                 "type": "minecraft:uniform",
                 "min": 1,
-                "max": 3
+                "max": 2
               }
             }
           ]
@@ -364,17 +360,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:golden_apple",
-          "weight": 14,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "weight": 14
         },
         {
           "type": "minecraft:item",
@@ -529,17 +515,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:emerald_block",
-          "weight": 6,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "weight": 6
         },
         {
           "type": "minecraft:item",
@@ -549,17 +525,7 @@
         {
           "type": "minecraft:item",
           "name": "minecraft:gold_block",
-          "weight": 8,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "weight": 8
         },
         {
           "type": "minecraft:item",
@@ -623,7 +589,7 @@
       "conditions": [
         {
           "condition": "minecraft:random_chance",
-          "chance": 0.086
+          "chance": 0.077
         }
       ],
       "entries": [
