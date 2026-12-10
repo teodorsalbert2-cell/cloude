@@ -1630,8 +1630,8 @@ STEP = {"kopalnia_krasnoludow": "underground_structures", "cytadela_otchlani": "
 
 # ----------------------------------------------------------------------------- loot
 
-# mnożnik ilości łupów (0.6 = o 40% mniej niż w 1.3.0)
-DROP = 0.6
+# mnożnik ilości łupów (0.54 = o 40% i jeszcze 10% mniej niż w 1.3.0)
+DROP = 0.54
 
 
 def scaled(rng):
@@ -1921,8 +1921,8 @@ LOOT["antena_nadawcza"] = [entry("redstone_block", 6, (2, 5)), entry("copper_blo
                            entry("diamond", 4, (2, 4)), entry("spyglass", 3), entry("music_disc_5", 1), entry("echo_shard", 2)]
 TIER["antena_nadawcza"] = 2
 
-# trochę gęściej niż na początku (~25% mniejsze odstępy)
-DENSITY = 0.75
+# odstępy między strukturami (1.0 = pierwotne; większa liczba = rzadziej)
+DENSITY = 1.0
 
 # ----------------------------------------------------------------------------- zapis
 
