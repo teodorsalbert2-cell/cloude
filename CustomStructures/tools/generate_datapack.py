@@ -1567,12 +1567,28 @@ STEP = {"kopalnia_krasnoludow": "underground_structures", "cytadela_otchlani": "
 
 # ----------------------------------------------------------------------------- loot
 
+# mnożnik ilości łupów (0.6 = o 40% mniej niż w 1.3.0)
+DROP = 0.6
+
+
+def scaled(rng):
+    lo = max(1, round(rng[0] * DROP))
+    hi = max(lo, round(rng[1] * DROP))
+    return lo, hi
+
+
+def scaled_rolls(lo, hi):
+    lo, hi = scaled((lo, hi))
+    return lo if lo == hi else uniform(lo, hi)
+
+
 def entry(name, weight=1, count=(1, 1), enchant=None, extra=None, quality=0):
     """enchant: (min, max) poziomów zaklęcia albo None."""
     e = {"type": "minecraft:item", "name": "minecraft:" + name, "weight": weight}
     if quality:
         e["quality"] = quality
     fns = []
+    count = scaled(count)
     if count != (1, 1):
         fns.append({"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": count[0], "max": count[1]}})
     if enchant:
@@ -1693,14 +1709,15 @@ def uniform(a, b):
 def chest_loot(key):
     tier = TIER[key]
     pools = [
-        {"rolls": uniform(5 + tier, 8 + tier * 2), "entries": COMMON},
-        {"rolls": uniform(3 + tier, 5 + tier), "entries": LOOT[key]},
-        {"rolls": uniform(1, tier + 1), "entries": VALUABLE},
+        {"rolls": scaled_rolls(5 + tier, 8 + tier * 2), "entries": COMMON},
+        {"rolls": scaled_rolls(3 + tier, 5 + tier), "entries": LOOT[key]},
+        {"rolls": scaled_rolls(1, tier + 1), "entries": VALUABLE},
     ]
     if tier == 3:
-        pools.append({"rolls": uniform(1, 2), "entries": LEGENDARY})
+        pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(1.5 * DROP, 2)}],
+                      "entries": LEGENDARY})
     else:
-        pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": 0.08 * tier}],
+        pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(0.08 * tier * DROP, 3)}],
                       "entries": LEGENDARY})
     return {"type": "minecraft:chest", "pools": pools, "random_sequence": f"{NS}:chests/{key}"}
 
@@ -1713,10 +1730,13 @@ BOSS_LOOT = {
 
 
 def boss_loot(key):
-    pools = [{"rolls": 1, "entries": [e]} for e in BOSS_LOOT[key]]
+    # pierwszy przedmiot zawsze, pozostałe z szansą DROP
+    pools = [{"rolls": 1, "entries": [e]} if i == 0 else
+             {"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": DROP}], "entries": [e]}
+             for i, e in enumerate(BOSS_LOOT[key])]
     pools.append({"rolls": 1, "entries": [entry("experience_bottle", 1, (16, 32))]})
     pools.append({"rolls": 1, "entries": [entry("enchanted_golden_apple", 1, (1, 3))]})
-    pools.append({"rolls": uniform(2, 3), "entries": LEGENDARY})
+    pools.append({"rolls": scaled_rolls(2, 3), "entries": LEGENDARY})
     return {"type": "minecraft:entity", "pools": pools, "random_sequence": f"{NS}:entities/{key}"}
 
 
