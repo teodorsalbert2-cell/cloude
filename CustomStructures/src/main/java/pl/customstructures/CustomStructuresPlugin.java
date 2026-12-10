@@ -14,6 +14,9 @@ public final class CustomStructuresPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        // dopisz do istniejącego config.yml nowe klucze z nowszej wersji pluginu
+        getConfig().options().copyDefaults(true);
+        saveConfig();
         messages.load(getConfig());
 
         locator = new StructureLocator(this);
@@ -31,7 +34,8 @@ public final class CustomStructuresPlugin extends JavaPlugin {
             getLogger().warning("Nie znaleziono żadnych struktur z przestrzeni nazw '"
                     + locator.namespace() + "'. Sprawdź, czy datapack został wczytany (/datapack list).");
         } else {
-            getLogger().info("Wczytano " + found + " struktur z datapacka.");
+            getLogger().info("Wczytano " + found + " struktur z datapacka: " + String.join(", ",
+                    locator.customStructures().stream().map(st -> String.valueOf(StructureLocator.keyOf(st))).toList()));
         }
     }
 
@@ -47,6 +51,7 @@ public final class CustomStructuresPlugin extends JavaPlugin {
 
     public void reloadAll() {
         reloadConfig();
+        getConfig().options().copyDefaults(true);
         messages.load(getConfig());
         bossBars.reload();
     }

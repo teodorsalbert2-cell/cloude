@@ -74,13 +74,23 @@ public final class StrukturyCommand {
             return 0;
         }
         Location origin = player.getLocation();
+        int typeCount = plugin.locator().customStructures().size();
+        if (typeCount == 0) {
+            sender.sendMessage(msg.prefixed("brak-datapacka",
+                    Placeholder.unparsed("ns", plugin.locator().namespace())));
+            return 0;
+        }
+        String radiusBlocks = String.valueOf(plugin.getConfig().getInt("szukanie.promien-chunkow", 100) * 16);
         sender.sendMessage(msg.prefixed("szukanie",
                 Placeholder.unparsed("promien", String.valueOf(plugin.getConfig().getInt("szukanie.promien-chunkow", 100) * 16))));
 
         plugin.locator().search(id, origin, results -> {
             if (!player.isOnline()) return;
             if (results.isEmpty()) {
-                player.sendMessage(msg.prefixed("brak-struktur"));
+                player.sendMessage(msg.prefixed("brak-struktur",
+                        Placeholder.unparsed("ilosc", String.valueOf(typeCount)),
+                        Placeholder.unparsed("promien", radiusBlocks),
+                        Placeholder.unparsed("swiat", origin.getWorld().getName())));
                 return;
             }
             player.sendMessage(msg.prefixed("naglowek",
