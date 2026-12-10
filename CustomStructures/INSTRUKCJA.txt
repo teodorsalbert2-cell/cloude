@@ -1,18 +1,18 @@
-CustomStructures 1.7.0 – plugin na Paper/Purpur (Java 21)
+CustomStructures 1.8.0 – plugin na Paper/Purpur (Java 21)
 ==========================================================
 
 KTÓRY JAR?
-  CustomStructures-1.7.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
-  CustomStructures-1.7.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
+  CustomStructures-1.8.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
+  CustomStructures-1.8.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
   Wgraj tylko jeden z nich i usuń starsze wersje CustomStructures z plugins/.
 
 INSTALACJA
 1. Wgraj wybrany jar do folderu plugins/ (panel: Menedżer plików albo SFTP).
 2. Zrestartuj serwer (pełny restart, nie /reload).
-   Datapack z 51 strukturami jest w jarze – nic więcej nie trzeba wgrywać.
+   Datapack z 50 strukturami jest w jarze – nic więcej nie trzeba wgrywać.
    W logu powinno być:
      [CustomStructures] Zarejestrowano datapack wbudowany w jar.
-     [CustomStructures] Wczytano 51 struktur z datapacka: ...
+     [CustomStructures] Wczytano 50 struktur z datapacka: ...
 NIE wgrywaj datapacka do world/datapacks. Struktury pojawiają się tylko
 w NOWYCH (jeszcze niewygenerowanych) chunkach.
 
@@ -25,11 +25,10 @@ KOMENDY (tylko z uprawnieniem customstructures.admin, domyślnie op)
 Gracze bez uprawnienia nie widzą tych komend w podpowiedziach,
 a serwer odpowiada im jak na nieznaną komendę.
 
-STRUKTURY (51)
-Zwykłe, podziemne, oceaniczne, w Netherze i w Endzie. Antena Nadawcza
-(ok. 175 kratek) ma 8 wariantów: kratownica, kratownica malowana,
-maszt z odciągami, wieża telewizyjna, stacja satelitarna,
-maszt GSM z panelami, nadajnik FM z dipolami, wieża radiolinii z czaszami.
+STRUKTURY (50)
+Zwykłe, podziemne, oceaniczne, w Netherze i w Endzie.
+Loot zależy od poziomu struktury: małe – zapasy i żelazny sprzęt (zaklęcia do 15),
+średnie – diamentowy sprzęt (zaklęcia do 30), areny bossów – przedmioty legendarne.
 W lootach nie ma map ani kompasów.
 
 BOSSOWIE (9)
@@ -45,7 +44,7 @@ KONFIGURACJA: plugins/CustomStructures/config.yml
 Nowi bossowie z nowszych wersji dopisują się do istniejącego configu sami.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.7.0-mc1.21.11.jar
-  ./gradlew build               ->  build/libs/CustomStructures-1.7.0-mc1.21.4.jar
+  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.8.0-mc1.21.11.jar
+  ./gradlew build               ->  build/libs/CustomStructures-1.8.0-mc1.21.4.jar
   Datapack generuje skrypt: python3 tools/generate_datapack.py
-  (ilość łupów: DROP, odstępy między strukturami: DENSITY).
+  (ilość łupów: DROP, odstępy między strukturami: DENSITY, siła lootu: TIER).

@@ -1621,350 +1621,6 @@ NEW20 = [
     ("ametystowa_grota", "Ametystowa Grota", ametystowa_grota, ["#minecraft:is_overworld"], "underground", "none", 26, 9, 71625360),
 ]
 
-# ----------------------------------------------------------------------------- struktura 51
-
-def _antena_kratownica(paint=False):
-    H = 170  # wysokość masztu (około 175 kratek z iglicą)
-    t = Template(17, H + 8, 17, 51)
-    t.fill(0, 0, 0, 16, 0, 16, "gravel")
-    t.fill(1, 1, 1, 15, 3, 15, "air")
-    t.walls(0, 1, 0, 16, 2, 16, "iron_bars")
-    t.fill(4, 1, 0, 4, 2, 0, "air")
-    # bunkier z aparaturą
-    t.room(1, 0, 11, 7, 4, 15, "smooth_stone", floor="polished_andesite", ceil="smooth_stone_slab[type=bottom]")
-    t.set(4, 1, 11, "iron_door[facing=south,half=lower,hinge=left]"); t.set(4, 2, 11, "iron_door[facing=south,half=upper,hinge=left]")
-    t.set(5, 2, 10, "stone_button[face=wall,facing=north]")
-    for x in range(2, 7):
-        t.set(x, 1, 14, "note_block"); t.set(x, 2, 14, "redstone_lamp[lit=true]")
-    t.set(2, 1, 12, "comparator[facing=east]"); t.set(3, 1, 12, "repeater[facing=east]")
-    t.set(6, 1, 12, "daylight_detector")
-    t.set(2, 3, 13, "lever[face=wall,facing=east]")
-    t.chest(6, 1, 13, "west", "antena_nadawcza"); t.barrel(2, 1, 13, "east", "antena_nadawcza")
-    t.set(4, 3, 13, "lantern[hanging=true]")
-    t.set(2, 2, 11, "glass_pane"); t.set(6, 2, 11, "glass_pane")
-    t.fill(8, 1, 13, 9, 1, 13, "chain[axis=x]")
-    # maszt kratownicowy (środek x=11, z=6), zwęża się ku górze
-    cx, cz = 11, 6
-
-    def width(y):
-        return 4 if y < 45 else 3 if y < 95 else 2 if y < 140 else 1
-
-    for y in range(1, H + 1):
-        w = width(y)
-        lo_x, hi_x, lo_z, hi_z = cx - w, cx + w, cz - w, cz + w
-        for x, z in ((lo_x, lo_z), (hi_x, lo_z), (lo_x, hi_z), (hi_x, hi_z)):
-            if paint:
-                t.set(x, y, z, "red_concrete" if (y // 12) % 2 == 0 else "white_concrete")
-            else:
-                t.set(x, y, z, "iron_block" if y % 8 == 0 else "iron_bars")
-        if y % 4 == 0:  # poprzeczki
-            for i in range(-w, w + 1):
-                t.set(cx + i, y, lo_z, "iron_bars"); t.set(cx + i, y, hi_z, "iron_bars")
-                t.set(lo_x, y, cz + i, "iron_bars"); t.set(hi_x, y, cz + i, "iron_bars")
-        if y % 20 == 10:  # czerwone światła ostrzegawcze na narożnikach
-            for x, z in ((lo_x, lo_z), (hi_x, lo_z), (lo_x, hi_z), (hi_x, hi_z)):
-                t.set(x, y, z, "redstone_lamp[lit=true]")
-    # platformy serwisowe
-    for y in (44, 94, 139):
-        w = width(y)
-        t.fill(cx - w - 1, y, cz - w - 1, cx + w + 1, y, cz + w + 1, "smooth_stone_slab[type=top]")
-        t.walls(cx - w - 1, y + 1, cz - w - 1, cx + w + 1, y + 1, cz + w + 1, "iron_bars")
-    t.chest(cx + 2, 95, cz, "west", "antena_nadawcza")
-    t.chest(cx + 2, 140, cz - 1, "west", "antena_nadawcza")
-    # rdzeń z drabiną na całą wysokość
-    for y in range(1, H + 1):
-        t.set(cx, y, cz + 1, "iron_block")
-        t.set(cx, y, cz, "ladder[facing=north]")
-    t.fill(cx - 1, H + 1, cz - 1, cx + 1, H + 1, cz + 1, "iron_block")
-    t.set(cx, H + 1, cz, "redstone_lamp[lit=true]")
-    t.set(cx, H, cz, "redstone_block")
-    t.fill(cx, H + 2, cz, cx, H + 6, cz, "lightning_rod")
-    t.set(cx, H + 7, cz, "end_rod[facing=up]")
-    return t
-
-
-def _antena_bunkier(t, x0, z0, loot="antena_nadawcza"):
-    """Mały betonowy bunkier z aparaturą (7x5), drzwi od północy."""
-    t.room(x0, 0, z0, x0 + 6, 4, z0 + 4, "smooth_stone", floor="polished_andesite", ceil="smooth_stone_slab[type=bottom]")
-    t.set(x0 + 3, 1, z0, "iron_door[facing=south,half=lower,hinge=left]"); t.set(x0 + 3, 2, z0, "iron_door[facing=south,half=upper,hinge=left]")
-    for x in range(x0 + 1, x0 + 6):
-        t.set(x, 1, z0 + 3, "note_block"); t.set(x, 2, z0 + 3, "redstone_lamp[lit=true]")
-    t.set(x0 + 1, 1, z0 + 1, "comparator[facing=east]"); t.set(x0 + 2, 1, z0 + 1, "repeater[facing=east]")
-    t.chest(x0 + 5, 1, z0 + 2, "west", loot); t.barrel(x0 + 1, 1, z0 + 2, "east", loot)
-    t.set(x0 + 3, 3, z0 + 2, "lantern[hanging=true]")
-    t.set(x0 + 1, 2, z0, "glass_pane"); t.set(x0 + 5, 2, z0, "glass_pane")
-
-
-def _antena_odciagi():
-    """Smukły maszt z odciągami (linami) zakotwiczonymi w betonowych blokach."""
-    H, R = 150, 18
-    size = 2 * R + 3
-    t = Template(size, H + 8, size, 52)
-    c = R + 1
-    t.fill(c - 3, 0, c - 3, c + 3, 0, c + 3, "gray_concrete")
-    for y in range(1, H + 1):
-        for x, z in ((c - 1, c - 1), (c + 1, c - 1), (c - 1, c + 1), (c + 1, c + 1)):
-            t.set(x, y, z, "red_concrete" if (y // 10) % 2 == 0 else "white_concrete")
-        if y % 3 == 0:
-            for i in (-1, 0, 1):
-                t.set(c + i, y, c - 1, "iron_bars"); t.set(c + i, y, c + 1, "iron_bars")
-                t.set(c - 1, y, c + i, "iron_bars"); t.set(c + 1, y, c + i, "iron_bars")
-        t.set(c, y, c, "ladder[facing=north]")
-        t.set(c, y, c + 1, "white_concrete")  # podpora drabiny
-        if y % 25 == 0:
-            for x, z in ((c - 1, c - 1), (c + 1, c - 1), (c - 1, c + 1), (c + 1, c + 1)):
-                t.set(x, y, z, "redstone_lamp[lit=true]")
-    # odciągi: 4 kierunki x 3 wysokości, schodkowo z łańcuchów
-    for h in (50, 100, 145):
-        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            ax, az = c + dx * R, c + dz * R
-            t.set(ax, 0, az, "gray_concrete"); t.set(ax, 1, az, "polished_andesite")
-            steps = R - 1
-            for y in range(2, h + 1):  # jeden blok liny na każdą wysokość -> lina bez przerw
-                f = (h - y) / (h - 2)
-                x = round(c + dx * (1 + f * steps)); z = round(c + dz * (1 + f * steps))
-                if t.get(x, y, z) is None:
-                    t.set(x, y, z, "chain[axis=y]")
-    t.set(c, H + 1, c, "redstone_lamp[lit=true]"); t.set(c, H, c, "redstone_block")
-    t.fill(c, H + 2, c, c, H + 6, c, "lightning_rod"); t.set(c, H + 7, c, "end_rod[facing=up]")
-    _antena_bunkier(t, c + 4, c + 4)
-    return t
-
-
-def _antena_telewizyjna():
-    """Betonowa wieża telewizyjna z oszklonym tarasem i iglicą."""
-    H = 120
-    t = Template(19, H + 52, 19, 53)
-    c = 9
-    t.disk(c, c, 8, 0, "polished_andesite")
-    t.disk(c, c, 4, 1, "light_gray_concrete"); t.disk(c, c, 3, 1, "air")
-    for y in range(1, H):
-        r = 3 if y < 40 else 2
-        t.ring(c, c, r, y, y, "light_gray_concrete")
-        t.disk(c, c, r - 1, y, "air")
-        t.set(c, y, c, "ladder[facing=north]"); t.set(c, y, c + 1, "light_gray_concrete")
-    t.set(c, 1, c - 3, "air"); t.set(c, 2, c - 3, "air")
-    t.set(c, 1, c - 4, "air"); t.set(c, 2, c - 4, "air")
-    # taras widokowy
-    t.disk(c, c, 8, H, "smooth_quartz")
-    for y in range(H + 1, H + 5):
-        t.ring(c, c, 8, y, y, "light_blue_stained_glass_pane" if y < H + 4 else "smooth_quartz")
-        t.disk(c, c, 7, y, "air")
-    t.disk(c, c, 8, H + 5, "smooth_quartz_slab[type=bottom]")
-    t.disk(c, c, 6, H + 5, "smooth_quartz")
-    t.set(c, H + 4, c, "sea_lantern")
-    t.chest(c + 3, H + 1, c, "west", "antena_nadawcza"); t.chest(c - 3, H + 1, c, "east", "antena_nadawcza")
-    for x, z in ((c + 5, c + 5), (c - 5, c + 5), (c + 5, c - 5)):
-        t.set(x, H + 1, z, "spruce_slab[type=bottom]")
-    t.set(c, H, c, "air")
-    # iglica
-    for y in range(H + 6, H + 46):
-        t.set(c, y, c, "iron_block" if y % 5 == 0 else "iron_bars")
-        if y % 10 == 0:
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                t.set(c + dx, y, c + dz, "redstone_lamp[lit=true]")
-    t.fill(c, H + 46, c, c, H + 50, c, "lightning_rod"); t.set(c, H + 51, c, "end_rod[facing=up]")
-    return t
-
-
-def _antena_satelitarna():
-    """Stacja z wielką czaszą satelitarną i krótkim masztem."""
-    t = Template(25, 46, 25, 54)
-    c = 12
-    t.fill(0, 0, 0, 24, 0, 24, "gravel")
-    t.walls(0, 1, 0, 24, 2, 24, "iron_bars"); t.fill(12, 1, 0, 12, 2, 0, "air")
-    # podstawa i czasza
-    t.fill(c - 1, 1, c - 1, c + 1, 8, c + 1, "light_gray_concrete")
-    for x in range(c - 10, c + 11):
-        for z in range(c - 10, c + 11):
-            d2 = (x - c) ** 2 + (z - c) ** 2
-            if d2 <= 100:
-                y = 9 + round(d2 / 18)
-                t.set(x, y, z, "white_concrete")
-                if d2 > 81:
-                    t.set(x, y + 1, z, "smooth_quartz_slab[type=bottom]")
-    for y in range(10, 17):
-        t.set(c, y, c, "iron_bars")
-    t.set(c, 17, c, "redstone_lamp[lit=true]")
-    for dx, dz in ((6, 0), (-6, 0), (0, 6)):
-        for i in range(1, 6):
-            t.set(c + dx - dx * i // 6, 11 + i, c + dz - dz * i // 6, "chain[axis=y]")
-    # mały maszt obok
-    for y in range(1, 40):
-        t.set(20, y, 20, "red_concrete" if (y // 6) % 2 == 0 else "white_concrete")
-        t.set(20, y, 19, "ladder[facing=north]")
-    t.set(20, 40, 20, "redstone_lamp[lit=true]"); t.fill(20, 41, 20, 20, 44, 20, "lightning_rod"); t.set(20, 45, 20, "end_rod[facing=up]")
-    _antena_bunkier(t, 2, 16)
-    return t
-
-
-def _czasza(t, x, y, z, facing, r=2, block="light_gray_concrete"):
-    """Pionowa czasza radiolinii skierowana w stronę facing (east/west/north/south) z promiennikiem."""
-    dx, dz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[facing]
-    for a in range(-r, r + 1):
-        for b in range(-r, r + 1):
-            if a * a + b * b <= r * r + 0.5:
-                if dx:
-                    t.set(x, y + b, z + a, block)
-                else:
-                    t.set(x + a, y + b, z, block)
-    t.set(x + dx, y, z + dz, f"end_rod[facing={facing}]")
-
-
-def _panele(t, cx, cz, y, dist, height=4):
-    """Panele sektorowe GSM w 4 kierunkach na wysięgnikach z krat."""
-    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        for i in range(1, dist):
-            t.set(cx + dx * i, y + 1, cz + dz * i, "iron_bars")
-        for h in range(height):
-            t.set(cx + dx * dist, y + h, cz + dz * dist, "white_concrete")
-
-
-def _odciagi(t, c, R, heights, block="chain[axis=y]"):
-    for h in heights:
-        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            ax, az = c + dx * R, c + dz * R
-            t.set(ax, 0, az, "gray_concrete"); t.set(ax, 1, az, "polished_andesite")
-            for y in range(2, h + 1):
-                f = (h - y) / (h - 2)
-                x = round(c + dx * (1 + f * (R - 1))); z = round(c + dz * (1 + f * (R - 1)))
-                if t.get(x, y, z) is None:
-                    t.set(x, y, z, block)
-
-
-def _szafy_nadajnika(t, x1, z1, x2, z2, y=1):
-    """Rząd szaf nadajnika: bloki żelaza z lampkami i przyciskami."""
-    for x in range(x1, x2 + 1):
-        for z in range(z1, z2 + 1):
-            t.set(x, y, z, "iron_block"); t.set(x, y + 1, z, "iron_block" if (x + z) % 2 else "redstone_lamp[lit=true]")
-
-
-def _antena_gsm():
-    """Maszt GSM z panelami sektorowymi, czaszami radiolinii i szafami nadajników."""
-    H = 95
-    t = Template(17, H + 8, 17, 55)
-    c = 8
-    t.fill(1, 0, 1, 15, 0, 15, "gravel")
-    t.walls(1, 1, 1, 15, 2, 15, "iron_bars"); t.fill(8, 1, 1, 8, 2, 1, "air")
-    t.fill(c - 2, 0, c - 2, c + 2, 0, c + 2, "gray_concrete")
-    for y in range(1, H + 1):
-        for x, z in ((c - 1, c - 1), (c + 1, c - 1), (c - 1, c + 1), (c + 1, c + 1)):
-            t.set(x, y, z, "iron_block" if y % 10 == 0 else "iron_bars")
-        if y % 3 == 0:
-            for i in (-1, 0, 1):
-                t.set(c + i, y, c - 1, "iron_bars"); t.set(c + i, y, c + 1, "iron_bars")
-                t.set(c - 1, y, c + i, "iron_bars"); t.set(c + 1, y, c + i, "iron_bars")
-        t.set(c, y, c, "ladder[facing=north]"); t.set(c, y, c + 1, "iron_block")
-    # platforma i panele sektorowe
-    t.fill(c - 3, H - 9, c - 3, c + 3, H - 9, c + 3, "smooth_stone_slab[type=top]"); t.set(c, H - 9, c, "air")
-    t.walls(c - 3, H - 8, c - 3, c + 3, H - 8, c + 3, "iron_bars")
-    for y0 in (H - 7, H - 2):
-        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            for i in (2, 3):
-                t.set(c + dx * i, y0 + 1, c + dz * i, "iron_bars")
-            for h in range(4):
-                t.set(c + dx * 4, y0 + h, c + dz * 4, "white_concrete")
-    # czasze radiolinii
-    _czasza(t, c + 3, 55, c, "east"); _czasza(t, c - 3, 70, c, "west"); _czasza(t, c, 62, c - 3, "north")
-    t.set(c, H + 1, c, "redstone_lamp[lit=true]"); t.fill(c, H + 2, c, c, H + 5, c, "lightning_rod"); t.set(c, H + 6, c, "end_rod[facing=up]")
-    for y in (30, 60, 90):
-        t.set(c - 1, y, c - 1, "redstone_lamp[lit=true]"); t.set(c + 1, y, c + 1, "redstone_lamp[lit=true]")
-    # szafy nadajników i kable
-    _szafy_nadajnika(t, 3, 12, 6, 13)
-    t.fill(7, 1, 12, c - 1, 1, 12, "chain[axis=x]")
-    t.chest(3, 1, 10, "east", "antena_nadawcza"); t.barrel(12, 1, 12, "up", "antena_nadawcza")
-    t.chest(c + 2, H - 8, c, "west", "antena_nadawcza")
-    return t
-
-
-def _antena_fm():
-    """Nadajnik FM: wysoki maszt z odciągami, rzędy dipoli i budynek nadajnika."""
-    H, R = 150, 16
-    size = 2 * R + 3
-    t = Template(size, H + 8, size, 56)
-    c = R + 1
-    t.fill(c - 2, 0, c - 2, c + 2, 0, c + 2, "gray_concrete")
-    for y in range(1, H + 1):
-        t.set(c, y, c, "red_concrete" if (y // 10) % 2 == 0 else "white_concrete")
-        t.set(c, y, c - 1, "ladder[facing=north]")
-        if y >= 105 and y % 4 == 1:  # dipole w czterech kierunkach
-            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                if (dx, dz) == (0, -1):
-                    continue
-                t.set(c + dx, y, c + dz, "iron_bars"); t.set(c + 2 * dx, y, c + 2 * dz, "iron_bars")
-                t.set(c + 3 * dx, y, c + 3 * dz, "end_rod[facing=" + {(1, 0): "east", (-1, 0): "west", (0, 1): "south"}[(dx, dz)] + "]")
-        if y % 30 == 0:
-            for dx, dz in ((1, 0), (-1, 0), (0, 1)):
-                t.set(c + dx, y, c + dz, "redstone_lamp[lit=true]")
-    _odciagi(t, c, R, (45, 95, 140))
-    t.set(c, H + 1, c, "redstone_lamp[lit=true]"); t.fill(c, H + 2, c, c, H + 6, c, "lightning_rod"); t.set(c, H + 7, c, "end_rod[facing=up]")
-    # budynek nadajnika
-    bx, bz = c + 3, c + 4
-    t.room(bx, 0, bz, bx + 9, 5, bz + 6, "bricks", floor="polished_andesite", ceil="smooth_stone_slab[type=bottom]")
-    t.set(bx, 1, bz + 3, "iron_door[facing=east,half=lower,hinge=left]"); t.set(bx, 2, bz + 3, "iron_door[facing=east,half=upper,hinge=left]")
-    _szafy_nadajnika(t, bx + 2, bz + 5, bx + 8, bz + 5)
-    t.set(bx + 5, 1, bz + 2, "lectern[facing=south]"); t.set(bx + 7, 1, bz + 1, "note_block")
-    t.chest(bx + 8, 1, bz + 1, "west", "antena_nadawcza"); t.barrel(bx + 2, 1, bz + 1, "up", "antena_nadawcza")
-    t.set(bx + 4, 4, bz + 3, "lantern[hanging=true]")
-    for x in (bx + 3, bx + 6):
-        t.set(x, 2, bz, "glass_pane"); t.set(x, 2, bz + 6, "glass_pane")
-    t.set(bx + 8, 6, bz + 2, "lightning_rod")
-    t.fill(c + 1, 1, c, c + 1, 1, bz - 1, "chain[axis=z]")  # kabel do masztu
-    t.fill(c + 1, 1, bz - 1, bx - 1, 1, bz - 1, "chain[axis=x]")
-    return t
-
-
-def _antena_radiolinia():
-    """Betonowa wieża radiolinii z czaszami na kilku wysokościach i panelami na szczycie."""
-    H = 110
-    t = Template(19, H + 12, 19, 57)
-    c = 9
-    t.fill(2, 0, 2, 16, 0, 16, "polished_andesite")
-    t.room(c - 2, 0, c - 2, c + 2, H, c + 2, "light_gray_concrete", floor="light_gray_concrete")
-    for y in range(1, H):
-        t.set(c, y, c - 1, "ladder[facing=south]")
-    t.set(c, 1, c + 2, "air"); t.set(c, 2, c + 2, "air")
-    for y in range(10, H, 10):
-        t.walls(c - 2, y, c - 2, c + 2, y, c + 2, "gray_concrete")
-    # czasze
-    for y, side in ((40, "east"), (55, "north"), (70, "west"), (85, "south"), (95, "east")):
-        dx, dz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[side]
-        _czasza(t, c + dx * 4, y, c + dz * 4, side, r=2, block="white_concrete")
-        t.set(c + dx * 3, y, c + dz * 3, "iron_block")
-    # szczyt: taras z panelami
-    t.fill(c - 4, H, c - 4, c + 4, H, c + 4, "smooth_stone"); t.set(c, H, c - 1, "air")
-    t.walls(c - 4, H + 1, c - 4, c + 4, H + 1, c + 4, "iron_bars")
-    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-        for h in range(4):
-            t.set(c + dx * 3, H + 2 + h, c + dz * 3, "white_concrete")
-    t.fill(c, H + 1, c, c, H + 8, c, "iron_bars"); t.set(c, H + 9, c, "redstone_lamp[lit=true]"); t.set(c, H + 10, c, "lightning_rod")
-    t.chest(c + 2, H + 1, c + 2, "west", "antena_nadawcza")
-    # kontener nadajnika obok
-    t.room(12, 0, 2, 17, 4, 6, "white_terracotta", floor="smooth_stone", ceil="smooth_stone_slab[type=bottom]")
-    t.set(14, 1, 6, "iron_door[facing=north,half=lower,hinge=left]"); t.set(14, 2, 6, "iron_door[facing=north,half=upper,hinge=left]")
-    _szafy_nadajnika(t, 13, 3, 16, 3)
-    t.chest(13, 1, 5, "east", "antena_nadawcza")
-    t.fill(11, 1, 4, c + 3, 1, 4, "chain[axis=x]")
-    return t
-
-
-def antena_nadawcza():
-    return {
-        "kratownica": _antena_kratownica(),
-        "kratownica_malowana": _antena_kratownica(paint=True),
-        "odciagi": _antena_odciagi(),
-        "telewizyjna": _antena_telewizyjna(),
-        "satelitarna": _antena_satelitarna(),
-        "gsm": _antena_gsm(),
-        "nadajnik_fm": _antena_fm(),
-        "radiolinia": _antena_radiolinia(),
-    }
-
-
-NEW_ANTENA = [("antena_nadawcza", "Antena Nadawcza", antena_nadawcza,
-               ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna", "minecraft:desert",
-                "minecraft:forest", "minecraft:birch_forest", "minecraft:taiga", "minecraft:snowy_plains", "minecraft:flower_forest"],
-               -1, "beard_thin", 16, 6, 71625361)]
 
 # ----------------------------------------------------------------------------- definicje
 
@@ -2061,6 +1717,46 @@ VALUABLE = [
     entry("silence_armor_trim_smithing_template", 1), entry("netherite_upgrade_smithing_template", 3),
 ]
 
+# --- skromne cenne przedmioty dla małych struktur (bez diamentowego sprzętu, netherytu itp.)
+VALUABLE_LOW = [
+    entry("diamond", 6, (1, 2)), entry("golden_apple", 10, (1, 2)), ench_book(10, (5, 15)),
+    entry("iron_sword", 8, enchant=(5, 15)), entry("iron_pickaxe", 8, enchant=(5, 15)), entry("iron_chestplate", 6, enchant=(5, 15)),
+    entry("iron_helmet", 6, enchant=(5, 15)), entry("bow", 8, enchant=(5, 15)), entry("crossbow", 5, enchant=(5, 15)),
+    entry("gold_ingot", 10, (2, 5)), entry("emerald", 10, (2, 5)), entry("ender_pearl", 5, (1, 2)),
+    entry("name_tag", 4), entry("saddle", 5), entry("iron_horse_armor", 4), entry("experience_bottle", 8, (3, 8)),
+]
+
+# przedmioty zbyt mocne dla małych (1) i średnich (2) struktur – usuwane z ich tematycznych list
+STRONG_TIER1 = ("totem_of_undying", "enchanted_golden_apple", "netherite", "elytra", "trident", "mace", "heavy_core",
+                "beacon", "nether_star", "diamond_block", "diamond_sword", "diamond_pickaxe", "diamond_axe",
+                "diamond_shovel", "diamond_helmet", "diamond_chestplate", "diamond_leggings", "diamond_boots",
+                "diamond_horse_armor", "heart_of_the_sea", "ancient_debris", "conduit", "budding_amethyst",
+                "smithing_template", "emerald_block", "gold_block", "iron_block", "raw_iron_block", "raw_gold_block",
+                "shulker_shell", "sniffer_egg", "echo_shard", "music_disc_pigstep", "music_disc_otherside")
+STRONG_TIER2 = ("totem_of_undying", "enchanted_golden_apple", "netherite_ingot", "netherite_sword", "netherite_pickaxe",
+                "netherite_chestplate", "elytra", "mace", "heavy_core", "beacon", "nether_star", "diamond_block",
+                "conduit", "budding_amethyst")
+MAX_ENCHANT = {1: 15, 2: 30, 3: 39}
+
+
+def tier_entries(entries, tier):
+    """Dopasowuje listę łupów do poziomu struktury: usuwa zbyt mocne przedmioty i obcina poziom zaklęć."""
+    banned = STRONG_TIER1 if tier == 1 else STRONG_TIER2 if tier == 2 else ()
+    out = []
+    for e in entries:
+        name = e["name"].split(":")[1]
+        if any(b in name for b in banned):
+            continue
+        e = json.loads(json.dumps(e))
+        for f in e.get("functions", []):
+            if f["function"] == "minecraft:enchant_with_levels":
+                top = MAX_ENCHANT[tier]
+                f["levels"]["max"] = min(f["levels"]["max"], top)
+                f["levels"]["min"] = min(f["levels"]["min"], max(1, top - 10))
+        out.append(e)
+    return out
+
+
 # --- legendarne (tylko struktury z bossami)
 LEGENDARY = [
     entry("enchanted_golden_apple", 10, (1, 2)), entry("netherite_ingot", 8, (1, 2)), entry("totem_of_undying", 8),
@@ -2134,14 +1830,11 @@ def chest_loot(key):
     tier = TIER[key]
     pools = [
         {"rolls": scaled_rolls(5 + tier, 8 + tier * 2), "entries": COMMON},
-        {"rolls": scaled_rolls(3 + tier, 5 + tier), "entries": LOOT[key]},
-        {"rolls": scaled_rolls(1, tier + 1), "entries": VALUABLE},
+        {"rolls": scaled_rolls(3 + tier, 5 + tier), "entries": tier_entries(LOOT[key], tier)},
+        {"rolls": scaled_rolls(1, tier + 1), "entries": tier_entries(VALUABLE_LOW if tier == 1 else VALUABLE, tier)},
     ]
-    if tier == 3:
+    if tier == 3:  # przedmioty legendarne tylko w strukturach z bossami
         pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(1.5 * DROP, 2)}],
-                      "entries": LEGENDARY})
-    else:
-        pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(0.08 * tier * DROP, 3)}],
                       "entries": LEGENDARY})
     return {"type": "minecraft:chest", "pools": pools, "random_sequence": f"{NS}:chests/{key}"}
 
@@ -2276,14 +1969,9 @@ TIER.update(TIER20)
 STEP.update(STEP20)
 BOSS_LOOT.update(BOSS_LOOT20)
 NETHER_KEYS |= {"ognista_kaplica", "spalona_straznica"}
-STRUCTURES += NEW_ANTENA
-LOOT["antena_nadawcza"] = [entry("redstone_block", 6, (2, 5)), entry("copper_block", 5, (2, 6)), entry("iron_block", 5, (1, 3)),
-                           entry("lightning_rod", 4, (1, 3)), entry("comparator", 4, (2, 4)), entry("observer", 4, (2, 4)),
-                           entry("diamond", 4, (2, 4)), entry("spyglass", 3), entry("music_disc_5", 1), entry("echo_shard", 2)]
-TIER["antena_nadawcza"] = 2
 
-# odstępy między strukturami (1.0 = pierwotne; 1.41 = o połowę mniej struktur)
-DENSITY = 1.41
+# odstępy między strukturami (1.0 = pierwotne; 2.0 = 4x rzadziej niż pierwotnie)
+DENSITY = 2.0
 
 # ----------------------------------------------------------------------------- zapis
 
@@ -2301,7 +1989,7 @@ def main():
         shutil.rmtree(root)
     data = os.path.join(root, "data", NS)
     dump(os.path.join(root, "pack.mcmeta"), {"pack": {
-        "description": "CustomStructures – 51 struktur, 9 bossów i loot",
+        "description": "CustomStructures – 50 struktur, 9 bossów i loot",
         # 61 = 1.21.4; min/max_format wymagane od 1.21.9 (format 82+), np. 94 = 1.21.11
         "pack_format": 61,
         "supported_formats": [61, 94],

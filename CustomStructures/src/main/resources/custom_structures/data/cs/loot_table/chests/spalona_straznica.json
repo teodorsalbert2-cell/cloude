@@ -337,8 +337,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -352,8 +352,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -367,8 +367,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -382,8 +382,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -397,8 +397,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -412,8 +412,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -427,8 +427,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -442,8 +442,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -457,8 +457,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -472,8 +472,8 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 25,
-                "max": 39
+                "min": 20,
+                "max": 30
               }
             }
           ]
@@ -482,11 +482,6 @@
           "type": "minecraft:item",
           "name": "minecraft:emerald_block",
           "weight": 6
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:diamond_block",
-          "weight": 3
         },
         {
           "type": "minecraft:item",
@@ -547,162 +542,6 @@
           "type": "minecraft:item",
           "name": "minecraft:netherite_upgrade_smithing_template",
           "weight": 3
-        }
-      ]
-    },
-    {
-      "rolls": 1,
-      "conditions": [
-        {
-          "condition": "minecraft:random_chance",
-          "chance": 0.077
-        }
-      ],
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:enchanted_golden_apple",
-          "weight": 10
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_ingot",
-          "weight": 8
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:totem_of_undying",
-          "weight": 8
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:elytra",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:trident",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": {
-                "type": "minecraft:uniform",
-                "min": 30,
-                "max": 39
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:mace",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:heavy_core",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_sword",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": {
-                "type": "minecraft:uniform",
-                "min": 30,
-                "max": 39
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_pickaxe",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": {
-                "type": "minecraft:uniform",
-                "min": 30,
-                "max": 39
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:netherite_chestplate",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": {
-                "type": "minecraft:uniform",
-                "min": 30,
-                "max": 39
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:beacon",
-          "weight": 2
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:nether_star",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:shulker_shell",
-          "weight": 6,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:diamond_block",
-          "weight": 6,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:book",
-          "weight": 10,
-          "functions": [
-            {
-              "function": "minecraft:enchant_with_levels",
-              "levels": {
-                "type": "minecraft:uniform",
-                "min": 35,
-                "max": 39
-              }
-            }
-          ]
         }
       ]
     }

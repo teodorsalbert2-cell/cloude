@@ -256,7 +256,7 @@
               "function": "minecraft:enchant_with_levels",
               "levels": {
                 "type": "minecraft:uniform",
-                "min": 30,
+                "min": 29,
                 "max": 39
               }
             }
