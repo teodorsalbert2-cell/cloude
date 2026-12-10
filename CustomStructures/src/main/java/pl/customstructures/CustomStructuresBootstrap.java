@@ -21,6 +21,8 @@ public final class CustomStructuresBootstrap implements PluginBootstrap {
     /** Identyfikator paczki w menedżerze datapacków. */
     public static final String PACK_ID = "custom_structures";
 
+    private boolean announced;
+
     @Override
     public void bootstrap(@NotNull BootstrapContext context) {
         context.getLifecycleManager().registerEventHandler(LifecycleEvents.DATAPACK_DISCOVERY.newHandler(event -> {
@@ -34,7 +36,10 @@ public final class CustomStructuresBootstrap implements PluginBootstrap {
                 event.registrar().discoverPack(context.getPluginMeta(), packUri, PACK_ID, configurer -> configurer
                         .title(Component.text("CustomStructures"))
                         .autoEnableOnServerStart(true));
-                context.getLogger().info("Zarejestrowano wbudowany datapack '{}'.", PACK_ID);
+                if (!announced) {
+                    announced = true;
+                    context.getLogger().info("Zarejestrowano wbudowany datapack '{}'.", PACK_ID);
+                }
             } catch (Exception e) {
                 context.getLogger().error("Nie udało się zarejestrować wbudowanego datapacka.", e);
             }

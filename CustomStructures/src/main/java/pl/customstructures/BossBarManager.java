@@ -55,8 +55,10 @@ public final class BossBarManager implements Listener {
         }
 
         void refresh() {
-            bar.name(title(entity, def));
-            bar.progress(progress(entity));
+            Component name = title(entity, def);
+            if (!name.equals(bar.name())) bar.name(name);
+            float p = progress(entity);
+            if (Math.abs(p - bar.progress()) > 0.0001f) bar.progress(p);
         }
     }
 
