@@ -102,14 +102,22 @@ ochrona:
 
 # --- Telefony i komputery ----------------------------------------------
 telefon:
-  # true = telefon (PPM: menu z kontaktami) i komputer (blok) działają, /sms i /wiadomosci
+  # true = telefon (PPM: menu z kontaktami), komputer, serwer i kable działają, /sms i /wiadomosci
   wlaczony: true
   # telefon ma zasięg do tylu kratek od Anten (0 = zasięg wszędzie)
   # anteny są zapamiętywane, gdy wczyta się chunk, w którym stoją (telefon.yml)
   zasieg-anteny: 600
-  # szansa, że w skrzyni Anten będzie telefon / komputer (0.0–1.0)
+  # szansa, że w skrzyni Anten będzie telefon / komputer / serwer / kable (0.0–1.0)
   szansa-telefonu-w-antenie: 0.4
   szansa-komputera-w-antenie: 0.1
+  szansa-serwera-w-antenie: 0.1
+  szansa-kabli-w-antenie: 0.5
+  # komputer działa tylko, gdy jest połączony Kablami z Serwerem (false = działa wszędzie, jak w 1.9–1.11)
+  komputer-wymaga-serwera: true
+  # ile kabli najwyżej może mieć jedno połączenie komputer–serwer
+  max-dlugosc-kabla: 512
+  # serwer działa jak Wi-Fi: telefony w tym promieniu (kratki) mają zasięg bez Anten; 0 = wyłączone
+  wifi-serwera: 32
 
 # Polskie nazwy struktur (klucz = nazwa struktury bez "cs:")
 nazwy-struktur:

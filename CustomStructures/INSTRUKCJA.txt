@@ -1,9 +1,9 @@
-CustomStructures 1.11.0 – plugin na Paper/Purpur (Java 21)
+CustomStructures 1.12.0 – plugin na Paper/Purpur (Java 21)
 ==========================================================
 
 KTÓRY JAR?
-  CustomStructures-1.11.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
-  CustomStructures-1.11.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
+  CustomStructures-1.12.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
+  CustomStructures-1.12.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
   Wgraj tylko jeden z nich i usuń starsze wersje CustomStructures z plugins/.
 
 INSTALACJA
@@ -55,7 +55,22 @@ TELEFON I KOMPUTER (nowe w 1.9.0)
     do masztu (telefon.zasieg-anteny, domyślnie 600 kratek; 0 = zasięg wszędzie).
     Anteny są zapamiętywane, gdy wczyta się chunk, w którym stoją.
   Komputer (crafter z nazwą „Komputer”) – postaw i kliknij PPM (ze skradaniem
-    działa jak zwykły blok). Działa bez anteny i może pisać też do graczy offline.
+    działa jak zwykły blok). Może pisać też do graczy offline.
+    Od 1.12.0 potrzebuje internetu: połącz go Kablami z Serwerem.
+
+KABLE I SERWERY (nowe w 1.12.0)
+  Kabel (łańcuch z nazwą „Kabel”) – stawiaj kable jeden przy drugim, w każdą
+    stronę (także w górę i w dół). Komputer i Serwer muszą stykać się z kablem
+    (albo stać tuż obok siebie). Połączenie może mieć do 512 kabli
+    (telefon.max-dlugosc-kabla). Zwykłe łańcuchy nie są kablami.
+  Serwer (obserwator z nazwą „Serwer”) – daje internet podłączonym komputerom.
+    PPM na serwerze: status i liczba podłączonych komputerów.
+    Działa też jak Wi-Fi: telefon do 32 kratek od serwera ma zasięg bez Anten
+    (telefon.wifi-serwera, 0 = wyłączone).
+  Z Kablem w ręce (albo kucając) można dostawiać bloki do komputera i serwera
+    bez otwierania ich menu.
+  Komputer bez połączenia z serwerem pokazuje „Brak internetu” i nie wysyła
+    wiadomości (telefon.komputer-wymaga-serwera: false = działa jak dawniej).
   Wiadomość dochodzi na czat od razu, jeśli odbiorca ma telefon z zasięgiem;
     w przeciwnym razie czeka w jego skrzynce (powiadomienie przy wejściu na serwer).
   Komendy dla wszystkich graczy:
@@ -64,7 +79,10 @@ TELEFON I KOMPUTER (nowe w 1.9.0)
   Crafting:
     Telefon:  _ P _ / Ż S Ż / Ż R Ż   (P piorunochron, S szyba, Ż sztabka żelaza, R redstone)
     Komputer: S S S / Ż B Ż / Ż K Ż   (B blok redstone, K komparator)
-  Telefon (40%) i komputer (10%) mogą też wypaść ze skrzyń Anten.
+    Serwer:   Ż O Ż / O B O / Ż K Ż   (O obserwator)
+    Kabel x6: _ C _ / M M M / _ C _   (C czarny barwnik, M sztabka miedzi)
+  Telefon (40%), komputer (10%), serwer (10%) i kable (50%) mogą też wypaść
+    ze skrzyń Anten.
   Ustawienia: sekcja telefon w config.yml; wiadomości i anteny: telefon.yml.
 
 KONFIGURACJA: plugins/CustomStructures/config.yml
@@ -73,7 +91,7 @@ KONFIGURACJA: plugins/CustomStructures/config.yml
 Nowi bossowie z nowszych wersji dopisują się do istniejącego configu sami.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.11.0-mc1.21.11.jar
-  ./gradlew build               ->  build/libs/CustomStructures-1.11.0-mc1.21.4.jar
+  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.12.0-mc1.21.11.jar
+  ./gradlew build               ->  build/libs/CustomStructures-1.12.0-mc1.21.4.jar
   Datapack generuje skrypt: python3 tools/generate_datapack.py
   (ilość łupów: DROP, odstępy między strukturami: DENSITY, siła lootu: TIER).

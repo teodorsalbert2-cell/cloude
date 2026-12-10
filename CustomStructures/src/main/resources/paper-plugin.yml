@@ -3,7 +3,7 @@ version: '${version}'
 main: pl.customstructures.CustomStructuresPlugin
 bootstrapper: pl.customstructures.CustomStructuresBootstrap
 api-version: '${apiVersion}'
-description: Wbudowany datapack ze strukturami, ukryta lista struktur dla adminów, boss bary, telefony i komputery z zasięgiem z anten.
+description: Wbudowany datapack ze strukturami, ukryta lista struktur dla adminów, boss bary, telefony, komputery, serwery i kable z zasięgiem z anten.
 load: STARTUP
 permissions:
   customstructures.admin:

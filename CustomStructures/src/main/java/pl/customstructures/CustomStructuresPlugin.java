@@ -20,6 +20,7 @@ public final class CustomStructuresPlugin extends JavaPlugin {
     private Poczta poczta;
     private Anteny anteny;
     private Telefon telefon;
+    private Bloki bloki;
 
     @Override
     public void onEnable() {
@@ -45,10 +46,13 @@ public final class CustomStructuresPlugin extends JavaPlugin {
         poczta.wczytaj();
         anteny = new Anteny(this);
         telefon = new Telefon(this);
+        bloki = new Bloki(this);
+        getServer().getPluginManager().registerEvents(bloki, this);
         getServer().getPluginManager().registerEvents(anteny, this);
         getServer().getPluginManager().registerEvents(telefon, this);
         anteny.start();
         telefon.start();
+        bloki.start();
 
         StrukturyCommand command = new StrukturyCommand(this);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
@@ -129,5 +133,9 @@ public final class CustomStructuresPlugin extends JavaPlugin {
 
     public Telefon telefon() {
         return telefon;
+    }
+
+    public Bloki bloki() {
+        return bloki;
     }
 }

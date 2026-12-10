@@ -13,13 +13,11 @@ import net.kyori.adventure.text.format.TextDecoration;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
-import org.bukkit.Chunk;
-import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.Sound;
-import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -27,19 +25,11 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockBreakEvent;
-import org.bukkit.event.block.BlockExplodeEvent;
-import org.bukkit.event.block.BlockPistonExtendEvent;
-import org.bukkit.event.block.BlockPistonRetractEvent;
-import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.world.ChunkLoadEvent;
-import org.bukkit.event.world.ChunkUnloadEvent;
 import org.bukkit.event.world.LootGenerateEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
@@ -48,7 +38,6 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
-import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.text.SimpleDateFormat;
@@ -56,7 +45,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -78,15 +66,15 @@ public final class Telefon implements Listener {
     private static final long CZAS_NA_PISANIE_MS = 120_000;
     public static final Material TELEFON = Material.CLOCK;
     public static final Material KOMPUTER = Material.CRAFTER;
+    public static final Material SERWER = Material.OBSERVER;
 
     private final CustomStructuresPlugin plugin;
     private final NamespacedKey kluczUrzadzenia;
-    private final NamespacedKey kluczChunka;
     private final NamespacedKey recTelefon;
     private final NamespacedKey recKomputer;
+    private final NamespacedKey recSerwer;
+    private final NamespacedKey recKabel;
     private final Random rnd = new Random();
-    /** Komputery w wczytanych chunkach: świat -> pozycje. */
-    private final Map<UUID, Set<Long>> komputery = new HashMap<>();
     /** Kto teraz pisze wiadomość (następna wiadomość na czacie trafia do adresata). */
     private final Map<UUID, Pisanie> piszacy = new ConcurrentHashMap<>();
 
@@ -96,6 +84,7 @@ public final class Telefon implements Listener {
     /** Okno telefonu / komputera. */
     private static final class Menu implements InventoryHolder {
         final boolean komputer;
+        boolean online = true;
         final List<OfflinePlayer> kontakty = new ArrayList<>();
         Inventory inv;
 
@@ -112,9 +101,10 @@ public final class Telefon implements Listener {
     public Telefon(CustomStructuresPlugin plugin) {
         this.plugin = plugin;
         this.kluczUrzadzenia = new NamespacedKey(plugin, "urzadzenie");
-        this.kluczChunka = new NamespacedKey(plugin, "komputery");
         this.recTelefon = new NamespacedKey(plugin, "telefon");
         this.recKomputer = new NamespacedKey(plugin, "komputer");
+        this.recSerwer = new NamespacedKey(plugin, "serwer");
+        this.recKabel = new NamespacedKey(plugin, "kabel");
     }
 
     private boolean wlaczony() {
@@ -138,7 +128,31 @@ public final class Telefon implements Listener {
 
     public ItemStack komputer() {
         return przedmiot(KOMPUTER, "komputer", "Komputer", NamedTextColor.GREEN,
-                "Postaw i kliknij PPM: wiadomości, także do graczy offline.", "Internet po kablu – działa wszędzie.");
+                "Postaw i kliknij PPM: wiadomości, także do graczy offline.", "Potrzebuje internetu: podłącz go Kablem do Serwera.");
+    }
+
+    public ItemStack serwer() {
+        return przedmiot(SERWER, "serwer", "Serwer", NamedTextColor.GOLD,
+                "Daje internet komputerom podłączonym Kablem.", "Działa też jak Wi-Fi: telefony w pobliżu mają zasięg.");
+    }
+
+    public ItemStack kabel(int ilosc) {
+        ItemStack it = przedmiot(Bloki.LANCUCH, "kabel", "Kabel", NamedTextColor.DARK_GRAY,
+                "Łączy komputer z serwerem.", "Stawiaj kable jeden przy drugim (także w górę i w dół).");
+        it.setAmount(ilosc);
+        return it;
+    }
+
+    /** Przedmiot urządzenia po typie (komputer, serwer, kabel, telefon). */
+    public ItemStack przedmiot(String typ, int ilosc) {
+        ItemStack it = switch (typ) {
+            case "komputer" -> komputer();
+            case "serwer" -> serwer();
+            case "kabel" -> kabel(1);
+            default -> telefon();
+        };
+        it.setAmount(ilosc);
+        return it;
     }
 
     private ItemStack przedmiot(Material m, String typ, String nazwa, NamedTextColor kolor, String... opis) {
@@ -148,13 +162,13 @@ public final class Telefon implements Listener {
         List<Component> lore = new ArrayList<>();
         for (String o : opis) lore.add(Component.text(o, NamedTextColor.GRAY).decoration(TextDecoration.ITALIC, false));
         meta.lore(lore);
-        meta.setMaxStackSize(typ.equals("telefon") ? 1 : 16);
+        meta.setMaxStackSize(typ.equals("telefon") ? 1 : typ.equals("kabel") ? 64 : 16);
         meta.getPersistentDataContainer().set(kluczUrzadzenia, PersistentDataType.STRING, typ);
         it.setItemMeta(meta);
         return it;
     }
 
-    private String typ(ItemStack it) {
+    public String typ(ItemStack it) {
         if (it == null || !it.hasItemMeta()) return null;
         return it.getItemMeta().getPersistentDataContainer().get(kluczUrzadzenia, PersistentDataType.STRING);
     }
@@ -173,8 +187,7 @@ public final class Telefon implements Listener {
     }
 
     public void start() {
-        Bukkit.removeRecipe(recTelefon);
-        Bukkit.removeRecipe(recKomputer);
+        stop();
         // telefon: piorunochron (antenka), szyba (ekran), redstone, żelazo
         ShapedRecipe t = new ShapedRecipe(recTelefon, telefon());
         t.shape(" A ", "IGI", "IRI");
@@ -191,14 +204,30 @@ public final class Telefon implements Listener {
         k.setIngredient('R', Material.REDSTONE_BLOCK);
         k.setIngredient('C', Material.COMPARATOR);
         Bukkit.addRecipe(k);
+        // serwer: obserwatory, blok redstone, komparator, żelazo
+        ShapedRecipe sr = new ShapedRecipe(recSerwer, serwer());
+        sr.shape("IOI", "ORO", "ICI");
+        sr.setIngredient('I', Material.IRON_INGOT);
+        sr.setIngredient('O', Material.OBSERVER);
+        sr.setIngredient('R', Material.REDSTONE_BLOCK);
+        sr.setIngredient('C', Material.COMPARATOR);
+        Bukkit.addRecipe(sr);
+        // kabel x6: miedź w izolacji z czarnego barwnika
+        ShapedRecipe kb = new ShapedRecipe(recKabel, kabel(6));
+        kb.shape(" D ", "CCC", " D ");
+        kb.setIngredient('D', Material.BLACK_DYE);
+        kb.setIngredient('C', Material.COPPER_INGOT);
+        Bukkit.addRecipe(kb);
 
-        for (World w : Bukkit.getWorlds()) for (Chunk c : w.getLoadedChunks()) wczytajChunk(c);
-        for (Player p : Bukkit.getOnlinePlayers()) p.discoverRecipes(List.of(recTelefon, recKomputer));
+        for (Player p : Bukkit.getOnlinePlayers()) p.discoverRecipes(receptury());
+    }
+
+    private List<NamespacedKey> receptury() {
+        return List.of(recTelefon, recKomputer, recSerwer, recKabel);
     }
 
     public void stop() {
-        Bukkit.removeRecipe(recTelefon);
-        Bukkit.removeRecipe(recKomputer);
+        for (NamespacedKey k : receptury()) Bukkit.removeRecipe(k);
     }
 
     @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
@@ -208,92 +237,50 @@ public final class Telefon implements Listener {
         if (!key.getNamespace().equals(plugin.locator().namespace()) || !key.getKey().endsWith("antena_nadawcza")) return;
         if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-telefonu-w-antenie", 0.4)) e.getLoot().add(telefon());
         if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-komputera-w-antenie", 0.1)) e.getLoot().add(komputer());
+        if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-serwera-w-antenie", 0.1)) e.getLoot().add(serwer());
+        if (rnd.nextDouble() < plugin.getConfig().getDouble("telefon.szansa-kabli-w-antenie", 0.5)) e.getLoot().add(kabel(8 + rnd.nextInt(17)));
     }
 
-    // ================================================================ komputer jako blok
+    // ================================================================ sieć: komputer, serwer, kabel, Wi-Fi
 
     public boolean toKomputer(Block b) {
-        if (b == null || b.getType() != KOMPUTER) return false;
-        Set<Long> s = komputery.get(b.getWorld().getUID());
-        return s != null && s.contains(klucz(b.getX(), b.getY(), b.getZ()));
+        return plugin.bloki().jest(b, Bloki.KOMPUTER);
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void naPostawienie(BlockPlaceEvent e) {
-        if (!toKomputer(e.getItemInHand())) return;
-        Block b = e.getBlockPlaced();
-        komputery.computeIfAbsent(b.getWorld().getUID(), u -> new HashSet<>()).add(klucz(b.getX(), b.getY(), b.getZ()));
-        zapiszChunk(b.getChunk());
+    public boolean toKabel(ItemStack it) {
+        return it != null && "kabel".equals(typ(it));
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void naZniszczenie(BlockBreakEvent e) {
-        Block b = e.getBlock();
-        if (!toKomputer(b)) return;
-        Set<Long> s = komputery.get(b.getWorld().getUID());
-        if (s != null) s.remove(klucz(b.getX(), b.getY(), b.getZ()));
-        zapiszChunk(b.getChunk());
-        e.setDropItems(false);
-        if (e.getPlayer().getGameMode() != GameMode.CREATIVE) {
-            b.getWorld().dropItemNaturally(b.getLocation().add(0.5, 0.5, 0.5), komputer());
+    /** Czy komputer ma internet (jest połączony kablami z serwerem). */
+    public boolean internet(Block komputer) {
+        if (!plugin.getConfig().getBoolean("telefon.komputer-wymaga-serwera", true)) return true;
+        return plugin.bloki().polaczone(komputer, Bloki.SERWER, maxKabli()) > 0;
+    }
+
+    private int maxKabli() {
+        return Math.max(1, plugin.getConfig().getInt("telefon.max-dlugosc-kabla", 512));
+    }
+
+    /** Zasięg telefonu 0–4: z Anten albo z Wi-Fi najbliższego serwera. */
+    public int kreski(Location l) {
+        int k = plugin.anteny().kreski(l);
+        int r = plugin.getConfig().getInt("telefon.wifi-serwera", 32);
+        if (r <= 0 || k == 4 || l.getWorld() == null) return k;
+        for (int[] s : plugin.bloki().lista(l.getWorld(), Bloki.SERWER)) {
+            double dx = s[0] + 0.5 - l.getX(), dy = s[1] + 0.5 - l.getY(), dz = s[2] + 0.5 - l.getZ();
+            double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (d <= r) k = Math.max(k, Math.max(1, 4 - (int) (d * 4 / (r + 1))));
         }
+        return k;
     }
 
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void naWybuch(EntityExplodeEvent e) {
-        e.blockList().removeIf(this::toKomputer);
+    private void statusSerwera(Player p, Block b) {
+        int komp = plugin.bloki().polaczone(b, Bloki.KOMPUTER, maxKabli());
+        int wifi = plugin.getConfig().getInt("telefon.wifi-serwera", 32);
+        info(p, "<gold>Serwer</gold> <green>online</green><gray>. Podłączone komputery:</gray> <white>" + komp + "</white>"
+                + (wifi > 0 ? "<gray>, Wi-Fi do</gray> <white>" + wifi + "</white> <gray>kratek.</gray>" : "<gray>.</gray>"));
+        p.playSound(p.getLocation(), Sound.BLOCK_BEACON_AMBIENT, 0.6f, 1.8f);
     }
-
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void naWybuchBloku(BlockExplodeEvent e) {
-        e.blockList().removeIf(this::toKomputer);
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void naTlok(BlockPistonExtendEvent e) {
-        for (Block b : e.getBlocks()) if (toKomputer(b)) { e.setCancelled(true); return; }
-    }
-
-    @EventHandler(ignoreCancelled = true)
-    public void naTlok(BlockPistonRetractEvent e) {
-        for (Block b : e.getBlocks()) if (toKomputer(b)) { e.setCancelled(true); return; }
-    }
-
-    @EventHandler
-    public void naWczytanieChunka(ChunkLoadEvent e) {
-        wczytajChunk(e.getChunk());
-    }
-
-    @EventHandler
-    public void naWyladowanieChunka(ChunkUnloadEvent e) {
-        Chunk c = e.getChunk();
-        Set<Long> s = komputery.get(c.getWorld().getUID());
-        if (s != null) s.removeIf(k -> (kluczX(k) >> 4) == c.getX() && (kluczZ(k) >> 4) == c.getZ());
-    }
-
-    private void wczytajChunk(Chunk c) {
-        long[] t = c.getPersistentDataContainer().get(kluczChunka, PersistentDataType.LONG_ARRAY);
-        if (t == null || t.length == 0) return;
-        Set<Long> s = komputery.computeIfAbsent(c.getWorld().getUID(), u -> new HashSet<>());
-        for (long k : t) s.add(k);
-    }
-
-    private void zapiszChunk(Chunk c) {
-        List<Long> w = new ArrayList<>();
-        for (long k : komputery.getOrDefault(c.getWorld().getUID(), Set.of())) {
-            if ((kluczX(k) >> 4) == c.getX() && (kluczZ(k) >> 4) == c.getZ()) w.add(k);
-        }
-        PersistentDataContainer pdc = c.getPersistentDataContainer();
-        if (w.isEmpty()) pdc.remove(kluczChunka);
-        else pdc.set(kluczChunka, PersistentDataType.LONG_ARRAY, w.stream().mapToLong(Long::longValue).toArray());
-    }
-
-    private static long klucz(int x, int y, int z) {
-        return ((long) (x & 0x3FFFFFF) << 38) | ((long) (z & 0x3FFFFFF) << 12) | (y & 0xFFF);
-    }
-
-    private static int kluczX(long k) { return (int) (k >> 38); }
-    private static int kluczZ(long k) { return (int) (k << 26 >> 38); }
 
     // ================================================================ otwieranie menu
 
@@ -302,22 +289,31 @@ public final class Telefon implements Listener {
         if (e.getHand() != EquipmentSlot.HAND) return;
         Player p = e.getPlayer();
         Action a = e.getAction();
-        if (a == Action.RIGHT_CLICK_BLOCK && toKomputer(e.getClickedBlock()) && !p.isSneaking()) {
+        // z kablem w ręce (albo kucając) można dostawiać bloki do komputera i serwera
+        boolean stawia = p.isSneaking() || toKabel(e.getItem());
+        if (a == Action.RIGHT_CLICK_BLOCK && !stawia && toKomputer(e.getClickedBlock())) {
             e.setCancelled(true);
-            if (wlaczony()) otworz(p, true);
+            if (wlaczony()) otworz(p, e.getClickedBlock());
+            return;
+        }
+        if (a == Action.RIGHT_CLICK_BLOCK && !stawia && plugin.bloki().jest(e.getClickedBlock(), Bloki.SERWER)) {
+            e.setCancelled(true);
+            if (wlaczony()) statusSerwera(p, e.getClickedBlock());
             return;
         }
         if ((a == Action.RIGHT_CLICK_AIR || a == Action.RIGHT_CLICK_BLOCK) && toTelefon(e.getItem())) {
             e.setCancelled(true);
-            if (wlaczony()) otworz(p, false);
+            if (wlaczony()) otworz(p, null);
         }
     }
 
-    private void otworz(Player p, boolean komputer) {
+    private void otworz(Player p, Block komputerBlok) {
+        boolean komputer = komputerBlok != null;
         Menu m = new Menu(komputer);
-        int kreski = komputer ? 4 : plugin.anteny().kreski(p.getLocation());
+        if (komputer) m.online = internet(komputerBlok);
+        int kreski = komputer ? 4 : kreski(p.getLocation());
         Component tytul = komputer
-                ? Component.text("Komputer", NamedTextColor.DARK_GREEN)
+                ? Component.text(m.online ? "Komputer" : "Komputer – brak internetu", m.online ? NamedTextColor.DARK_GREEN : NamedTextColor.DARK_RED)
                 : Component.text("Telefon  " + Anteny.pasek(kreski), NamedTextColor.DARK_AQUA);
         m.inv = Bukkit.createInventory(m, 54, tytul);
 
@@ -342,13 +338,16 @@ public final class Telefon implements Listener {
         int nowe = plugin.poczta().nowe(p.getUniqueId());
         m.inv.setItem(45, ikona(Material.WRITABLE_BOOK, "Wiadomości" + (nowe > 0 ? " (" + nowe + " nowe)" : ""),
                 NamedTextColor.YELLOW, "Kliknij, aby przeczytać skrzynkę."));
-        if (komputer) {
-            m.inv.setItem(49, ikona(Material.LIME_STAINED_GLASS_PANE, "Internet: połączono", NamedTextColor.GREEN,
+        if (komputer && m.online) {
+            m.inv.setItem(49, ikona(Material.LIME_STAINED_GLASS_PANE, "Internet: połączono z serwerem", NamedTextColor.GREEN,
                     "Możesz pisać także do graczy offline."));
+        } else if (komputer) {
+            m.inv.setItem(49, ikona(Material.RED_STAINED_GLASS_PANE, "Brak internetu", NamedTextColor.RED,
+                    "Podłącz komputer Kablem do Serwera.", "Kable stawiaj jeden przy drugim."));
         } else {
             m.inv.setItem(49, ikona(kreski > 0 ? Material.LIME_STAINED_GLASS_PANE : Material.RED_STAINED_GLASS_PANE,
                     "Zasięg: " + Anteny.pasek(kreski), kreski > 0 ? NamedTextColor.GREEN : NamedTextColor.RED,
-                    kreski > 0 ? "Im bliżej Anten, tym lepiej." : "Brak zasięgu – podejdź bliżej Anten."));
+                    kreski > 0 ? "Im bliżej Anten albo Serwera (Wi-Fi), tym lepiej." : "Brak zasięgu – podejdź bliżej Anten albo Serwera."));
         }
         m.inv.setItem(53, ikona(Material.BARRIER, "Zamknij", NamedTextColor.RED));
         if (m.kontakty.isEmpty()) {
@@ -401,9 +400,14 @@ public final class Telefon implements Listener {
             pokazSkrzynke(p);
         } else if (slot >= 0 && slot < m.kontakty.size()) {
             OfflinePlayer cel = m.kontakty.get(slot);
-            if (!m.komputer && plugin.anteny().kreski(p.getLocation()) == 0) {
+            if (!m.komputer && kreski(p.getLocation()) == 0) {
                 p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.6f);
-                info(p, "<red>Brak zasięgu.</red> <gray>Podejdź bliżej Anten albo użyj komputera.</gray>");
+                info(p, "<red>Brak zasięgu.</red> <gray>Podejdź bliżej Anten albo Serwera, albo użyj komputera.</gray>");
+                return;
+            }
+            if (m.komputer && !m.online) {
+                p.playSound(p.getLocation(), Sound.BLOCK_NOTE_BLOCK_BASS, 0.8f, 0.6f);
+                info(p, "<red>Brak internetu.</red> <gray>Podłącz komputer Kablem do Serwera.</gray>");
                 return;
             }
             p.closeInventory();
@@ -461,13 +465,13 @@ public final class Telefon implements Listener {
     // ================================================================ wysyłanie i odbiór
 
     private void wyslij(Player p, UUID cel, String nazwa, String tekst, boolean zKomputera) {
-        if (!zKomputera && plugin.anteny().kreski(p.getLocation()) == 0) {
+        if (!zKomputera && kreski(p.getLocation()) == 0) {
             info(p, "<red>Brak zasięgu – wiadomość nie została wysłana.</red>");
             return;
         }
         if (tekst.length() > MAX_DLUGOSC) tekst = tekst.substring(0, MAX_DLUGOSC);
         Player odbiorca = Bukkit.getPlayer(cel);
-        boolean doreczona = odbiorca != null && maTelefon(odbiorca) && plugin.anteny().kreski(odbiorca.getLocation()) > 0;
+        boolean doreczona = odbiorca != null && maTelefon(odbiorca) && kreski(odbiorca.getLocation()) > 0;
         plugin.poczta().dodaj(cel, p.getName(), tekst, !doreczona);
 
         String nazwaE = bezTagow(String.valueOf(nazwa));
@@ -528,7 +532,7 @@ public final class Telefon implements Listener {
                     if (!(ctx.getSource().getSender() instanceof Player p)) return 0;
                     if (!wlaczony()) return 0;
                     if (!maTelefon(p) && !obokKomputera(p)) {
-                        info(p, "<red>Potrzebujesz telefonu albo komputera obok siebie.</red>");
+                        info(p, "<red>Potrzebujesz telefonu albo komputera z internetem obok siebie.</red>");
                         return 0;
                     }
                     pokazSkrzynke(p);
@@ -540,7 +544,8 @@ public final class Telefon implements Listener {
     private boolean obokKomputera(Player p) {
         Block srodek = p.getLocation().getBlock();
         for (int dx = -4; dx <= 4; dx++) for (int dy = -2; dy <= 2; dy++) for (int dz = -4; dz <= 4; dz++) {
-            if (toKomputer(srodek.getRelative(dx, dy, dz))) return true;
+            Block b = srodek.getRelative(dx, dy, dz);
+            if (toKomputer(b) && internet(b)) return true;
         }
         return false;
     }
@@ -550,7 +555,7 @@ public final class Telefon implements Listener {
         if (!wlaczony()) return 0;
         boolean komputer = obokKomputera(p);
         if (!komputer && !maTelefon(p)) {
-            info(p, "<red>Potrzebujesz telefonu (albo komputera obok siebie).</red>");
+            info(p, "<red>Potrzebujesz telefonu (albo komputera z internetem obok siebie).</red>");
             return 0;
         }
         String nick = StringArgumentType.getString(ctx, "gracz");
