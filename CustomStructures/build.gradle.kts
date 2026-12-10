@@ -33,12 +33,13 @@ tasks.processResources {
     }
 }
 
-// Datapack musi być w src/main/resources/custom_structures – bez niego jar nie ma sensu.
+// Datapack w src/main/resources/custom_structures zostanie wbudowany w jar.
+// Bez niego plugin wczyta datapack z plugins/CustomStructures/ (folder albo zip).
 val checkDatapack by tasks.registering {
     val mcmeta = layout.projectDirectory.file("src/main/resources/custom_structures/pack.mcmeta")
     doLast {
         if (!mcmeta.asFile.exists()) {
-            throw GradleException("Brak datapacka: ${mcmeta.asFile} (rozpakuj world/datapacks/custom_structures z mc_world_custom_structures.zip)")
+            logger.warn("UWAGA: brak wbudowanego datapacka (${mcmeta.asFile}). Jar wczyta go z plugins/CustomStructures/.")
         }
     }
 }

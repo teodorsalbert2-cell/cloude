@@ -1,0 +1,40 @@
+CustomStructures 1.0.0 – plugin na Paper 1.21.11 (Java 21)
+==========================================================
+
+INSTALACJA (przez SFTP)
+1. Wgraj CustomStructures-1.0.0.jar do folderu plugins/ na serwerze.
+2. Utwórz folder plugins/CustomStructures/ i wgraj do niego plik
+   mc_world_custom_structures.zip (ten ze światem i datapackiem).
+3. Zrestartuj serwer (pełny restart, nie /reload).
+   Plugin sam wypakuje world/datapacks/custom_structures z zipa do
+   plugins/CustomStructures/custom_structures i zarejestruje datapack.
+   W logu powinno być:
+     [CustomStructures] Wypakowano datapack z mc_world_custom_structures.zip ...
+     [CustomStructures] Zarejestrowano datapack z folderu ...
+     [CustomStructures] Wczytano 15 struktur z datapacka.
+   Zamiast zipa można też wgrać sam folder custom_structures
+   do plugins/CustomStructures/custom_structures/.
+
+NIE wgrywaj datapacka ręcznie do world/datapacks – plugin robi to sam
+dla każdego świata. Struktury pojawiają się tylko w NOWYCH chunkach.
+
+KOMENDY (tylko z uprawnieniem customstructures.admin, domyślnie op)
+  /struktury             – 15 najbliższych struktur: nazwa, X/Z, odległość, klikalne [TP]
+  /struktury tp <x> <z>  – teleport (używany przez przycisk [TP])
+  /struktury przeladuj   – przeładowanie config.yml
+Gracze bez uprawnienia nie widzą tej komendy w podpowiedziach,
+a serwer odpowiada im jak na nieznaną komendę.
+
+BOSSOWIE
+Moby o nazwie "Wladca Otchlani", "Czempion Areny", "Krolowa Lodu" mają
+boss bar z HP (widoczny w promieniu 32 kratek). Po zabiciu: ogłoszenie
+na czacie, kto pokonał bossa – bez koordów.
+
+KONFIGURACJA: plugins/CustomStructures/config.yml
+  boss-bary.wlaczone, boss-bary.promien, ogloszenia.wlaczone,
+  lista bossów, polskie nazwy struktur (nazwy-struktur), wszystkie teksty.
+
+BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
+  ./gradlew build   ->  build/libs/CustomStructures-1.0.0.jar
+  Jeśli wrzucisz datapack do src/main/resources/custom_structures/,
+  zostanie wbudowany w jar i zip w plugins/CustomStructures/ nie będzie potrzebny.
