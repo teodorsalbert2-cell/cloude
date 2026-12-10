@@ -1798,6 +1798,156 @@ def _antena_satelitarna():
     return t
 
 
+def _czasza(t, x, y, z, facing, r=2, block="light_gray_concrete"):
+    """Pionowa czasza radiolinii skierowana w stronę facing (east/west/north/south) z promiennikiem."""
+    dx, dz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[facing]
+    for a in range(-r, r + 1):
+        for b in range(-r, r + 1):
+            if a * a + b * b <= r * r + 0.5:
+                if dx:
+                    t.set(x, y + b, z + a, block)
+                else:
+                    t.set(x + a, y + b, z, block)
+    t.set(x + dx, y, z + dz, f"end_rod[facing={facing}]")
+
+
+def _panele(t, cx, cz, y, dist, height=4):
+    """Panele sektorowe GSM w 4 kierunkach na wysięgnikach z krat."""
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for i in range(1, dist):
+            t.set(cx + dx * i, y + 1, cz + dz * i, "iron_bars")
+        for h in range(height):
+            t.set(cx + dx * dist, y + h, cz + dz * dist, "white_concrete")
+
+
+def _odciagi(t, c, R, heights, block="chain[axis=y]"):
+    for h in heights:
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            ax, az = c + dx * R, c + dz * R
+            t.set(ax, 0, az, "gray_concrete"); t.set(ax, 1, az, "polished_andesite")
+            for y in range(2, h + 1):
+                f = (h - y) / (h - 2)
+                x = round(c + dx * (1 + f * (R - 1))); z = round(c + dz * (1 + f * (R - 1)))
+                if t.get(x, y, z) is None:
+                    t.set(x, y, z, block)
+
+
+def _szafy_nadajnika(t, x1, z1, x2, z2, y=1):
+    """Rząd szaf nadajnika: bloki żelaza z lampkami i przyciskami."""
+    for x in range(x1, x2 + 1):
+        for z in range(z1, z2 + 1):
+            t.set(x, y, z, "iron_block"); t.set(x, y + 1, z, "iron_block" if (x + z) % 2 else "redstone_lamp[lit=true]")
+
+
+def _antena_gsm():
+    """Maszt GSM z panelami sektorowymi, czaszami radiolinii i szafami nadajników."""
+    H = 95
+    t = Template(17, H + 8, 17, 55)
+    c = 8
+    t.fill(1, 0, 1, 15, 0, 15, "gravel")
+    t.walls(1, 1, 1, 15, 2, 15, "iron_bars"); t.fill(8, 1, 1, 8, 2, 1, "air")
+    t.fill(c - 2, 0, c - 2, c + 2, 0, c + 2, "gray_concrete")
+    for y in range(1, H + 1):
+        for x, z in ((c - 1, c - 1), (c + 1, c - 1), (c - 1, c + 1), (c + 1, c + 1)):
+            t.set(x, y, z, "iron_block" if y % 10 == 0 else "iron_bars")
+        if y % 3 == 0:
+            for i in (-1, 0, 1):
+                t.set(c + i, y, c - 1, "iron_bars"); t.set(c + i, y, c + 1, "iron_bars")
+                t.set(c - 1, y, c + i, "iron_bars"); t.set(c + 1, y, c + i, "iron_bars")
+        t.set(c, y, c, "ladder[facing=north]"); t.set(c, y, c + 1, "iron_block")
+    # platforma i panele sektorowe
+    t.fill(c - 3, H - 9, c - 3, c + 3, H - 9, c + 3, "smooth_stone_slab[type=top]"); t.set(c, H - 9, c, "air")
+    t.walls(c - 3, H - 8, c - 3, c + 3, H - 8, c + 3, "iron_bars")
+    for y0 in (H - 7, H - 2):
+        for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            for i in (2, 3):
+                t.set(c + dx * i, y0 + 1, c + dz * i, "iron_bars")
+            for h in range(4):
+                t.set(c + dx * 4, y0 + h, c + dz * 4, "white_concrete")
+    # czasze radiolinii
+    _czasza(t, c + 3, 55, c, "east"); _czasza(t, c - 3, 70, c, "west"); _czasza(t, c, 62, c - 3, "north")
+    t.set(c, H + 1, c, "redstone_lamp[lit=true]"); t.fill(c, H + 2, c, c, H + 5, c, "lightning_rod"); t.set(c, H + 6, c, "end_rod[facing=up]")
+    for y in (30, 60, 90):
+        t.set(c - 1, y, c - 1, "redstone_lamp[lit=true]"); t.set(c + 1, y, c + 1, "redstone_lamp[lit=true]")
+    # szafy nadajników i kable
+    _szafy_nadajnika(t, 3, 12, 6, 13)
+    t.fill(7, 1, 12, c - 1, 1, 12, "chain[axis=x]")
+    t.chest(3, 1, 10, "east", "antena_nadawcza"); t.barrel(12, 1, 12, "up", "antena_nadawcza")
+    t.chest(c + 2, H - 8, c, "west", "antena_nadawcza")
+    return t
+
+
+def _antena_fm():
+    """Nadajnik FM: wysoki maszt z odciągami, rzędy dipoli i budynek nadajnika."""
+    H, R = 150, 16
+    size = 2 * R + 3
+    t = Template(size, H + 8, size, 56)
+    c = R + 1
+    t.fill(c - 2, 0, c - 2, c + 2, 0, c + 2, "gray_concrete")
+    for y in range(1, H + 1):
+        t.set(c, y, c, "red_concrete" if (y // 10) % 2 == 0 else "white_concrete")
+        t.set(c, y, c - 1, "ladder[facing=north]")
+        if y >= 105 and y % 4 == 1:  # dipole w czterech kierunkach
+            for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if (dx, dz) == (0, -1):
+                    continue
+                t.set(c + dx, y, c + dz, "iron_bars"); t.set(c + 2 * dx, y, c + 2 * dz, "iron_bars")
+                t.set(c + 3 * dx, y, c + 3 * dz, "end_rod[facing=" + {(1, 0): "east", (-1, 0): "west", (0, 1): "south"}[(dx, dz)] + "]")
+        if y % 30 == 0:
+            for dx, dz in ((1, 0), (-1, 0), (0, 1)):
+                t.set(c + dx, y, c + dz, "redstone_lamp[lit=true]")
+    _odciagi(t, c, R, (45, 95, 140))
+    t.set(c, H + 1, c, "redstone_lamp[lit=true]"); t.fill(c, H + 2, c, c, H + 6, c, "lightning_rod"); t.set(c, H + 7, c, "end_rod[facing=up]")
+    # budynek nadajnika
+    bx, bz = c + 3, c + 4
+    t.room(bx, 0, bz, bx + 9, 5, bz + 6, "bricks", floor="polished_andesite", ceil="smooth_stone_slab[type=bottom]")
+    t.set(bx, 1, bz + 3, "iron_door[facing=east,half=lower,hinge=left]"); t.set(bx, 2, bz + 3, "iron_door[facing=east,half=upper,hinge=left]")
+    _szafy_nadajnika(t, bx + 2, bz + 5, bx + 8, bz + 5)
+    t.set(bx + 5, 1, bz + 2, "lectern[facing=south]"); t.set(bx + 7, 1, bz + 1, "note_block")
+    t.chest(bx + 8, 1, bz + 1, "west", "antena_nadawcza"); t.barrel(bx + 2, 1, bz + 1, "up", "antena_nadawcza")
+    t.set(bx + 4, 4, bz + 3, "lantern[hanging=true]")
+    for x in (bx + 3, bx + 6):
+        t.set(x, 2, bz, "glass_pane"); t.set(x, 2, bz + 6, "glass_pane")
+    t.set(bx + 8, 6, bz + 2, "lightning_rod")
+    t.fill(c + 1, 1, c, c + 1, 1, bz - 1, "chain[axis=z]")  # kabel do masztu
+    t.fill(c + 1, 1, bz - 1, bx - 1, 1, bz - 1, "chain[axis=x]")
+    return t
+
+
+def _antena_radiolinia():
+    """Betonowa wieża radiolinii z czaszami na kilku wysokościach i panelami na szczycie."""
+    H = 110
+    t = Template(19, H + 12, 19, 57)
+    c = 9
+    t.fill(2, 0, 2, 16, 0, 16, "polished_andesite")
+    t.room(c - 2, 0, c - 2, c + 2, H, c + 2, "light_gray_concrete", floor="light_gray_concrete")
+    for y in range(1, H):
+        t.set(c, y, c - 1, "ladder[facing=south]")
+    t.set(c, 1, c + 2, "air"); t.set(c, 2, c + 2, "air")
+    for y in range(10, H, 10):
+        t.walls(c - 2, y, c - 2, c + 2, y, c + 2, "gray_concrete")
+    # czasze
+    for y, side in ((40, "east"), (55, "north"), (70, "west"), (85, "south"), (95, "east")):
+        dx, dz = {"east": (1, 0), "west": (-1, 0), "south": (0, 1), "north": (0, -1)}[side]
+        _czasza(t, c + dx * 4, y, c + dz * 4, side, r=2, block="white_concrete")
+        t.set(c + dx * 3, y, c + dz * 3, "iron_block")
+    # szczyt: taras z panelami
+    t.fill(c - 4, H, c - 4, c + 4, H, c + 4, "smooth_stone"); t.set(c, H, c - 1, "air")
+    t.walls(c - 4, H + 1, c - 4, c + 4, H + 1, c + 4, "iron_bars")
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for h in range(4):
+            t.set(c + dx * 3, H + 2 + h, c + dz * 3, "white_concrete")
+    t.fill(c, H + 1, c, c, H + 8, c, "iron_bars"); t.set(c, H + 9, c, "redstone_lamp[lit=true]"); t.set(c, H + 10, c, "lightning_rod")
+    t.chest(c + 2, H + 1, c + 2, "west", "antena_nadawcza")
+    # kontener nadajnika obok
+    t.room(12, 0, 2, 17, 4, 6, "white_terracotta", floor="smooth_stone", ceil="smooth_stone_slab[type=bottom]")
+    t.set(14, 1, 6, "iron_door[facing=north,half=lower,hinge=left]"); t.set(14, 2, 6, "iron_door[facing=north,half=upper,hinge=left]")
+    _szafy_nadajnika(t, 13, 3, 16, 3)
+    t.chest(13, 1, 5, "east", "antena_nadawcza")
+    t.fill(11, 1, 4, c + 3, 1, 4, "chain[axis=x]")
+    return t
+
+
 def antena_nadawcza():
     return {
         "kratownica": _antena_kratownica(),
@@ -1805,6 +1955,9 @@ def antena_nadawcza():
         "odciagi": _antena_odciagi(),
         "telewizyjna": _antena_telewizyjna(),
         "satelitarna": _antena_satelitarna(),
+        "gsm": _antena_gsm(),
+        "nadajnik_fm": _antena_fm(),
+        "radiolinia": _antena_radiolinia(),
     }
 
 
@@ -2129,8 +2282,8 @@ LOOT["antena_nadawcza"] = [entry("redstone_block", 6, (2, 5)), entry("copper_blo
                            entry("diamond", 4, (2, 4)), entry("spyglass", 3), entry("music_disc_5", 1), entry("echo_shard", 2)]
 TIER["antena_nadawcza"] = 2
 
-# odstępy między strukturami (1.0 = pierwotne; większa liczba = rzadziej)
-DENSITY = 1.0
+# odstępy między strukturami (1.0 = pierwotne; 1.41 = o połowę mniej struktur)
+DENSITY = 1.41
 
 # ----------------------------------------------------------------------------- zapis
 

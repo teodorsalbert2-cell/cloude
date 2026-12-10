@@ -1,9 +1,9 @@
-CustomStructures 1.6.0 – plugin na Paper/Purpur (Java 21)
+CustomStructures 1.7.0 – plugin na Paper/Purpur (Java 21)
 ==========================================================
 
 KTÓRY JAR?
-  CustomStructures-1.6.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
-  CustomStructures-1.6.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
+  CustomStructures-1.7.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
+  CustomStructures-1.7.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
   Wgraj tylko jeden z nich i usuń starsze wersje CustomStructures z plugins/.
 
 INSTALACJA
@@ -27,8 +27,9 @@ a serwer odpowiada im jak na nieznaną komendę.
 
 STRUKTURY (51)
 Zwykłe, podziemne, oceaniczne, w Netherze i w Endzie. Antena Nadawcza
-(ok. 175 kratek) ma 5 wariantów: kratownica, kratownica malowana,
-maszt z odciągami, wieża telewizyjna, stacja satelitarna.
+(ok. 175 kratek) ma 8 wariantów: kratownica, kratownica malowana,
+maszt z odciągami, wieża telewizyjna, stacja satelitarna,
+maszt GSM z panelami, nadajnik FM z dipolami, wieża radiolinii z czaszami.
 W lootach nie ma map ani kompasów.
 
 BOSSOWIE (9)
@@ -44,7 +45,7 @@ KONFIGURACJA: plugins/CustomStructures/config.yml
 Nowi bossowie z nowszych wersji dopisują się do istniejącego configu sami.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.6.0-mc1.21.11.jar
-  ./gradlew build               ->  build/libs/CustomStructures-1.6.0-mc1.21.4.jar
+  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.7.0-mc1.21.11.jar
+  ./gradlew build               ->  build/libs/CustomStructures-1.7.0-mc1.21.4.jar
   Datapack generuje skrypt: python3 tools/generate_datapack.py
   (ilość łupów: DROP, odstępy między strukturami: DENSITY).
