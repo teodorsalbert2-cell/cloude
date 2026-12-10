@@ -1,8 +1,8 @@
-CustomStructures 1.4.0 – plugin na Paper 1.21.11 (Java 21)
+CustomStructures 1.4.1 – plugin na Paper 1.21.11 (Java 21)
 ==========================================================
 
 INSTALACJA (przez SFTP)
-1. Wgraj CustomStructures-1.4.0.jar do folderu plugins/ na serwerze.
+1. Wgraj CustomStructures-1.4.1.jar do folderu plugins/ na serwerze.
 2. Utwórz folder plugins/CustomStructures/ i wgraj do niego plik
    mc_world_custom_structures.zip (ten ze światem i datapackiem).
 3. Zrestartuj serwer (pełny restart, nie /reload).
@@ -37,6 +37,6 @@ KONFIGURACJA: plugins/CustomStructures/config.yml
   lista bossów, polskie nazwy struktur (nazwy-struktur), wszystkie teksty.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build   ->  build/libs/CustomStructures-1.4.0.jar
+  ./gradlew build   ->  build/libs/CustomStructures-1.4.1.jar
   Jeśli wrzucisz datapack do src/main/resources/custom_structures/,
   zostanie wbudowany w jar i zip w plugins/CustomStructures/ nie będzie potrzebny.

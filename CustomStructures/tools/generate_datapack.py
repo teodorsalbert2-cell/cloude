@@ -1545,57 +1545,64 @@ NEW20 = [
 # ----------------------------------------------------------------------------- struktura 51
 
 def antena_nadawcza():
-    t = Template(15, 47, 15, 51)
-    t.fill(0, 0, 0, 14, 0, 14, "gravel")
-    t.fill(1, 1, 1, 13, 3, 13, "air")
-    t.walls(0, 1, 0, 14, 2, 14, "iron_bars")
+    H = 170  # wysokość masztu (około 175 kratek z iglicą)
+    t = Template(17, H + 8, 17, 51)
+    t.fill(0, 0, 0, 16, 0, 16, "gravel")
+    t.fill(1, 1, 1, 15, 3, 15, "air")
+    t.walls(0, 1, 0, 16, 2, 16, "iron_bars")
     t.fill(4, 1, 0, 4, 2, 0, "air")
     # bunkier z aparaturą
-    t.room(1, 0, 9, 7, 4, 13, "smooth_stone", floor="polished_andesite", ceil="smooth_stone_slab[type=bottom]")
-    t.set(4, 1, 9, "iron_door[facing=south,half=lower,hinge=left]"); t.set(4, 2, 9, "iron_door[facing=south,half=upper,hinge=left]")
-    t.set(5, 2, 8, "stone_button[face=wall,facing=north]")
+    t.room(1, 0, 11, 7, 4, 15, "smooth_stone", floor="polished_andesite", ceil="smooth_stone_slab[type=bottom]")
+    t.set(4, 1, 11, "iron_door[facing=south,half=lower,hinge=left]"); t.set(4, 2, 11, "iron_door[facing=south,half=upper,hinge=left]")
+    t.set(5, 2, 10, "stone_button[face=wall,facing=north]")
     for x in range(2, 7):
-        t.set(x, 1, 12, "note_block"); t.set(x, 2, 12, "redstone_lamp[lit=true]")
-    t.set(2, 1, 10, "comparator[facing=east]"); t.set(3, 1, 10, "repeater[facing=east]")
-    t.set(6, 1, 10, "daylight_detector")
-    t.set(2, 3, 11, "lever[face=wall,facing=east]")
-    t.chest(6, 1, 11, "west", "antena_nadawcza"); t.barrel(2, 1, 11, "east", "antena_nadawcza")
-    t.set(4, 3, 11, "lantern[hanging=true]")
-    t.set(2, 2, 9, "glass_pane"); t.set(6, 2, 9, "glass_pane")
-    t.fill(8, 1, 11, 9, 1, 11, "chain[axis=x]")
-    # maszt kratownicowy (środek x=10, z=5), zwęża się ku górze
-    cx, cz = 10, 5
-    for y in range(1, 41):
-        w = 3 if y < 14 else 2 if y < 28 else 1
+        t.set(x, 1, 14, "note_block"); t.set(x, 2, 14, "redstone_lamp[lit=true]")
+    t.set(2, 1, 12, "comparator[facing=east]"); t.set(3, 1, 12, "repeater[facing=east]")
+    t.set(6, 1, 12, "daylight_detector")
+    t.set(2, 3, 13, "lever[face=wall,facing=east]")
+    t.chest(6, 1, 13, "west", "antena_nadawcza"); t.barrel(2, 1, 13, "east", "antena_nadawcza")
+    t.set(4, 3, 13, "lantern[hanging=true]")
+    t.set(2, 2, 11, "glass_pane"); t.set(6, 2, 11, "glass_pane")
+    t.fill(8, 1, 13, 9, 1, 13, "chain[axis=x]")
+    # maszt kratownicowy (środek x=11, z=6), zwęża się ku górze
+    cx, cz = 11, 6
+
+    def width(y):
+        return 4 if y < 45 else 3 if y < 95 else 2 if y < 140 else 1
+
+    for y in range(1, H + 1):
+        w = width(y)
         lo_x, hi_x, lo_z, hi_z = cx - w, cx + w, cz - w, cz + w
         for x, z in ((lo_x, lo_z), (hi_x, lo_z), (lo_x, hi_z), (hi_x, hi_z)):
-            t.set(x, y, z, "iron_block" if y % 6 == 0 else "iron_bars")
-        if y % 3 == 0:
+            t.set(x, y, z, "iron_block" if y % 8 == 0 else "iron_bars")
+        if y % 4 == 0:  # poprzeczki
             for i in range(-w, w + 1):
                 t.set(cx + i, y, lo_z, "iron_bars"); t.set(cx + i, y, hi_z, "iron_bars")
                 t.set(lo_x, y, cz + i, "iron_bars"); t.set(hi_x, y, cz + i, "iron_bars")
-        if y in (13, 27):  # platformy serwisowe
-            t.fill(lo_x - 1, y, lo_z - 1, hi_x + 1, y, hi_z + 1, "smooth_stone_slab[type=top]")
-            t.set(cx, y, cz, "air")
-    # rdzeń z drabiną
-    for y in range(1, 41):
+        if y % 20 == 10:  # czerwone światła ostrzegawcze na narożnikach
+            for x, z in ((lo_x, lo_z), (hi_x, lo_z), (lo_x, hi_z), (hi_x, hi_z)):
+                t.set(x, y, z, "redstone_lamp[lit=true]")
+    # platformy serwisowe
+    for y in (44, 94, 139):
+        w = width(y)
+        t.fill(cx - w - 1, y, cz - w - 1, cx + w + 1, y, cz + w + 1, "smooth_stone_slab[type=top]")
+        t.walls(cx - w - 1, y + 1, cz - w - 1, cx + w + 1, y + 1, cz + w + 1, "iron_bars")
+    t.chest(cx + 2, 95, cz, "west", "antena_nadawcza")
+    t.chest(cx + 2, 140, cz - 1, "west", "antena_nadawcza")
+    # rdzeń z drabiną na całą wysokość
+    for y in range(1, H + 1):
         t.set(cx, y, cz + 1, "iron_block")
         t.set(cx, y, cz, "ladder[facing=north]")
-    # czerwone światła ostrzegawcze
-    for y, w in ((14, 3), (28, 2)):
-        for x, z in ((cx - w, cz - w), (cx + w, cz - w), (cx - w, cz + w), (cx + w, cz + w)):
-            t.set(x, y, z, "redstone_lamp[lit=true]")
-    t.fill(cx - 1, 41, cz - 1, cx + 1, 41, cz + 1, "iron_block")
-    t.set(cx, 41, cz, "redstone_lamp[lit=true]")
-    t.set(cx, 40, cz, "redstone_block")
-    t.fill(cx, 42, cz, cx, 45, cz, "lightning_rod")
-    t.set(cx, 46, cz, "end_rod[facing=up]")
-    t.chest(cx + 1, 28, cz, "west", "antena_nadawcza")
+    t.fill(cx - 1, H + 1, cz - 1, cx + 1, H + 1, cz + 1, "iron_block")
+    t.set(cx, H + 1, cz, "redstone_lamp[lit=true]")
+    t.set(cx, H, cz, "redstone_block")
+    t.fill(cx, H + 2, cz, cx, H + 6, cz, "lightning_rod")
+    t.set(cx, H + 7, cz, "end_rod[facing=up]")
     return t
 
 
 NEW_ANTENA = [("antena_nadawcza", "Antena Nadawcza", antena_nadawcza,
-               ["minecraft:plains", "minecraft:meadow", "minecraft:windswept_hills", "#minecraft:is_mountain", "#minecraft:is_savanna"],
+               ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "minecraft:savanna", "minecraft:desert"],
                -1, "beard_thin", 30, 10, 71625361)]
 
 # ----------------------------------------------------------------------------- definicje
