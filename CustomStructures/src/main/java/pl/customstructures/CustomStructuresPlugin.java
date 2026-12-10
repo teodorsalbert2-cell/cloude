@@ -17,6 +17,9 @@ public final class CustomStructuresPlugin extends JavaPlugin {
     private final Messages messages = new Messages();
     private StructureLocator locator;
     private BossBarManager bossBars;
+    private Poczta poczta;
+    private Anteny anteny;
+    private Telefon telefon;
 
     @Override
     public void onEnable() {
@@ -33,9 +36,21 @@ public final class CustomStructuresPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(bossBars, this);
         getServer().getPluginManager().registerEvents(new LootGuard(this), this);
 
+        // telefony, komputery i zasięg z anten
+        poczta = new Poczta(this);
+        poczta.wczytaj();
+        anteny = new Anteny(this);
+        telefon = new Telefon(this);
+        getServer().getPluginManager().registerEvents(anteny, this);
+        getServer().getPluginManager().registerEvents(telefon, this);
+        anteny.start();
+        telefon.start();
+
         StrukturyCommand command = new StrukturyCommand(this);
-        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS,
-                event -> command.register(event.registrar()));
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            command.register(event.registrar());
+            telefon.zarejestrujKomendy(event.registrar());
+        });
 
         int found = locator.customStructures().size();
         if (found == 0) {
@@ -54,6 +69,12 @@ public final class CustomStructuresPlugin extends JavaPlugin {
         }
         if (locator != null) {
             locator.cancelAll();
+        }
+        if (telefon != null) {
+            telefon.stop();
+        }
+        if (poczta != null) {
+            poczta.zapisz();
         }
     }
 
@@ -92,5 +113,17 @@ public final class CustomStructuresPlugin extends JavaPlugin {
 
     public StructureLocator locator() {
         return locator;
+    }
+
+    public Poczta poczta() {
+        return poczta;
+    }
+
+    public Anteny anteny() {
+        return anteny;
+    }
+
+    public Telefon telefon() {
+        return telefon;
     }
 }

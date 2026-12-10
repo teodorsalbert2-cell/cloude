@@ -100,6 +100,17 @@ ochrona:
   # true = usuwa mapy i kompasy z WSZYSTKICH skrzyń z lootem (także vanillowych)
   we-wszystkich-lootach: false
 
+# --- Telefony i komputery ----------------------------------------------
+telefon:
+  # true = telefon (PPM: menu z kontaktami) i komputer (blok) działają, /sms i /wiadomosci
+  wlaczony: true
+  # telefon ma zasięg do tylu kratek od Anteny Nadawczej (0 = zasięg wszędzie)
+  # anteny są zapamiętywane, gdy wczyta się chunk, w którym stoją (telefon.yml)
+  zasieg-anteny: 600
+  # szansa, że w skrzyni Anteny Nadawczej będzie telefon / komputer (0.0–1.0)
+  szansa-telefonu-w-antenie: 0.4
+  szansa-komputera-w-antenie: 0.1
+
 # Polskie nazwy struktur (klucz = nazwa struktury bez "cs:")
 nazwy-struktur:
   wieza_maga: "Wieża Maga"

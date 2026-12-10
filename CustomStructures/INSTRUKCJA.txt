@@ -1,9 +1,9 @@
-CustomStructures 1.7.0 – plugin na Paper/Purpur (Java 21)
+CustomStructures 1.8.0 – plugin na Paper/Purpur (Java 21)
 ==========================================================
 
 KTÓRY JAR?
-  CustomStructures-1.7.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
-  CustomStructures-1.7.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
+  CustomStructures-1.8.0-mc1.21.11.jar – serwer 1.21.11 (zbudowany pod API 1.21.11)
+  CustomStructures-1.8.0-mc1.21.4.jar  – serwer 1.21.4 (działa też na nowszych)
   Wgraj tylko jeden z nich i usuń starsze wersje CustomStructures z plugins/.
 
 INSTALACJA
@@ -39,13 +39,32 @@ Boss bar z HP w promieniu 32 kratek, ogłoszenie po zabiciu (bez koordów).
 Umiejętności: fala uderzeniowa, przywoływanie sług, szał poniżej 50% HP
 (sekcja umiejetnosci-bossow w config.yml).
 
+TELEFON I KOMPUTER (nowe w 1.8.0)
+  Telefon (zegar z nazwą „Telefon”) – PPM otwiera menu: głowy graczy online,
+    kliknij głowę i napisz wiadomość na czacie (albo „anuluj”).
+    Działa tylko w zasięgu Anteny Nadawczej: zasięg ▮▮▮▮ zależy od odległości
+    do masztu (telefon.zasieg-anteny, domyślnie 600 kratek; 0 = zasięg wszędzie).
+    Anteny są zapamiętywane, gdy wczyta się chunk, w którym stoją.
+  Komputer (crafter z nazwą „Komputer”) – postaw i kliknij PPM (ze skradaniem
+    działa jak zwykły blok). Działa bez anteny i może pisać też do graczy offline.
+  Wiadomość dochodzi na czat od razu, jeśli odbiorca ma telefon z zasięgiem;
+    w przeciwnym razie czeka w jego skrzynce (powiadomienie przy wejściu na serwer).
+  Komendy dla wszystkich graczy:
+    /sms <gracz> <wiadomość> – z telefonu albo z komputera obok (do 4 kratek)
+    /wiadomosci              – ostatnie 10 wiadomości, z przyciskiem [Odpisz]
+  Crafting:
+    Telefon:  _ P _ / Ż S Ż / Ż R Ż   (P piorunochron, S szyba, Ż sztabka żelaza, R redstone)
+    Komputer: S S S / Ż B Ż / Ż K Ż   (B blok redstone, K komparator)
+  Telefon (40%) i komputer (10%) mogą też wypaść ze skrzyń Anteny Nadawczej.
+  Ustawienia: sekcja telefon w config.yml; wiadomości i anteny: telefon.yml.
+
 KONFIGURACJA: plugins/CustomStructures/config.yml
   boss-bary (wlaczone, promien), ogloszenia.wlaczone, bossowie, umiejetnosci-bossow,
-  szukanie (promien-chunkow, limit-wynikow), nazwy-struktur, wiadomosci.
+  szukanie (promien-chunkow, limit-wynikow), telefon, nazwy-struktur, wiadomosci.
 Nowi bossowie z nowszych wersji dopisują się do istniejącego configu sami.
 
 BUDOWANIE ZE ŹRÓDEŁ (folder zrodla/)
-  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.7.0-mc1.21.11.jar
-  ./gradlew build               ->  build/libs/CustomStructures-1.7.0-mc1.21.4.jar
+  ./gradlew build -Pmc=1.21.11  ->  build/libs/CustomStructures-1.8.0-mc1.21.11.jar
+  ./gradlew build               ->  build/libs/CustomStructures-1.8.0-mc1.21.4.jar
   Datapack generuje skrypt: python3 tools/generate_datapack.py
   (ilość łupów: DROP, odstępy między strukturami: DENSITY).
