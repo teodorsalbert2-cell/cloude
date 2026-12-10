@@ -1621,6 +1621,7 @@ NEW20 = [
     ("ametystowa_grota", "Ametystowa Grota", ametystowa_grota, ["#minecraft:is_overworld"], "underground", "none", 26, 9, 71625360),
 ]
 
+
 # ----------------------------------------------------------------------------- struktura 51
 
 def _antena_kratownica(paint=False):
@@ -2061,6 +2062,46 @@ VALUABLE = [
     entry("silence_armor_trim_smithing_template", 1), entry("netherite_upgrade_smithing_template", 3),
 ]
 
+# --- skromne cenne przedmioty dla małych struktur (bez diamentowego sprzętu, netherytu itp.)
+VALUABLE_LOW = [
+    entry("diamond", 6, (1, 2)), entry("golden_apple", 10, (1, 2)), ench_book(10, (5, 15)),
+    entry("iron_sword", 8, enchant=(5, 15)), entry("iron_pickaxe", 8, enchant=(5, 15)), entry("iron_chestplate", 6, enchant=(5, 15)),
+    entry("iron_helmet", 6, enchant=(5, 15)), entry("bow", 8, enchant=(5, 15)), entry("crossbow", 5, enchant=(5, 15)),
+    entry("gold_ingot", 10, (2, 5)), entry("emerald", 10, (2, 5)), entry("ender_pearl", 5, (1, 2)),
+    entry("name_tag", 4), entry("saddle", 5), entry("iron_horse_armor", 4), entry("experience_bottle", 8, (3, 8)),
+]
+
+# przedmioty zbyt mocne dla małych (1) i średnich (2) struktur – usuwane z ich tematycznych list
+STRONG_TIER1 = ("totem_of_undying", "enchanted_golden_apple", "netherite", "elytra", "trident", "mace", "heavy_core",
+                "beacon", "nether_star", "diamond_block", "diamond_sword", "diamond_pickaxe", "diamond_axe",
+                "diamond_shovel", "diamond_helmet", "diamond_chestplate", "diamond_leggings", "diamond_boots",
+                "diamond_horse_armor", "heart_of_the_sea", "ancient_debris", "conduit", "budding_amethyst",
+                "smithing_template", "emerald_block", "gold_block", "iron_block", "raw_iron_block", "raw_gold_block",
+                "shulker_shell", "sniffer_egg", "echo_shard", "music_disc_pigstep", "music_disc_otherside")
+STRONG_TIER2 = ("totem_of_undying", "enchanted_golden_apple", "netherite_ingot", "netherite_sword", "netherite_pickaxe",
+                "netherite_chestplate", "elytra", "mace", "heavy_core", "beacon", "nether_star", "diamond_block",
+                "conduit", "budding_amethyst")
+MAX_ENCHANT = {1: 15, 2: 30, 3: 39}
+
+
+def tier_entries(entries, tier):
+    """Dopasowuje listę łupów do poziomu struktury: usuwa zbyt mocne przedmioty i obcina poziom zaklęć."""
+    banned = STRONG_TIER1 if tier == 1 else STRONG_TIER2 if tier == 2 else ()
+    out = []
+    for e in entries:
+        name = e["name"].split(":")[1]
+        if any(b in name for b in banned):
+            continue
+        e = json.loads(json.dumps(e))
+        for f in e.get("functions", []):
+            if f["function"] == "minecraft:enchant_with_levels":
+                top = MAX_ENCHANT[tier]
+                f["levels"]["max"] = min(f["levels"]["max"], top)
+                f["levels"]["min"] = min(f["levels"]["min"], max(1, top - 10))
+        out.append(e)
+    return out
+
+
 # --- legendarne (tylko struktury z bossami)
 LEGENDARY = [
     entry("enchanted_golden_apple", 10, (1, 2)), entry("netherite_ingot", 8, (1, 2)), entry("totem_of_undying", 8),
@@ -2134,14 +2175,11 @@ def chest_loot(key):
     tier = TIER[key]
     pools = [
         {"rolls": scaled_rolls(5 + tier, 8 + tier * 2), "entries": COMMON},
-        {"rolls": scaled_rolls(3 + tier, 5 + tier), "entries": LOOT[key]},
-        {"rolls": scaled_rolls(1, tier + 1), "entries": VALUABLE},
+        {"rolls": scaled_rolls(3 + tier, 5 + tier), "entries": tier_entries(LOOT[key], tier)},
+        {"rolls": scaled_rolls(1, tier + 1), "entries": tier_entries(VALUABLE_LOW if tier == 1 else VALUABLE, tier)},
     ]
-    if tier == 3:
+    if tier == 3:  # przedmioty legendarne tylko w strukturach z bossami
         pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(1.5 * DROP, 2)}],
-                      "entries": LEGENDARY})
-    else:
-        pools.append({"rolls": 1, "conditions": [{"condition": "minecraft:random_chance", "chance": round(0.08 * tier * DROP, 3)}],
                       "entries": LEGENDARY})
     return {"type": "minecraft:chest", "pools": pools, "random_sequence": f"{NS}:chests/{key}"}
 
@@ -2282,8 +2320,8 @@ LOOT["antena_nadawcza"] = [entry("redstone_block", 6, (2, 5)), entry("copper_blo
                            entry("diamond", 4, (2, 4)), entry("spyglass", 3), entry("music_disc_5", 1), entry("echo_shard", 2)]
 TIER["antena_nadawcza"] = 2
 
-# odstępy między strukturami (1.0 = pierwotne; 1.41 = o połowę mniej struktur)
-DENSITY = 1.41
+# odstępy między strukturami (1.0 = pierwotne; 2.0 = 4x rzadziej niż pierwotnie)
+DENSITY = 2.0
 
 # ----------------------------------------------------------------------------- zapis
 
