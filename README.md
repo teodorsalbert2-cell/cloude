@@ -95,3 +95,24 @@ Plik: `powodz-mod-1.1.0-mc1.21.1.jar` (kod w `powodz-mod/`).
 | `powodzBloto` | 0 | brązowa rzeka: 0 = przy burzy, 1 = zawsze, 2 = nigdy |
 
 ⚠ Uwaga: z włączoną fizyką woda z wiadra rozlewa się w cienką kałużę (nie ma nieskończonych źródeł).
+
+---
+
+# 🌧 Mod „Powódź” – osobna wersja na Minecraft 1.21.11 (Fabric)
+
+Plik: `powodz-mod-1.1.0-mc1.21.11.jar` (kod w `powodz-mod-1.21.11/`, osobny projekt).
+Działa tak samo jak wersja 1.21.1 (skończona woda, deszcz, parowanie, kanały, odpływ, błotniste rzeki, erozja).
+
+## Instalacja
+1. Zainstaluj [Fabric Loader](https://fabricmc.net/use/) dla **1.21.11** (loader 0.18 lub nowszy).
+2. Do `.minecraft/mods/` (albo `mods/` serwera Fabric) wrzuć `powodz-mod-1.1.0-mc1.21.11.jar` oraz **Fabric API dla 1.21.11**.
+3. Mod jest dla **Fabric**, nie dla Paper/Purpur. Na serwerze z pluginami (np. CustomStructures) nie zadziała.
+
+## Różnice względem 1.21.1
+- Od 1.21.11 gamerule mają przestrzeń nazw, więc nazywają się teraz:
+  `powodz:fizyka`, `powodz:deszcz`, `powodz:parowanie`, `powodz:promien`, `powodz:erozja`, `powodz:bloto`
+  (np. `/gamerule powodz:deszcz 16`). Komenda `/powodz …` działa bez zmian.
+- Ustawienia z świata 1.21.1 (`powodzDeszcz` itd.) nie przenoszą się; ustaw je ponownie przez `/powodz`.
+
+## Budowanie
+`cd powodz-mod-1.21.11 && ./gradlew build` (Java 21) → `build/libs/powodz-mc1.21.11-1.1.0.jar`.

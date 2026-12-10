@@ -1,0 +1,9 @@
+{
+ "block.powodz.odplyw": "Drain",
+ "gamerule.powodz.fizyka": "Flood: finite water physics",
+ "gamerule.powodz.deszcz": "Flood: rain drops per tick",
+ "gamerule.powodz.parowanie": "Flood: evaporation per tick",
+ "gamerule.powodz.promien": "Flood: rain radius around player",
+ "gamerule.powodz.erozja": "Flood: river erosion strength",
+ "gamerule.powodz.bloto": "Flood: muddy water (0 storm, 1 always, 2 never)"
+}

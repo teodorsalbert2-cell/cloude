@@ -1,0 +1,9 @@
+{
+ "block.powodz.odplyw": "Odpływ",
+ "gamerule.powodz.fizyka": "Powódź: skończona fizyka wody",
+ "gamerule.powodz.deszcz": "Powódź: krople deszczu na tick",
+ "gamerule.powodz.parowanie": "Powódź: parowanie na tick",
+ "gamerule.powodz.promien": "Powódź: promień deszczu wokół gracza",
+ "gamerule.powodz.erozja": "Powódź: siła erozji przy rzekach",
+ "gamerule.powodz.bloto": "Powódź: błotnista woda (0 burza, 1 zawsze, 2 nigdy)"
+}
